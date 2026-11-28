@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-28T11:11:55.290Z",
- "file": "Injury-Report_2026-11-28_06_00AM.pdf",
- "report": "11/28/26 06:00 AM",
+ "updated": "2026-11-28T19:11:23.732Z",
+ "file": "Injury-Report_2026-11-28_02_00PM.pdf",
+ "report": "11/28/26 02:00 PM",
  "items": {
   "paolo banchero": [
    {
@@ -123,6 +123,56 @@
     "tm": "Washington Wizards"
    }
   ],
+  "tyler bilodeau": [
+   {
+    "n": "Tyler Bilodeau",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-11-28",
+    "mu": "BKN@CHA",
+    "tm": "Brooklyn Nets"
+   }
+  ],
+  "joshua jefferson": [
+   {
+    "n": "Joshua Jefferson",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-11-28",
+    "mu": "BKN@CHA",
+    "tm": "Brooklyn Nets"
+   }
+  ],
+  "drake powell": [
+   {
+    "n": "Drake Powell",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-11-28",
+    "mu": "BKN@CHA",
+    "tm": "Brooklyn Nets"
+   }
+  ],
+  "nolan traore": [
+   {
+    "n": "Nolan Traore",
+    "st": "Out",
+    "why": "Right Hamstring Strain",
+    "gd": "2026-11-28",
+    "mu": "BKN@CHA",
+    "tm": "Brooklyn Nets"
+   }
+  ],
+  "moritz wagner": [
+   {
+    "n": "Moritz Wagner",
+    "st": "Out",
+    "why": "Left Knee Injury Management",
+    "gd": "2026-11-28",
+    "mu": "BKN@CHA",
+    "tm": "Brooklyn Nets"
+   }
+  ],
   "michael ajayi": [
    {
     "n": "Michael Ajayi",
@@ -136,7 +186,7 @@
   "grayson allen": [
    {
     "n": "Grayson Allen",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Concussion Protocol",
     "gd": "2026-11-28",
     "mu": "BKN@CHA",
@@ -166,7 +216,7 @@
   "ryan kalkbrenner": [
    {
     "n": "Ryan Kalkbrenner",
-    "st": "Probable",
+    "st": "Available",
     "why": "Left Hip Soreness / Tightness",
     "gd": "2026-11-28",
     "mu": "BKN@CHA",
@@ -193,6 +243,56 @@
     "tm": "Charlotte Hornets"
    }
   ],
+  "johnny furphy": [
+   {
+    "n": "Johnny Furphy",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Indiana Pacers"
+   }
+  ],
+  "tyrese haliburton": [
+   {
+    "n": "Tyrese Haliburton",
+    "st": "Out",
+    "why": "Left Hamstring Strain",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Indiana Pacers"
+   }
+  ],
+  "quenton jackson": [
+   {
+    "n": "Quenton Jackson",
+    "st": "Out",
+    "why": "Personal Reasons",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Indiana Pacers"
+   }
+  ],
+  "t j mcconnell": [
+   {
+    "n": "T.J. McConnell",
+    "st": "Questionable",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Indiana Pacers"
+   }
+  ],
+  "ben sheppard": [
+   {
+    "n": "Ben Sheppard",
+    "st": "Out",
+    "why": "Left Meniscus Surgery",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Indiana Pacers"
+   }
+  ],
   "tobe awaka": [
    {
     "n": "Tobe Awaka",
@@ -208,6 +308,16 @@
     "n": "Noa Essengue",
     "st": "Probable",
     "why": "Right Thumb Sprain",
+    "gd": "2026-11-28",
+    "mu": "IND@CHI",
+    "tm": "Chicago Bulls"
+   }
+  ],
+  "josh giddey": [
+   {
+    "n": "Josh Giddey",
+    "st": "Questionable",
+    "why": "Right Ankle Soreness",
     "gd": "2026-11-28",
     "mu": "IND@CHI",
     "tm": "Chicago Bulls"
@@ -246,7 +356,7 @@
   "dailyn swain": [
    {
     "n": "Dailyn Swain",
-    "st": "Out",
+    "st": "Questionable",
     "why": "G League - On Assignment",
     "gd": "2026-11-28",
     "mu": "IND@CHI",
@@ -333,10 +443,80 @@
     "tm": "Oklahoma City Thunder"
    }
   ],
+  "dominick barlow": [
+   {
+    "n": "Dominick Barlow",
+    "st": "Out",
+    "why": "Low Back Injury Management",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "jaylen brown": [
+   {
+    "n": "Jaylen Brown",
+    "st": "Out",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "kentavious caldwell pope": [
+   {
+    "n": "Kentavious Caldwell-Pope",
+    "st": "Questionable",
+    "why": "Left Hand Sprain",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "joel embiid": [
+   {
+    "n": "Joel Embiid",
+    "st": "Out",
+    "why": "Right Foot Plantar Fascia Injury Management",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "ariel hukporti": [
+   {
+    "n": "Ariel Hukporti",
+    "st": "Out",
+    "why": "Right Achilles Tendon Rupture / Tear",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "lebron james": [
+   {
+    "n": "LeBron James",
+    "st": "Out",
+    "why": "Low Back/Sciatica Management",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "dean wade": [
+   {
+    "n": "Dean Wade",
+    "st": "Out",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-11-28",
+    "mu": "PHI@HOU",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
   "steven adams": [
    {
     "n": "Steven Adams",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Patellofemoral Pain",
     "gd": "2026-11-28",
     "mu": "PHI@HOU",
