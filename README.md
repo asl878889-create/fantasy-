@@ -1,4 +1,16 @@
-# ESPN Fantasy 籃球日報
+# ESPN Fantasy 專案
+
+這個專案把原本分開的幾個部分放在同一處，共用同一份 ESPN 資料：
+
+| 資料夾 | 內容 |
+|---|---|
+| `fantasy_report/` | 日報／戰報程式：抓 ESPN 與 NBA 資料、產生報告和網站（含連載影片 `story_*`） |
+| `docs/` | 即時版網站和每天更新的資料（`*.json`），GitHub Pages 從這裡發布 |
+| `shorts/` | YouTube Shorts 產生器，直接讀 `docs/*.json` 的資料，見 [shorts/README.md](shorts/README.md) |
+
+資料流向：ESPN／NBA 資料 → `fantasy_report` 更新 `docs/*.json` → `shorts` 拿來做每週影片。
+
+## ESPN Fantasy 籃球日報
 
 讀取 ESPN Fantasy 聯盟資料，產生一份手機好讀的每日報告：
 

@@ -1,2 +1,5 @@
 output/
 __pycache__/
+shorts/out/
+shorts/assets/fonts/*.ttf
+shorts/assets/tts/
