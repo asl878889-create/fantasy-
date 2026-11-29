@@ -543,8 +543,99 @@ def scene_question(frame, ep, d, t, dur):
     blit(frame, asof, W / 2, 1300, alpha=prog(t, 1.5, 0.3), anchor="ct")
 
 
+def scene_bigstat(frame, ep, d, t, dur):
+    """One huge line (e.g. '只差 0.4') with an optional small line under it. Nothing else on screen."""
+    a = tuple(d.get("accent", HOOK_ACCENT))
+    blit(frame, glow_sprite(a), W / 2 + 80 * math.sin(t * 1.2), 860, alpha=0.9, anchor="cc", shake=False)
+    if d.get("kicker"):
+        k = text_sprite(d["kicker"], font("cjk", 44, "Bold"), DIM, tracking=8)
+        blit(frame, k, W / 2, 470, alpha=prog(t, 0.1, 0.3), anchor="ct")
+    f = fit_font("cjk", d["big"], W - 120, d.get("size", 250), "Black")
+    spr = text_sprite(d["big"], f, WHITE, stroke=0)
+    p = prog(t, 0, 0.25)
+    blit(frame, spr, W / 2, 860, alpha=min(1, p * 3), scale=1.35 - 0.35 * ease_back(p, 1.4), anchor="cc")
+    if d.get("hi"):  # coloured number part drawn as an accent underline pill
+        pass
+    for i, line in enumerate(d.get("lines", [])):
+        f2 = fit_font("cjk", line, W - 140, 64, "Bold")
+        sp = text_sprite(line, f2, tuple(d.get("line_color", GOLD)) + (255,))
+        pp = prog(t, 0.55 + i * 0.2, 0.3)
+        blit(frame, sp, W / 2, 1040 + i * 100 + 20 * (1 - ease_out(pp)), alpha=pp, anchor="ct")
+
+
+def scene_predcard(frame, ep, d, t, dur):
+    """Prediction vs actual for one player: '預測 22.3 → 實際 22.2'."""
+    a = tuple(d.get("accent", TEAL))
+    blit(frame, glow_sprite(a), W / 2, 820, alpha=0.7, anchor="cc", shake=False)
+    k = text_sprite(d["kicker"], font("cjk", 40, "Bold"), DIM, tracking=6)
+    blit(frame, k, W / 2, 250, alpha=prog(t, 0, 0.3), anchor="ct")
+    nm = text_sprite(d["name"], fit_font("latin", d["name"], W - 120, 110, "Black"), WHITE)
+    p = prog(t, 0.05, 0.3)
+    blit(frame, nm, W / 2, 330, alpha=p, scale=1.25 - 0.25 * ease_out(p), anchor="ct")
+    # card
+    cw, ch, cx, cy = 900, 620, W / 2, 560
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, cw - 1, ch - 1), 48, fill=(255, 255, 255, 22), outline=(255, 255, 255, 60), width=3)
+    pc = prog(t, 0.3, 0.35)
+    blit(frame, card, cx, cy + 30 * (1 - ease_out(pc)), alpha=pc, anchor="ct")
+    cols = [("預測", d["pred"], WHITE, 0.6), ("實際", d["actual"], a + (255,), 1.4)]
+    for i, (lab, val, col, st) in enumerate(cols):
+        x = cx - 245 + i * 490
+        lb = text_sprite(lab, font("cjk", 54, "Bold"), DIM)
+        blit(frame, lb, x, cy + 70, alpha=prog(t, st - 0.1, 0.3), anchor="ct")
+        pp = prog(t, st, 0.5)
+        vs = text_sprite(count_up(val, pp), font("latin", 140), col)
+        blit(frame, vs, x, cy + 230, alpha=min(1, pp * 4), anchor="ct")
+        un = text_sprite(d.get("unit", "fpts"), font("latin", 44, "Bold"), DIM)
+        blit(frame, un, x, cy + 470, alpha=pp, anchor="ct")
+    ar = text_sprite("→", font("latin", 80), (255, 255, 255, 200))
+    blit(frame, ar, cx, cy + 300, alpha=prog(t, 1.0, 0.3), anchor="cc")
+    for i, line in enumerate(d.get("lines", [])):
+        sp = text_sprite(line, fit_font("cjk", line, W - 140, 66, "Black"), tuple(d.get("line_color", GOLD)) + (255,))
+        pp = prog(t, 2.2 + i * 0.3, 0.3)
+        blit(frame, sp, W / 2, 1260 + i * 100, alpha=pp, anchor="ct")
+
+
+_shot_cache = {}
+
+
+def shot_sprite(path, w, radius=36):
+    key = (path, w)
+    if key in _shot_cache:
+        return _shot_cache[key]
+    im = Image.open(ROOT / path).convert("RGBA")
+    h = round(im.height * w / im.width)
+    im = im.resize((w, h), Image.LANCZOS)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=255)
+    im.putalpha(mask)
+    _shot_cache[key] = im
+    return im
+
+
+def scene_shot(frame, ep, d, t, dur):
+    """A website screenshot with a title above and highlight pills below."""
+    a = tuple(d.get("accent", TEAL))
+    blit(frame, glow_sprite(a), W / 2, 800, alpha=0.5, anchor="cc", shake=False)
+    ttl = text_sprite(d["title"], fit_font("cjk", d["title"], W - 120, 84, "Black"), WHITE)
+    p = prog(t, 0, 0.3)
+    blit(frame, ttl, W / 2, 130, alpha=p, scale=1.25 - 0.25 * ease_out(p), anchor="ct")
+    spr = shot_sprite(d["image"], d.get("width", 940))
+    pi = prog(t, 0.25, 0.4)
+    drift = 1.0 + 0.03 * clamp(t / dur)
+    top = d.get("top", 270)
+    blit(frame, spr, W / 2, top + 40 * (1 - ease_out(pi)), alpha=pi, scale=drift, anchor="ct")
+    y = top + spr.height * drift + 30
+    for i, pill in enumerate(d.get("pills", [])):
+        acc = tuple(pill.get("accent", GOLD))
+        ps = pill_sprite(pill["text"], font("cjk", 56, "Black"), acc + (255,), (15, 15, 25, 255), padx=44, pady=18)
+        pp = prog(t, d.get("pill_at", 1.0) + i * 0.3, 0.35)
+        blit(frame, ps, W / 2, y + i * 110, alpha=pp, scale=0.6 + 0.4 * ease_back(pp), anchor="ct")
+
+
 EXTRA_SCENES = {"hook2": scene_hook2, "versus": scene_versus, "ranking": scene_ranking,
-                "trend": scene_trend, "question": scene_question}
+                "trend": scene_trend, "question": scene_question,
+                "bigstat": scene_bigstat, "predcard": scene_predcard, "shot": scene_shot}
 
 # --------------------------------------------------------------------------- captions
 
@@ -624,7 +715,7 @@ def build_timeline(ep, narration=None):
             audio, timings = narration[i]
             sc["voice"] = audio
             sc["timings"] = [(ph, VOICE_LEAD + a, VOICE_LEAD + b) for ph, a, b in timings]
-            sc["dur"] = dur = max(dur if kind in ("hook", "hook2") else 2.5, VOICE_LEAD + len(audio) / SR + VOICE_TAIL)
+            sc["dur"] = dur = max(dur if kind in ("hook", "hook2", "bigstat", "predcard", "shot") else 2.5, VOICE_LEAD + len(audio) / SR + VOICE_TAIL)
         out.append(sc)
         start += dur
     return out, start
@@ -635,6 +726,7 @@ def impacts(timeline):
     times += [sc["start"] + 0.3 for sc in timeline if sc["kind"] == "player"]
     times += [sc["start"] + 0.55 for sc in timeline if sc["kind"] == "hook2"]
     times += [sc["start"] + 1.0 for sc in timeline if sc["kind"] == "versus"]
+    times += [sc["start"] + 0.2 for sc in timeline if sc["kind"] == "bigstat"]
     return times
 
 
@@ -845,7 +937,21 @@ def sentence_rows(sc):
 def spoken_form(text):
     """How on-screen shorthand should be read aloud: 23 fpts -> 23 fantasy points, 24% -> 百分之 24."""
     text = re.sub(r"(\d) ?fpts", r"\1 fantasy points", text)
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)  # 1,122 -> 1122
     return re.sub(r"(\d+(?:\.\d+)?)%", r"百分之 \1", text)
+
+
+def estimate_timings(timeline, lead=0.2, tail=0.3):
+    """No TTS (you record the voice yourself): spread each scene's caption phrases over the scene by character count."""
+    for sc in timeline:
+        phrases = split_phrases(sc["caption"])
+        weights = [max(1, len(ph)) for ph in phrases]
+        a, span, out = lead, sc["dur"] - lead - tail, []
+        for ph, w in zip(phrases, weights):
+            d = span * w / sum(weights)
+            out.append((ph, a, a + d))
+            a += d
+        sc["timings"] = out
 
 
 def write_srt(path, timeline, sentences=False):
@@ -968,7 +1074,9 @@ def main():
     outdir = ROOT / "out"
     outdir.mkdir(exist_ok=True)
     out = Path(args.out) if args.out else outdir / f"{ep['slug']}{'-capcut' if args.capcut else ''}.mp4"
-    if narration:
+    if not narration and args.capcut:
+        estimate_timings(timeline)
+    if narration or args.capcut:
         srt = out.with_suffix(".srt")
         write_srt(srt, timeline, sentences=args.capcut)
         print(f"wrote {srt}", file=sys.stderr)

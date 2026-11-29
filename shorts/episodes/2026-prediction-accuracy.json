@@ -1,0 +1,113 @@
+{
+  "slug": "2026-prediction-accuracy",
+  "as_of": "我的 Fantasy 日報 · 20 天 1,122 次預測 · 截至 2026/11/27",
+  "scenes": [
+    {
+      "kind": "bigstat",
+      "big": "只差 0.4",
+      "size": 260,
+      "duration": 3.0,
+      "caption": "我的程式連續 20 天預測 NBA 球員得分，整體平均，只差 0.4 分。"
+    },
+    {
+      "kind": "bigstat",
+      "big": "1,122 次預測",
+      "size": 200,
+      "accent": [
+        64,
+        224,
+        208
+      ],
+      "lines": [
+        "20 天 · 每個人、每一場"
+      ],
+      "duration": 7.0,
+      "caption": "20 天，1,122 次預測，每個人、每一場。"
+    },
+    {
+      "kind": "predcard",
+      "kicker": "預測紀錄裡的 9 場平均",
+      "name": "Derik Queen",
+      "pred": "22.3",
+      "actual": "22.2",
+      "unit": "fpts",
+      "lines": [
+        "預測 22.3 → 實際 22.2",
+        "幾乎一樣"
+      ],
+      "duration": 9.0,
+      "caption": "Derik Queen，預測紀錄裡的九場，預測平均 22.3 fpts，實際 22.2，幾乎一樣。"
+    },
+    {
+      "kind": "shot",
+      "title": "但看單場",
+      "image": "assets/shots/queen-bars.png",
+      "width": 900,
+      "top": 250,
+      "pills": [
+        {
+          "text": "最低 14 · 最高 39",
+          "accent": [
+            255,
+            120,
+            40
+          ]
+        }
+      ],
+      "pill_at": 1.2,
+      "duration": 8.0,
+      "caption": "但看單場，最低 14，最高 39。"
+    },
+    {
+      "kind": "shot",
+      "title": "預估準不準",
+      "image": "assets/shots/pred-eval.png",
+      "width": 940,
+      "top": 270,
+      "pills": [
+        {
+          "text": "單場平均差 11.5 fpts",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        }
+      ],
+      "pill_at": 1.2,
+      "duration": 6.0,
+      "caption": "全部算下來，單場平均差 11.5 fpts，就算完全知道球員實力，也會差 10 fpts 左右。"
+    },
+    {
+      "kind": "question",
+      "line1": "電腦預測球員",
+      "line2": "準不準？",
+      "accent": [
+        64,
+        224,
+        208
+      ],
+      "options": [
+        {
+          "text": "A　準",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "text": "B　不準",
+          "accent": [
+            255,
+            120,
+            40
+          ]
+        }
+      ],
+      "sub": "再看一次第一秒：只差 0.4？",
+      "duration": 5.0,
+      "caption": "所以電腦預測球員，準不準？留言告訴我，想看它預測這週誰會爆，記得訂閱！再看一次第一秒，只差 0.4，你信嗎？"
+    }
+  ]
+}
