@@ -1,0 +1,158 @@
+{
+  "slug": "2026-giddey-smith-oneway",
+  "as_of": "本季截至 11/29 的比賽 · 兩人同場 15 場 · 助攻次數 · 網站 assist.json",
+  "scenes": [
+    {
+      "kind": "hook2",
+      "kicker": "公牛 · GIDDEY ⇄ JALEN SMITH",
+      "left": "40",
+      "mid": "→",
+      "right": "4",
+      "lines": [
+        "Giddey 助攻 Smith 40 次",
+        "Smith 回傳只有 4 次"
+      ],
+      "duration": 7.0,
+      "caption": "公牛的 Giddey，餵了 Jalen Smith 四十個助攻，Smith 回傳給他，只有四個。"
+    },
+    {
+      "kind": "ranking",
+      "style": "delta",
+      "title": "Smith 被助攻的 66 個進球",
+      "subtitle": "誰助攻的？· 佔被助攻進球的比例",
+      "rows": [
+        {
+          "name": "Josh Giddey",
+          "tag": "公牛",
+          "detail": "40 個",
+          "change": "61%",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        },
+        {
+          "name": "Matas Buzelis",
+          "tag": "公牛",
+          "detail": "8 個",
+          "change": "12%",
+          "accent": [
+            120,
+            130,
+            160
+          ]
+        },
+        {
+          "name": "Tre Jones",
+          "tag": "公牛",
+          "detail": "3 個",
+          "change": "5%",
+          "accent": [
+            120,
+            130,
+            160
+          ]
+        }
+      ],
+      "duration": 9.0,
+      "caption": "Smith 這季被助攻的進球一共六十六個，其中四十個，也就是百分之六十一，都是 Giddey 餵的。"
+    },
+    {
+      "kind": "ranking",
+      "title": "Giddey 的助攻給了誰",
+      "subtitle": "本季總助攻 166 次 · 前 3 名",
+      "rows": [
+        {
+          "name": "Jalen Smith",
+          "tag": "第 1",
+          "value": "40",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        },
+        {
+          "name": "Matas Buzelis",
+          "tag": "第 2",
+          "value": "30"
+        },
+        {
+          "name": "Norman Powell",
+          "tag": "第 3",
+          "value": "20"
+        }
+      ],
+      "duration": 8.0,
+      "caption": "Giddey 最常找的人就是他，比第二名 Buzelis 的三十個，還多十個。"
+    },
+    {
+      "kind": "versus",
+      "title": "對照組：金塊雙人組 · 助攻次數",
+      "sides": [
+        {
+          "tag": "Jokic → Murray",
+          "first": "Nikola",
+          "last": "Jokić",
+          "team": "DEN 金塊",
+          "value": "50",
+          "label": "助攻 Murray",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "tag": "Murray → Jokic",
+          "first": "Jamal",
+          "last": "Murray",
+          "team": "DEN 金塊",
+          "value": "30",
+          "label": "助攻 Jokic",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        }
+      ],
+      "note": "50 比 30，有來有往",
+      "note2": "Giddey 和 Smith：40 比 4",
+      "duration": 6.0,
+      "caption": "連 Jokić 和 Murray，都還有來有往，五十比三十。"
+    },
+    {
+      "kind": "question",
+      "accent": [
+        255,
+        92,
+        56
+      ],
+      "line1": "默契？",
+      "line2": "還是只會接他的球？",
+      "options": [
+        {
+          "text": "A  默契",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "text": "B  Smith 只會接 Giddey 的球",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        }
+      ],
+      "sub": "留言你球隊的搭檔，我算給你看",
+      "duration": 5.0,
+      "caption": "你覺得這是默契，還是 Smith 只會接 Giddey 的球？留言你球隊的搭檔，我算給你看，追蹤我，下一支就用你的名單！"
+    }
+  ]
+}
