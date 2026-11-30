@@ -1,0 +1,157 @@
+{
+  "slug": "2026-wk07-waiver",
+  "week_label": "WEEK 7",
+  "date_range": "11/30 – 12/6",
+  "as_of": "資料截至 2026/11/30 · 網站開竅名單＋NBA 官方傷病報告 11/29 10PM",
+  "scenes": [
+    {
+      "kind": "hook2",
+      "kicker": "本週必撿 3 人 · WEEK 7",
+      "left": "7",
+      "mid": "→",
+      "right": "25",
+      "lines": [
+        "最猛的那個，近 5 場翻 3 倍",
+        "FPTS · 之前 → 近 5 場"
+      ],
+      "duration": 3.0,
+      "caption": "這週必撿三人，最猛的近五場從 7 變 25 fpts。",
+      "narration": "這週必撿三人，最猛的近五場從 7 變 25 fantasy points。"
+    },
+    {
+      "kind": "player",
+      "rank": 3,
+      "first": "Christian",
+      "last": "Anderson",
+      "team": "CHA",
+      "team_zh": "黃蜂",
+      "accent": [
+        64,
+        224,
+        208
+      ],
+      "stats": [
+        {
+          "value": "7→22",
+          "zh": "近 5 場平均",
+          "en": "FPTS PER GAME"
+        },
+        {
+          "value": "2%",
+          "zh": "ESPN 持有率",
+          "en": "ROSTERED"
+        }
+      ],
+      "reason": "Knueppel、Schröder 都傷缺\n上場從 13 分鐘變 21 分鐘",
+      "tags": [
+        "新秀",
+        "傷兵潮"
+      ],
+      "caption": "第三名，黃蜂新秀 Christian Anderson。隊友受傷，他近五場從 7 變 22 fpts，持有率只有 2%。",
+      "narration": "第三名，黃蜂新秀 Christian Anderson。隊友受傷，他近五場從 7 變 22 fantasy points，持有率只有 百分之二。"
+    },
+    {
+      "kind": "player",
+      "rank": 2,
+      "first": "Buddy",
+      "last": "Hield",
+      "team": "CHI",
+      "team_zh": "公牛",
+      "accent": [
+        255,
+        176,
+        32
+      ],
+      "stats": [
+        {
+          "value": "13→32",
+          "zh": "近 5 場平均",
+          "en": "FPTS PER GAME"
+        },
+        {
+          "value": "16→30",
+          "zh": "每場上場分鐘",
+          "en": "MINUTES"
+        }
+      ],
+      "reason": "近 5 場先發 4 場\n公牛沒有傷兵＝教練給的位置",
+      "tags": [
+        "3PT",
+        "先發"
+      ],
+      "caption": "第二名，公牛的 Buddy Hield。近五場先發四場，上場快翻倍，從 13 變 32 fpts。",
+      "narration": "第二名，公牛的 Buddy Hield。近五場先發四場，上場快翻倍，從 13 變 32 fantasy points。"
+    },
+    {
+      "kind": "player",
+      "rank": 1,
+      "first": "Kris",
+      "last": "Murray",
+      "team": "MEM",
+      "team_zh": "灰熊",
+      "accent": [
+        255,
+        92,
+        56
+      ],
+      "stats": [
+        {
+          "value": "7→25",
+          "zh": "近 5 場平均",
+          "en": "FPTS PER GAME"
+        },
+        {
+          "value": "10→28",
+          "zh": "每場上場分鐘",
+          "en": "MINUTES"
+        }
+      ],
+      "reason": "Boozer、Edey 等 7 人傷缺\n近 5 場先發 4 場",
+      "tags": [
+        "先發",
+        "傷兵潮"
+      ],
+      "caption": "第一名，灰熊的 Kris Murray。灰熊七人傷缺，他上場從 10 分鐘變 28 分鐘，先發四場。",
+      "narration": "第一名，灰熊的 Kris Murray。灰熊七人傷缺，他上場從 10 分鐘變 28 分鐘，先發四場。"
+    },
+    {
+      "kind": "question",
+      "accent": [
+        255,
+        92,
+        56
+      ],
+      "line1": "靠傷兵的，主力回來就放掉",
+      "line2": "你這週撿誰？",
+      "options": [
+        {
+          "text": "A  Anderson",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "text": "B  Hield",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "text": "C  Murray",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        }
+      ],
+      "sub": "Hield 最穩：不是靠傷兵",
+      "duration": 4.0,
+      "caption": "Anderson 和 Murray 靠傷兵，主力回來要放掉，Hield 比較穩。你撿誰？留言告訴我！"
+    }
+  ]
+}
