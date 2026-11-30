@@ -1,0 +1,68 @@
+{
+  "slug": "2026-poole-foul-drawing",
+  "as_of": "本季截至 11/30 · 出賽 12 場以上、場均 18 分鐘以上的 229 位球員 · 網站 pbp.json",
+  "scenes": [
+    {
+      "kind": "hook2",
+      "kicker": "每 36 分鐘造犯規 · 全聯盟排名",
+      "left": "#4",
+      "mid": " ",
+      "right": " ",
+      "lines": ["不是 Embiid，不是 Brunson", "是鵜鶘的 Jordan Poole"],
+      "duration": 7.0,
+      "caption": "全聯盟造犯規排第四的人，不是 Embiid，不是 Brunson，是鵜鶘的 Jordan Poole。"
+    },
+    {
+      "kind": "hook2",
+      "kicker": "JORDAN POOLE · NOP 鵜鶘",
+      "left": "7.0",
+      "mid": " ",
+      "right": " ",
+      "lines": ["每 36 分鐘造犯規 7.0 次", "讓對手犯規"],
+      "duration": 6.0,
+      "caption": "每三十六分鐘，他讓對手犯規七次。"
+    },
+    {
+      "kind": "ranking",
+      "title": "每 36 分鐘造犯規",
+      "subtitle": "229 位球員 · 出賽 12 場以上、場均 18 分鐘以上",
+      "rows": [
+        {"rank": 1, "name": "Giannis Antetokounmpo", "tag": "熱火", "value": "8.1"},
+        {"rank": 2, "name": "Victor Wembanyama", "tag": "馬刺", "value": "7.9"},
+        {"rank": 3, "name": "Luka Dončić", "tag": "湖人", "value": "7.8"},
+        {"rank": 4, "name": "Jordan Poole", "tag": "鵜鶘", "value": "7.0", "accent": [255, 176, 32]},
+        {"rank": 6, "name": "Joel Embiid", "tag": "76人", "value": "6.3", "flag": "並列第 6"},
+        {"rank": 9, "name": "Jalen Brunson", "tag": "尼克", "value": "6.1", "flag": "並列第 9"}
+      ],
+      "duration": 10.0,
+      "caption": "前三名是 Giannis、Wembanyama 和 Dončić。Poole 高過 Embiid 的六點三，還有 Brunson 的六點一。"
+    },
+    {
+      "kind": "ranking",
+      "title": "造犯規前 5 名 · 每場上場分鐘",
+      "subtitle": "Poole 上場時間最少",
+      "rows": [
+        {"rank": 1, "name": "Giannis Antetokounmpo", "tag": "熱火", "value": "32.3"},
+        {"rank": 2, "name": "Victor Wembanyama", "tag": "馬刺", "value": "31.3"},
+        {"rank": 3, "name": "Luka Dončić", "tag": "湖人", "value": "36.3"},
+        {"rank": 4, "name": "Jordan Poole", "tag": "鵜鶘", "value": "22.7", "accent": [255, 176, 32]},
+        {"rank": 5, "name": "Deni Avdija", "tag": "拓荒者", "value": "31.9"}
+      ],
+      "duration": 6.0,
+      "caption": "而且他每場只打二十二點七分鐘，是前五名裡上場時間最少的。"
+    },
+    {
+      "kind": "question",
+      "accent": [255, 176, 32],
+      "line1": "鵜鶘該讓 Poole",
+      "line2": "多打嗎？",
+      "options": [
+        {"text": "A  多打", "accent": [64, 224, 208]},
+        {"text": "B  維持", "accent": [255, 92, 56]}
+      ],
+      "sub": "每天算一個你不知道的 NBA 數字",
+      "duration": 4.0,
+      "caption": "你覺得鵜鶘該讓他多打嗎？留言告訴我，追蹤我，每天算一個你不知道的 NBA 數字！"
+    }
+  ]
+}

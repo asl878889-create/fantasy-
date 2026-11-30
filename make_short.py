@@ -473,7 +473,7 @@ def scene_ranking(frame, ep, d, t, dur):
         y = y0 + i * rh
         acc = tuple(r.get("accent", (120, 130, 160)))
         hl = r.get("accent") is not None
-        num = text_sprite(str(i + 1), font("latin", 56), (acc if hl else (200, 200, 215)) + (255,))
+        num = text_sprite(str(r.get("rank", i + 1)), font("latin", 56), (acc if hl else (200, 200, 215)) + (255,))
         blit(frame, num, 80, y + 8, alpha=p)
         nm = text_sprite(r["name"], font("latin", 44, "ExtraBold"), WHITE if hl else (235, 235, 245, 255))
         blit(frame, nm, 150, y + 4, alpha=p)
