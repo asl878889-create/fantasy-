@@ -332,7 +332,7 @@ details.advfold { margin: 12px 0 0; } details.advfold > summary { cursor: pointe
 @media (max-width: 520px) { .tradein { grid-template-columns: 1fr; } }
 .lu { padding: 10px 0; border-bottom: 1px solid var(--line); } .lu:last-of-type { border-bottom: 0; }
 .luhead { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
-.lugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.lugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 6px; } .luslot > .pname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .luslot > i, .luslot > small { flex: none; } @media (max-width: 520px) { .lugrid { grid-template-columns: 1fr; } } /* 手機上一排一人：名字、分數不會擠到隔壁格 */
 .luslot { display: flex; gap: 6px; align-items: baseline; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 13px; min-width: 0; }
 .luslot i { font-style: normal; font-weight: 800; color: var(--accent); min-width: 34px; font-size: 12px; } .luslot small { margin-left: auto; }
 .rec2 { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .dif { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; } .move.chg { display: grid; grid-template-columns: 52px 1fr; justify-items: start; text-align: left; } .move b.ver { color: var(--accent); min-width: 34px; font-variant-numeric: tabular-nums; } .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .tgrid > div { min-width: 0; }
