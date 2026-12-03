@@ -437,6 +437,8 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .cmpmore { display: block; margin: 8px auto 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
 .cmpt td:first-child { font-size: 12.5px; padding-right: 8px; } .cmpt th.n { font-size: 12.5px; white-space: nowrap; } .cmpt td:first-child, .cmpt th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
 #verBar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9999; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 6px 20px rgba(0,0,0,.4); cursor: pointer; white-space: nowrap; }
+/* 球員名字一律完整顯示：放不下時隊徽、OUT 等標籤換到下一行，名字不被截成「…」 */
+.rrn { flex-wrap: wrap; row-gap: 1px; } .rrn > .pname { flex: 0 0 auto; max-width: 100%; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 </style>
 
 
