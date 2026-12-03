@@ -4597,7 +4597,7 @@ function simSummary(D, SV) {
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
   const row = (t, names, d) => `<li><span class="ss-t">${t}</span><span class="ss-n">${names.map(nm).join("、")}</span><span class="ss-d">${d}</span></li>`;
-  if (swap.length) sum.push(row("可以互換", swap, "淨貢獻都不到 6，少一個下一個會補上，搭進 2 換 1 交易幾乎沒損失"));
+  if (swap.length) sum.push(row("交易時可以送出去", swap, "少了他們，每週得分幾乎不變（板凳會補上）。想做 2 換 1 交易，可以拿他們當配菜"));
   if (hi.length) sum.push(row("可能在高點", hi, "今年比去年好 4 fpts 以上，想賣現在身價最高"));
   if (lo.length) sum.push(row("可能在低點", lo, "打得比平常差，現在賣是賣在低點"));
   return sum.length ? `<ul class="simsum ss">${sum.join("")}</ul>` : "";
