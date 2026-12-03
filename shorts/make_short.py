@@ -523,18 +523,70 @@ def scene_trend(frame, ep, d, t, dur):
 
 
 _logo_cache = {}
+_logo_final = {}
 
 
-def logo_sprite(path, size):
-    """Square logo cropped to a circle."""
-    key = (path, size)
-    if key not in _logo_cache:
-        im = Image.open(ROOT / path).convert("RGBA").resize((size, size), Image.LANCZOS)
-        mask = Image.new("L", (size * 4, size * 4), 0)
-        ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
-        im.putalpha(mask.resize((size, size), Image.LANCZOS))
-        _logo_cache[key] = im
-    return _logo_cache[key]
+def _logo_parts(path, S):
+    """Split the real logo into ring / digit / text layers (same pixels as the PNG), cached."""
+    key = (path, S)
+    if key in _logo_cache:
+        return _logo_cache[key]
+    im = Image.open(ROOT / path).convert("RGBA").resize((S, S), Image.LANCZOS)
+    arr = np.asarray(im)
+    c = S / 2
+    yy, xx = np.mgrid[0:S, 0:S]
+    dx, dy = xx - c + 0.5, yy - c + 0.5
+    r = np.hypot(dx, dy) / c
+    ang = np.mod(np.arctan2(dx, -dy), 2 * math.pi)  # clockwise from 12 o'clock
+    bg = tuple(int(v) for v in arr[4, 4][:3]) + (255,)
+    disc = r <= 0.985
+    parts = dict(im=im, ang=ang, bg=bg, disc=disc, ring=disc & (r >= 0.84), inner=disc & (r < 0.84), y=yy / S, S=S)
+    _logo_cache[key] = parts
+    return parts
+
+
+def _mask_img(m):
+    return Image.fromarray((m * 255).astype(np.uint8), "L")
+
+
+def logo_frame(path, size, t):
+    """Animated logo: red disc, ring sweeps round, '3' pops, TRES then NBA · FANTASY fade in."""
+    if t >= 1.9 and (path, size) in _logo_final:
+        return _logo_final[(path, size)]
+    S = size * 2
+    P = _logo_parts(path, S)
+    im, bg = P["im"], P["bg"]
+    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    disc_a = clamp(t / 0.25)
+    base = Image.new("RGBA", (S, S), bg)
+    base.putalpha(_mask_img(P["disc"] * disc_a))
+    out.alpha_composite(base)
+    sweep = ease_out(clamp((t - 0.1) / 0.8))
+    ring = im.copy()
+    ring.putalpha(_mask_img(P["ring"] & (P["ang"] <= sweep * 2 * math.pi + 1e-6)))
+    out.alpha_composite(ring)
+    for lo, hi, st, pop in ((0.0, 0.655, 0.6, True), (0.655, 0.755, 1.0, False), (0.755, 1.0, 1.3, False)):
+        p_ = clamp((t - st) / 0.35)
+        if p_ <= 0:
+            continue
+        layer = im.copy()
+        layer.putalpha(_mask_img(P["inner"] & (P["y"] >= lo) & (P["y"] < hi) * 1))
+        e = ease_back(p_) if pop else ease_out(p_)
+        if pop:
+            sc = 1.3 - 0.3 * e
+            n = max(1, round(S * sc))
+            layer = layer.resize((n, n), Image.LANCZOS).crop(((n - S) // 2, (n - S) // 2, (n - S) // 2 + S, (n - S) // 2 + S))
+        else:
+            sh = round(S * 0.04 * (1 - e))
+            moved = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+            moved.paste(layer, (0, sh))
+            layer = moved
+        layer.putalpha(layer.getchannel("A").point(lambda v, a=min(1, p_ * 2.5): int(v * a)))
+        out.alpha_composite(layer)
+    out = out.resize((size, size), Image.LANCZOS)
+    if t >= 1.9:
+        _logo_final[(path, size)] = out
+    return out
 
 
 def scene_question(frame, ep, d, t, dur):
@@ -559,11 +611,11 @@ def scene_question(frame, ep, d, t, dur):
     asof = text_sprite(ep["as_of"], fit_font("cjk", ep["as_of"], W - 160, 28, "Medium"), DIM)
     blit(frame, asof, W / 2, asof_y, alpha=prog(t, 1.5, 0.3), anchor="ct")
     if brand:
-        pb = prog(t, 1.8, 0.4)
-        blit(frame, logo_sprite(brand, 180), W / 2, 1345, alpha=pb, scale=0.7 + 0.3 * ease_back(pb), anchor="ct")
+        pb = prog(t, 1.8, 0.35)
+        blit(frame, logo_frame(brand, 200, t - 1.8), W / 2, 1335, alpha=min(1, pb * 3), scale=0.75 + 0.25 * ease_out(pb), anchor="ct")
         if d.get("handle"):
             hd = text_sprite(d["handle"], font("latin", 50, "ExtraBold"), WHITE)
-            blit(frame, hd, W / 2, 1540, alpha=prog(t, 2.0, 0.4), anchor="ct")
+            blit(frame, hd, W / 2, 1555, alpha=prog(t, 3.5, 0.4), anchor="ct")
 
 
 def scene_bigstat(frame, ep, d, t, dur):
