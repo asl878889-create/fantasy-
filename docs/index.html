@@ -1527,6 +1527,8 @@ const GAMES = {}; // NBA 比賽 id -> 比賽資訊（主客隊、時間）
 const TEAM_GAME = {}; // NBA 球隊 id -> { 比賽日: 比賽 }
 let ABBR = {}; // 目前這次讀到的資料（給判斷文字用）
 let POS_LIM = {}; // 聯盟的位置上限（例如中鋒最多 4 人）：{ 4: 4 }，key 是陣容格子編號（0 PG、1 SG、2 SF、3 PF、4 C）；有這個位置資格的人都算
+const NICK = { "Shai Gilgeous-Alexander": "SGA" }; // 太長的名字的慣用簡稱（只用在列表、比較、摘要的顯示，搜尋還是打全名）
+const shortN = (n) => NICK[n] || n;
 const lastName = (n) => { const p = n.split(" "); return p.length > 1 ? p.slice(1).join(" ") : n; };
 const CN = ["零", "一", "兩", "三", "四", "五"];
 
@@ -3571,13 +3573,13 @@ function compareTable(D, ps) {
   const wk = (x) => [...x.games].filter((g) => g >= D.period && D.weekPeriods.includes(g)).length;
   const byWeek = [...ps].sort((a, b) => (b.x.out ? 0 : b.x.proj * wk(b.x)) - (a.x.out ? 0 : a.x.proj * wk(a.x)));
   const byProj = [...ps].sort((a, b) => b.x.proj - a.x.proj);
-  const sum = byWeek[0] === byProj[0] ? `${esc(byProj[0].x.name)} 最好：近況平均和本週總分都是第一。`
-    : `長期看 ${esc(byProj[0].x.name)}（近況平均最高），這週看 ${esc(byWeek[0].x.name)}（本週預估總分最高，場數比較多）。`;
+  const sum = byWeek[0] === byProj[0] ? `${esc(shortN(byProj[0].x.name))} 最好：近況平均和本週總分都是第一。`
+    : `長期看 ${esc(shortN(byProj[0].x.name))}（近況平均最高），這週看 ${esc(shortN(byWeek[0].x.name))}（本週預估總分最高，場數比較多）。`;
   const wmax = Math.max(...wins);
   return `<p class="cmpsum">${sum}</p>
-    <div class="cmpwins">${ps.map((p, i) => `<div class="${wins[i] === wmax && wmax > 0 ? "top" : ""}"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span>${esc(lastName(p.x.name))}</span><b>${wins[i]}</b><small>/ ${cmpN} 項勝出</small></div>`).join("")}</div>
+    <div class="cmpwins">${ps.map((p, i) => `<div class="${wins[i] === wmax && wmax > 0 ? "top" : ""}"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span>${esc(NICK[p.x.name] || lastName(p.x.name))}</span><b>${wins[i]}</b><small>/ ${cmpN} 項勝出</small></div>`).join("")}</div>
     <div class="scroll"><table class="vs cmpt cmp-short n${ps.length}" id="cmpTbl">
-      <tr><th>項目</th>${ps.map((p, i) => `<th class="n"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span class="pname" data-pid="${p.x.id}">${esc(p.x.name)}</span></th>`).join("")}</tr>
+      <tr><th>項目</th>${ps.map((p, i) => `<th class="n"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span class="pname" data-pid="${p.x.id}">${esc(shortN(p.x.name))}</span></th>`).join("")}</tr>
       ${body}
     </table></div>
     <button type="button" class="cmpmore" onclick="const t=document.getElementById('cmpTbl');t.classList.toggle('cmp-short');this.textContent=t.classList.contains('cmp-short')?'展開全部項目（基本、進階、細項、熱度）▾':'只看重點 ▴'">展開全部項目（基本、進階、細項、熱度）▾</button>
@@ -3611,7 +3613,7 @@ function fuzzyName(q, name) {
 function drawCompare(D) {
   const list = allPlayers(D), ids = cmpIds(D), ps = ids.map((id) => list.find((p) => p.x.id === id)).filter(Boolean);
   const inBox = $("#cmpInputs"); if (!inBox) return;
-  inBox.innerHTML = `<button type="button" class="cmpclr${nw("clr")}" id="liveClr">清除</button><div class="cmpin2${nw("cmpteam")}">${ps.map((p, i) => `<div class="cmpslot"><div class="cs-top"><i class="dot" style="background:${CMP_COLORS[i]}"></i><div class="cs-n"><b>${esc(p.x.name)}</b><small>${esc(p.x.team || "")} · ${p.team ? esc(p.team.name) : "自由球員"}${p.x.out ? " · OUT" : ""}</small></div>${ps.length > 2 ? `<button type="button" class="rm" data-rm="${i}" aria-label="移除">✕</button>` : ""}</div>
+  inBox.innerHTML = `<button type="button" class="cmpclr${nw("clr")}" id="liveClr">清除</button><div class="cmpin2${nw("cmpteam")}">${ps.map((p, i) => `<div class="cmpslot"><div class="cs-top"><i class="dot" style="background:${CMP_COLORS[i]}"></i><div class="cs-n"><b>${esc(shortN(p.x.name))}</b><small>${esc(p.x.team || "")} · ${p.team ? esc(p.team.name) : "自由球員"}${p.x.out ? " · OUT" : ""}</small></div>${ps.length > 2 ? `<button type="button" class="rm" data-rm="${i}" aria-label="移除">✕</button>` : ""}</div>
       <span class="cmpsearch"><input type="search" id="cmpS${i}" placeholder="🔍 換人" lang="en" inputmode="latin" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜尋球員"><span class="cmpres" id="cmpR${i}" hidden></span></span></div>`).join("")}
     ${ps.length < 4 ? '<button type="button" id="cmpAdd" class="preset">＋ 加一人</button>' : ""}</div>`;
   $("#liveClr").addEventListener("click", () => { store("liveIds", "[]"); store("cmpMode", ""); store("cmpIds", "[]");
@@ -3625,11 +3627,11 @@ function drawCompare(D) {
     const show = () => {
       const q = inp.value.trim().toLowerCase();
       if (!q) { const rec = list.filter((z) => !ids.includes(z.x.id) && !z.x.out).sort((a, b) => b.x.proj - a.x.proj).slice(0, 8); // 還沒打字：推薦預估最高的人
-        res.innerHTML = rec.map((z) => `<button type="button" data-pick="${z.x.id}"><b>${esc(z.x.name)}</b><small>${esc(z.x.team || "")} · ${z.team ? esc(z.team.name) : "自由球員"} · 預估 ${f1(z.x.proj)}</small></button>`).join(""); res.hidden = !rec.length; return; }
+        res.innerHTML = rec.map((z) => `<button type="button" data-pick="${z.x.id}"><b>${esc(shortN(z.x.name))}</b><small>${esc(z.x.team || "")} · ${z.team ? esc(z.team.name) : "自由球員"} · 預估 ${f1(z.x.proj)}</small></button>`).join(""); res.hidden = !rec.length; return; }
       const sc = (z) => { const f = fuzzyName(q, z.x.name); return Math.min(f, (z.x.team || "").toLowerCase() === q ? 0 : Infinity, z.team && z.team.name.toLowerCase().includes(q) ? 0 : Infinity); };
       const hits = list.map((z) => ({ z, f: sc(z) })).filter((h) => h.f < Infinity)
         .sort((a, b) => (a.f - b.f) || (normQ(b.z.x.name).startsWith(normQ(q)) - normQ(a.z.x.name).startsWith(normQ(q))) || b.z.x.proj - a.z.x.proj).slice(0, 8).map((h) => h.z);
-      res.innerHTML = hits.length ? hits.map((z) => `<button type="button" data-pick="${z.x.id}"><b>${esc(z.x.name)}</b><small>${esc(z.x.team || "")} · ${z.team ? esc(z.team.name) : "自由球員"} · 預估 ${f1(z.x.proj)}${z.x.out ? " · OUT" : ""}</small></button>`).join("") : '<em>找不到這位球員</em>';
+      res.innerHTML = hits.length ? hits.map((z) => `<button type="button" data-pick="${z.x.id}"><b>${esc(shortN(z.x.name))}</b><small>${esc(z.x.team || "")} · ${z.team ? esc(z.team.name) : "自由球員"} · 預估 ${f1(z.x.proj)}${z.x.out ? " · OUT" : ""}</small></button>`).join("") : '<em>找不到這位球員</em>';
       res.hidden = false;
     };
     inp.addEventListener("input", show);
@@ -4606,7 +4608,7 @@ function simValues(D) {
 }
 // 卡片上方的摘要：可以互換、可能在高點、可能在低點
 function simSummary(D, SV) {
-  const nm = (x) => `<span class="pname" data-pid="${x.id}">${esc(x.name)}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
+  const nm = (x) => `<span class="pname" data-pid="${x.id}">${esc(shortN(x.name))}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
   const swap = ros.filter((x) => !x.out && SV[x.id] && SIM_MODELS.every(([m]) => SV[x.id].by[m] < 6));
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
@@ -4816,7 +4818,7 @@ function render(D, A) {
       return `<svg class="rr-sp ${cl}" viewBox="-3 -3 ${W + 6} ${H + 6}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="2.2" fill="currentColor"/></svg>`; };
     const rowOf = ({ x, i, v, sv }) => { const d = x.min7 != null && x.min != null ? x.min7 - x.min : null, pl = inj(x), tr = trend(x);
       return `<div class="rrr${fa && i >= 20 ? " xtra" : ""}"${fa && i >= 20 ? " hidden" : ""}${fa ? ` data-n="${esc(x.name.toLowerCase())}" data-t="${esc((x.team || "").toLowerCase())}" data-p="${esc((x.pos || "").toLowerCase())}"` : ""} data-i="${i}" data-v="${VR[v[0]] != null ? VR[v[0]] : 0}" data-avg="${n(x.avg)}" data-l15="${n(x.last15)}" data-l7="${n(x.last7)}" data-ly="${n(x.lastYear)}" data-val="${sv ? sv.avg : -999}" onclick="if(!event.target.closest('button,.pname'))this.classList.toggle('open')">
-        <div class="rrbody"><div class="rr1"><span class="rrs">${esc(fa ? (x.pos || "") : (SLOT_LABEL[x.lineupSlot] || ""))}</span><span class="rrn ${v[0]}"><span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(noDot(x.name).replace(/^(\S)\S*\s+/, "$1. "))}</span><span class="rrlg">${teamLogo(x.team)}</span>${pl}${fa && x.status === "WAIVERS" ? '<span class="wv" title="在 waiver，要先下 claim">W</span>' : ""}</span><b class="rrv">${f1(x.avg)}</b><span class="rrv ${tr}">${f1(x.last7)}</span><span class="rrv ${x.last15 == null ? "" : x.last15 > x.avg ? "up" : x.last15 < x.avg ? "down" : ""}">${f1(x.last15)}</span></div>
+        <div class="rrbody"><div class="rr1"><span class="rrs">${esc(fa ? (x.pos || "") : (SLOT_LABEL[x.lineupSlot] || ""))}</span><span class="rrn ${v[0]}"><span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(NICK[x.name] || noDot(x.name).replace(/^(\S)\S*\s+/, "$1. "))}</span><span class="rrlg">${teamLogo(x.team)}</span>${pl}${fa && x.status === "WAIVERS" ? '<span class="wv" title="在 waiver，要先下 claim">W</span>' : ""}</span><b class="rrv">${f1(x.avg)}</b><span class="rrv ${tr}">${f1(x.last7)}</span><span class="rrv ${x.last15 == null ? "" : x.last15 > x.avg ? "up" : x.last15 < x.avg ? "down" : ""}">${f1(x.last15)}</span></div>
         <div class="rr2"><span>去年<b>${f1(x.lastYear)}</b></span>${sv ? `<span class="rrval" title="淨貢獻：把他換成最好的自由球員，剩下球季每週會少拿幾 fpts（兩種估法平均）">淨貢獻<b>${Math.max(0, r0(sv.avg))}</b></span>` : `<span>持有<b>${x.own == null ? "-" : Math.round(x.own) + "%"}</b></span>`}<span class="rrm2 ${d != null && d >= 3 ? "up" : d != null && d <= -3 ? "down" : ""}" title="近 7 天平均上場分鐘"><b>${x.min7 == null ? "-" : Math.round(x.min7)}</b>${x.min7 == null ? "" : "min"}${d != null && d >= 3 ? "↑" : d != null && d <= -3 ? "↓" : ""}</span><span class="chips">${D.remaining.map((p) => `<span class="chip${x.games.has(p) ? " on" : ""}">${dayChar(D, p)}</span>`).join("")}</span></div></div>
         
         <div class="rr3 ${v[0]}">${esc(v[1])} <button type="button" class="tocmp sm" data-cmp="${x.id}">⚖ 加入比較</button>${sv ? simRowDetail(D, x, sv) : ""}</div></div>`; };
