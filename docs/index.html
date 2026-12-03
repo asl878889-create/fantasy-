@@ -4592,14 +4592,14 @@ function simValues(D) {
 }
 // 卡片上方的摘要：可以互換、可能在高點、可能在低點
 function simSummary(D, SV) {
-  const nm = (x) => `<span class="pname" data-pid="${x.id}">${esc(x.name)}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
+  const nm = (x) => `<span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(lastName(x.name))}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
   const swap = ros.filter((x) => !x.out && SV[x.id] && SIM_MODELS.every(([m]) => SV[x.id].by[m] < 6));
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
   const row = (t, names, d) => `<li><span class="ss-t">${t}</span><span class="ss-n">${names.map(nm).join("、")}</span><span class="ss-d">${d}</span></li>`;
-  if (swap.length) sum.push(row("交易時可以送出去", swap, "少了他們，每週得分幾乎不變（板凳會補上）。想做 2 換 1 交易，可以拿他們當配菜"));
-  if (hi.length) sum.push(row("可能在高點", hi, "今年比去年好 4 fpts 以上，想賣現在身價最高"));
-  if (lo.length) sum.push(row("可能在低點", lo, "打得比平常差，現在賣是賣在低點"));
+  if (swap.length) sum.push(row("可以當配菜送出", swap, "少了也沒差，2 換 1 交易可以送"));
+  if (hi.length) sum.push(row("可能在高點", hi, "比去年好 4 以上，現在賣最貴"));
+  if (lo.length) sum.push(row("可能在低點", lo, "比平常差，現在賣會虧"));
   return sum.length ? `<ul class="simsum ss">${sum.join("")}</ul>` : "";
 }
 // 展開一排後的價值細節：兩種估法、季後賽、季後賽場數、標記
