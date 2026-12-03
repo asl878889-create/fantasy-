@@ -2,36 +2,144 @@
   "slug": "2026-green-murray-trade",
   "as_of": "2026-27 本季 · pbpstats · 截至 12/3",
   "scenes": [
-    {"kind": "bigstat", "kicker": "每場得分", "big": "13.4 vs 13.1",
-     "lines": ["Murray vs Green", "只差 0.3 分"], "duration": 5.0,
-     "caption": "太陽跟鵜鶘換後衛，兩個人每場得分，只差零點三分。"},
-    {"kind": "bigstat", "kicker": "Murray · 鵜鶘本季出賽", "big": "9／23 場", "accent": [255, 92, 56],
-     "lines": ["11/13 要求被交易"], "duration": 6.0,
-     "caption": "但 Murray 鵜鶘二十三場只打了九場，他先要求交易。"},
-    {"kind": "versus", "title": "真實命中率 vs 球權", "duration": 10.0,
-     "sides": [
-       {"tag": "球權 24.3%", "first": "Jalen", "last": "Green", "team": "太陽 · 每場 13.1 分",
-        "value": "49.8", "label": "真實命中率 %", "accent": [255, 176, 32]},
-       {"tag": "球權 20.2%", "first": "Dejounte", "last": "Murray", "team": "鵜鶘 · 每場 13.4 分",
-        "value": "53.1", "label": "真實命中率 %", "accent": [64, 224, 208], "win": "效率較高"}
-     ],
-     "note": "聯盟平均真實命中率 57.3%", "note2": "兩人都低於聯盟平均",
-     "caption": "Green 球權百分之二十四，真實命中率只有四十九點八。Murray 球權二十，卻有五十三點一，聯盟平均五十七點三。"},
-    {"kind": "versus", "title": "每 100 次進攻助攻", "duration": 5.0,
-     "sides": [
-       {"tag": "太陽", "first": "Jalen", "last": "Green", "team": "出賽 20 場",
-        "value": "5.4", "label": "每 100 次進攻助攻", "accent": [255, 176, 32]},
-       {"tag": "鵜鶘", "first": "Dejounte", "last": "Murray", "team": "出賽 9 場",
-        "value": "6.8", "label": "每 100 次進攻助攻", "accent": [64, 224, 208], "win": "傳得更多"}
-     ],
-     "caption": "每一百次進攻，Murray 傳六點八助攻，Green 五點四。"},
-    {"kind": "question", "line1": "這筆交易", "line2": "誰賺到？", "accent": [255, 176, 32],
-     "options": [
-       {"text": "A  太陽", "accent": [255, 176, 32]},
-       {"text": "B  鵜鶘", "accent": [64, 224, 208]},
-       {"text": "C  兩邊都沒賺", "accent": [255, 92, 56]}
-     ],
-     "sub": "追蹤我，每天算一個你不知道的 NBA 數字", "duration": 10.0,
-     "caption": "這筆交易，你覺得誰賺到？太陽、鵜鶘，還是都沒賺？留言告訴我。追蹤我，每天算一個你不知道的 NBA 數字！"}
+    {
+      "kind": "bigstat",
+      "kicker": "每場得分",
+      "big": "13.4 vs 13.1",
+      "lines": [
+        "Murray vs Green",
+        "只差 0.3 分"
+      ],
+      "duration": 5.0,
+      "caption": "太陽跟鵜鶘換後衛，兩個人每場得分，只差零點三分。"
+    },
+    {
+      "kind": "bigstat",
+      "kicker": "Murray · 鵜鶘本季出賽",
+      "big": "9／23 場",
+      "accent": [
+        255,
+        92,
+        56
+      ],
+      "lines": [
+        "11/13 要求被交易"
+      ],
+      "duration": 6.0,
+      "caption": "但 Murray 鵜鶘二十三場只打了九場，他先要求交易。"
+    },
+    {
+      "kind": "versus",
+      "title": "真實命中率 vs 球權",
+      "duration": 10.0,
+      "sides": [
+        {
+          "tag": "球權 24.3%",
+          "first": "Jalen",
+          "last": "Green",
+          "team": "太陽 · 每場 13.1 分",
+          "value": "49.8",
+          "label": "真實命中率 %",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "tag": "球權 20.2%",
+          "first": "Dejounte",
+          "last": "Murray",
+          "team": "鵜鶘 · 每場 13.4 分",
+          "value": "53.1",
+          "label": "真實命中率 %",
+          "accent": [
+            64,
+            224,
+            208
+          ],
+          "win": "效率較高"
+        }
+      ],
+      "note": "聯盟平均真實命中率 57.3%",
+      "note2": "兩人都低於聯盟平均",
+      "caption": "Green 球權百分之二十四，真實命中率只有四十九點八。Murray 球權二十，卻有五十三點一，聯盟平均五十七點三。"
+    },
+    {
+      "kind": "versus",
+      "title": "每 100 次進攻助攻",
+      "duration": 5.0,
+      "sides": [
+        {
+          "tag": "太陽",
+          "first": "Jalen",
+          "last": "Green",
+          "team": "出賽 20 場",
+          "value": "5.4",
+          "label": "每 100 次進攻助攻",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "tag": "鵜鶘",
+          "first": "Dejounte",
+          "last": "Murray",
+          "team": "出賽 9 場",
+          "value": "6.8",
+          "label": "每 100 次進攻助攻",
+          "accent": [
+            64,
+            224,
+            208
+          ],
+          "win": "傳得更多"
+        }
+      ],
+      "caption": "每一百次進攻，Murray 傳六點八助攻，Green 五點四。"
+    },
+    {
+      "kind": "question",
+      "line1": "這筆交易",
+      "line2": "誰賺到？",
+      "accent": [
+        255,
+        176,
+        32
+      ],
+      "options": [
+        {
+          "text": "A  太陽",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "text": "B  鵜鶘",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "text": "C  兩邊都沒賺",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        }
+      ],
+      "sub": "追蹤我，每天算一個你不知道的 NBA 數字",
+      "duration": 10.0,
+      "caption": "這筆交易，你覺得誰賺到？太陽、鵜鶘，還是都沒賺？留言告訴我。追蹤我，每天算一個你不知道的 NBA 數字！",
+      "logo": "assets/logo-tres.png",
+      "handle": "@tres.nba"
+    }
   ]
 }

@@ -522,6 +522,21 @@ def scene_trend(frame, ep, d, t, dur):
         blit(frame, n, W / 2, 1250, alpha=prog(t, 1.6, 0.4), anchor="ct")
 
 
+_logo_cache = {}
+
+
+def logo_sprite(path, size):
+    """Square logo cropped to a circle."""
+    key = (path, size)
+    if key not in _logo_cache:
+        im = Image.open(ROOT / path).convert("RGBA").resize((size, size), Image.LANCZOS)
+        mask = Image.new("L", (size * 4, size * 4), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+        im.putalpha(mask.resize((size, size), Image.LANCZOS))
+        _logo_cache[key] = im
+    return _logo_cache[key]
+
+
 def scene_question(frame, ep, d, t, dur):
     a = tuple(d.get("accent", HOOK_ACCENT))
     blit(frame, glow_sprite(a), W / 2, 760 + 40 * math.sin(t * 2), alpha=0.8, anchor="cc", shake=False)
@@ -539,8 +554,16 @@ def scene_question(frame, ep, d, t, dur):
     if d.get("sub"):
         s_ = text_sprite(d["sub"], font("cjk", 44, "Bold"), WHITE)
         blit(frame, s_, W / 2, 1200, alpha=prog(t, 1.3, 0.3), anchor="ct")
+    brand = d.get("logo")  # optional channel logo + IG handle, kept above the Shorts bottom UI
+    asof_y = 1275 if brand else 1300
     asof = text_sprite(ep["as_of"], fit_font("cjk", ep["as_of"], W - 160, 28, "Medium"), DIM)
-    blit(frame, asof, W / 2, 1300, alpha=prog(t, 1.5, 0.3), anchor="ct")
+    blit(frame, asof, W / 2, asof_y, alpha=prog(t, 1.5, 0.3), anchor="ct")
+    if brand:
+        pb = prog(t, 1.8, 0.4)
+        blit(frame, logo_sprite(brand, 180), W / 2, 1345, alpha=pb, scale=0.7 + 0.3 * ease_back(pb), anchor="ct")
+        if d.get("handle"):
+            hd = text_sprite(d["handle"], font("latin", 50, "ExtraBold"), WHITE)
+            blit(frame, hd, W / 2, 1540, alpha=prog(t, 2.0, 0.4), anchor="ct")
 
 
 def scene_bigstat(frame, ep, d, t, dur):
