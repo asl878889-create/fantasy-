@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陣容評估</title>
+<style>
+  :root {
+    --bg: #0f0f14;
+    --card: #1a1a22;
+    --line: #2a2a35;
+    --text: #ececf1;
+    --muted: #8b8b9a;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0; }
+  .info {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1px solid var(--muted); color: var(--muted);
+    font-size: 12px; display: grid; place-items: center;
+    cursor: help; position: relative; background: none;
+  }
+  .info:hover::after, .info:focus::after {
+    content: "淨貢獻 = 換成最好的自由球員後，每週少拿的 fpts";
+    position: absolute; top: 28px; left: -8px; width: 220px;
+    background: #2a2a35; color: var(--text);
+    padding: 8px 10px; border-radius: 8px; font-size: 13px; text-align: left; z-index: 1;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .card.swap { --accent: var(--green); }
+  .card.high { --accent: var(--amber); }
+  .card.low  { --accent: var(--red); }
+  .label { font-weight: 700; font-size: 15px; color: var(--accent); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    background: #24242e; border: 1px solid var(--line);
+    padding: 4px 10px; border-radius: 999px; font-size: 14px;
+  }
+  .chip.news::after { content: " 📰"; font-size: 12px; }
+  .note { margin: 0; font-size: 14px; color: var(--muted); }
+  .note b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>陣容評估</h1>
+    <button class="info" aria-label="名詞說明">i</button>
+  </header>
+
+  <section class="card swap">
+    <div class="label">可以互換</div>
+    <div class="chips">
+      <span class="chip">Jeremiah Fears</span>
+      <span class="chip">Cedric Coward</span>
+      <span class="chip news">Darius Garland</span>
+      <span class="chip news">Fred VanVleet</span>
+    </div>
+    <p class="note">淨貢獻都 <b>不到 6 fpts</b>。少一個，下一個人會補上，2 換 1 幾乎沒有損失。</p>
+  </section>
+
+  <section class="card high">
+    <div class="label">賣在高點</div>
+    <div class="chips">
+      <span class="chip">Alperen Sengun</span>
+      <span class="chip">Moussa Diabate</span>
+      <span class="chip">Day'Ron Sharpe</span>
+      <span class="chip">Jeremiah Fears</span>
+      <span class="chip">Cedric Coward</span>
+    </div>
+    <p class="note">今年比去年好 <b>4 fpts 以上</b>，想賣的話現在身價最高。</p>
+  </section>
+
+  <section class="card low">
+    <div class="label">賣在低點</div>
+    <div class="chips">
+      <span class="chip">Shai Gilgeous-Alexander</span>
+      <span class="chip">Amen Thompson</span>
+    </div>
+    <p class="note">打得比平常差，<b>現在賣是賣在低點</b>。</p>
+  </section>
+</div>
+</body>
+</html>
