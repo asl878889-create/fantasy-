@@ -436,6 +436,7 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .cmp-short .cx { display: none; }
 .cmpmore { display: block; margin: 8px auto 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
 .cmpt td:first-child { font-size: 12.5px; padding-right: 8px; } .cmpt th.n { font-size: 12.5px; white-space: nowrap; } .cmpt td:first-child, .cmpt th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
+#verBar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9999; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 6px 20px rgba(0,0,0,.4); cursor: pointer; white-space: nowrap; }
 </style>
 
 
@@ -5227,6 +5228,31 @@ async function authInit() {
   if (AUTHED.role === "team") $("#team").hidden = true; // 朋友只能看自己那一隊，不能切換
 }
 $("#logout").addEventListener("click", () => { store("auth", ""); location.reload(); });
+
+// ---------- 網頁有新版本就自動換新 ----------
+// 資料每 2 分鐘會自己更新，但網頁本身（版面、功能）不會；開著的分頁、加到主畫面的 App 常常一直用舊版。
+// 做法：偶爾問一下 GitHub 這個檔案有沒有變（只看標頭，很省流量）；有變才下載整份，跟現在跑的程式比，不一樣就換新：
+//  剛切回來（畫面重新出現）時直接重新載入；正在看的時候只在下面跳一個「有新版本」按鈕，不打斷你
+const VER = { ok: null, last: 0, main: [...document.scripts].reduce((a, b) => (b.textContent.length > a.length ? b.textContent : a), "") };
+async function verCheck(visible) {
+  if (Date.now() - VER.last < (visible ? 60000 : 300000) || !navigator.onLine) return; VER.last = Date.now();
+  try {
+    const u = location.pathname + "?v=" + Date.now(); // 加參數，不拿快取
+    const h = await fetch(u, { method: "HEAD", cache: "no-store" }), tag = h.headers.get("etag") || h.headers.get("last-modified");
+    if (tag && tag === VER.ok) return;
+    const t = await (await fetch(u, { cache: "no-store" })).text();
+    const ms = [...t.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]), main = ms.reduce((a, b) => (b.length > a.length ? b : a), "");
+    if (!main || main === VER.main) { VER.ok = tag; return; }
+    const n = Number(sessionStorage.getItem("verReload") || 0), t0 = Number(sessionStorage.getItem("verReloadAt") || 0);
+    if (n >= 2 && Date.now() - t0 < 600000) return; // 10 分鐘內換過兩次還是舊的（GitHub 那邊還沒更新完），先不要一直重新載入
+    const go = () => { sessionStorage.setItem("verReload", String(Date.now() - t0 < 600000 ? n + 1 : 1)); sessionStorage.setItem("verReloadAt", String(Date.now()));
+      const q = new URL(location.href); q.searchParams.set("v", Date.now().toString(36)); location.replace(q.toString()); };
+    if (visible) return go();
+    if (!$("#verBar")) { const b = document.createElement("button"); b.id = "verBar"; b.type = "button"; b.textContent = "網頁有新版本，點一下更新"; b.addEventListener("click", go); document.body.appendChild(b); }
+  } catch (e) { /* 沒網路或 GitHub 沒回應：下次再試 */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verCheck(true); });
+setInterval(() => { if (document.visibilityState === "visible") verCheck(false); }, 300000);
 
 async function run() {
   if (busy || !AUTHED) return;
