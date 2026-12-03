@@ -427,6 +427,15 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .rr2 b { font-size: 13px; margin-left: 4px; } .rr2 .rrm2 b { margin: 0 1px 0 0; } .rr2 .rrm2 { font-size: 11px; }
 .rr2 .chips { justify-self: end; max-width: none; width: auto; gap: 3px; } .rr2 .chip { width: 15px; max-width: none; flex: none; height: 19px; opacity: .4; } .rr2 .chip.on { opacity: 1; }
 .rr2 .rrval b { color: var(--ink); }
+/* 球員比較：一格一張卡、重點先看、勝出項目放最上面、手機第一欄固定 */
+.cmpin2 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: start; gap: 8px; }
+.cmpslot { display: grid; gap: 6px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.cmpslot .cs-top { display: flex; align-items: center; gap: 7px; min-width: 0; } .cmpslot .cs-n { min-width: 0; flex: 1; } .cmpslot .cs-n b { display: block; font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; } .cmpslot .cs-n small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmpslot input { font-size: 13px; padding: 6px 9px; }
+.cmpwins { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 10px; } .cmpwins > div { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 6px; padding: 7px 10px; min-width: 0; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; } .cmpwins > div.top { border-color: var(--ok); background: var(--ok-bg); } .cmpwins b { font-size: 18px; } .cmpwins > div.top b { color: var(--ok); } .cmpwins small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; } .cmpwins span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-short .cx { display: none; }
+.cmpmore { display: block; margin: 8px auto 4px; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.cmpt td:first-child { font-size: 12.5px; padding-right: 8px; } .cmpt th.n { font-size: 12.5px; white-space: nowrap; } .cmpt td:first-child, .cmpt th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
 </style>
 
 
@@ -3546,28 +3555,32 @@ function cmpRows(D, ps) {
   ];
 }
 function compareTable(D, ps) {
-  const rows = cmpRows(D, ps), wins = ps.map(() => 0);
+  const rows = cmpRows(D, ps), wins = ps.map(() => 0); let cmpN = 0;
   const rd = (z) => (z == null ? null : Math.round(z * 10) / 10);
   let grp = "";
   const body = rows.map(([g, n, v, show, dir]) => {
     const vals = ps.map((p) => rd(v(p.x)));
     let best = null;
     if (dir && vals.every((z) => z != null)) { const top = dir > 0 ? Math.max(...vals) : Math.min(...vals); if (vals.filter((z) => z === top).length === 1) best = vals.indexOf(top); }
+    if (dir && vals.every((z) => z != null)) cmpN++;
     if (best != null) wins[best]++;
-    const head = g !== grp ? `<tr class="grp"><td colspan="${ps.length + 1}">${g}</td></tr>` : ""; grp = g;
-    return head + `<tr><td>${n}</td>${ps.map((p, i) => `<td class="n ${best === i ? "win" : ""}">${show(p.x, p)}</td>`).join("")}</tr>`;
+    const cx = ["基本", "進階", "細項", "熱度"].includes(g) ? ' class="cx"' : "";
+    const head = g !== grp ? `<tr class="grp${cx ? " cx" : ""}"><td colspan="${ps.length + 1}">${g}</td></tr>` : ""; grp = g;
+    return head + `<tr${cx}><td>${n}</td>${ps.map((p, i) => `<td class="n ${best === i ? "win" : ""}">${show(p.x, p)}</td>`).join("")}</tr>`;
   }).join("");
   const wk = (x) => [...x.games].filter((g) => g >= D.period && D.weekPeriods.includes(g)).length;
   const byWeek = [...ps].sort((a, b) => (b.x.out ? 0 : b.x.proj * wk(b.x)) - (a.x.out ? 0 : a.x.proj * wk(a.x)));
   const byProj = [...ps].sort((a, b) => b.x.proj - a.x.proj);
   const sum = byWeek[0] === byProj[0] ? `${esc(byProj[0].x.name)} 最好：近況平均和本週總分都是第一。`
     : `長期看 ${esc(byProj[0].x.name)}（近況平均最高），這週看 ${esc(byWeek[0].x.name)}（本週預估總分最高，場數比較多）。`;
+  const wmax = Math.max(...wins);
   return `<p class="cmpsum">${sum}</p>
-    <div class="scroll"><table class="vs cmpt n${ps.length}">
+    <div class="cmpwins">${ps.map((p, i) => `<div class="${wins[i] === wmax && wmax > 0 ? "top" : ""}"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span>${esc(lastName(p.x.name))}</span><b>${wins[i]}</b><small>/ ${cmpN} 項勝出</small></div>`).join("")}</div>
+    <div class="scroll"><table class="vs cmpt cmp-short n${ps.length}" id="cmpTbl">
       <tr><th>項目</th>${ps.map((p, i) => `<th class="n"><i class="dot" style="background:${CMP_COLORS[i]}"></i><span class="pname" data-pid="${p.x.id}">${esc(p.x.name)}</span></th>`).join("")}</tr>
       ${body}
-      <tr><td><b>勝出項目</b></td>${wins.map((w) => `<td class="n ${w === Math.max(...wins) ? "win" : ""}"><b>${w}</b></td>`).join("")}</tr>
     </table></div>
+    <button type="button" class="cmpmore" onclick="const t=document.getElementById('cmpTbl');t.classList.toggle('cmp-short');this.textContent=t.classList.contains('cmp-short')?'展開全部項目（基本、進階、細項、熱度）▾':'只看重點 ▴'">展開全部項目（基本、進階、細項、熱度）▾</button>
     <div id="cmpChart"></div>
     <p class="note">本週／下週預估總分 = 每場預估 × 場數（OUT 的人本週算 0）。每場預估是全站共用的數字（看上場時間、隊友傷兵、DTD）。<span class="up">綠色</span>是這一項最好的人（失誤是越少越好）。未來 5 場看對手平均勝率。下面的長條圖是最近 10 場每場 fpts，虛線是今年平均；穩定度在圖下面。點名字看詳細分析。</p>`;
 }
@@ -3598,27 +3611,21 @@ function fuzzyName(q, name) {
 function drawCompare(D) {
   const list = allPlayers(D), ids = cmpIds(D), ps = ids.map((id) => list.find((p) => p.x.id === id)).filter(Boolean);
   const inBox = $("#cmpInputs"); if (!inBox) return;
-  // 每一格先選球隊（10 隊或自由球員），再選那一隊的球員
-  const pool = (tid) => (tid === "fa" ? D.fas : D.rosters[tid] || []).slice().sort((a, b) => b.proj - a.proj);
-  const tidOf = (p) => (p.team ? String(p.team.id) : "fa");
-  const teamOpts = (cur) => D.teams.map((t) => `<option value="${t.id}"${String(t.id) === cur ? " selected" : ""}>${esc(t.name)}${t.id === D.me.id ? "（你）" : t.id === D.opp.id ? "（對手）" : ""}</option>`).join("") + `<option value="fa"${cur === "fa" ? " selected" : ""}>自由球員</option>`;
-  inBox.innerHTML = `<button type="button" class="cmpclr${nw("clr")}" id="liveClr">清除</button><div class="cmpin2${nw("cmpteam")}">${ps.map((p, i) => `<label><span><i class="dot" style="background:${CMP_COLORS[i]}"></i>球員 ${"ABCD"[i]}</span>
-      <span class="cmpsearch"><input type="search" id="cmpS${i}" placeholder="🔍 搜尋球員（英文）" lang="en" inputmode="latin" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜尋球員"><span class="cmpres" id="cmpR${i}" hidden></span></span>
-      <span class="row2"><select id="cmpT${i}" aria-label="球隊">${teamOpts(tidOf(p))}</select>${ps.length > 2 ? `<button type="button" class="rm" data-rm="${i}" aria-label="移除">✕</button>` : ""}</span>
-      <select id="cmp${i}" aria-label="球員">${(tidOf(p) === "fa" ? pool("fa") : pool(tidOf(p)).sort((a, b) => a.name.localeCompare(b.name))).map((x) => `<option value="${x.id}"${x.id === p.x.id ? " selected" : ""}>${esc(x.name)}（${f1(x.proj)}${x.out ? "，OUT" : ""}）</option>`).join("")}</select></label>`).join("")}
+  inBox.innerHTML = `<button type="button" class="cmpclr${nw("clr")}" id="liveClr">清除</button><div class="cmpin2${nw("cmpteam")}">${ps.map((p, i) => `<div class="cmpslot"><div class="cs-top"><i class="dot" style="background:${CMP_COLORS[i]}"></i><div class="cs-n"><b>${esc(p.x.name)}</b><small>${esc(p.x.team || "")} · ${p.team ? esc(p.team.name) : "自由球員"}${p.x.out ? " · OUT" : ""}</small></div>${ps.length > 2 ? `<button type="button" class="rm" data-rm="${i}" aria-label="移除">✕</button>` : ""}</div>
+      <span class="cmpsearch"><input type="search" id="cmpS${i}" placeholder="🔍 換人" lang="en" inputmode="latin" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜尋球員"><span class="cmpres" id="cmpR${i}" hidden></span></span></div>`).join("")}
     ${ps.length < 4 ? '<button type="button" id="cmpAdd" class="preset">＋ 加一人</button>' : ""}</div>`;
   $("#liveClr").addEventListener("click", () => { store("liveIds", "[]"); store("cmpMode", ""); store("cmpIds", "[]");
     drawCompare(D); syncCmpButtons(); });
   const put = (i, id) => { const n = [...ids], j = n.indexOf(id); if (j >= 0 && j !== i) n[j] = ids[i]; n[i] = id; setCmpIds(n); drawCompare(D); }; // 選到另一格已有的人就兩格對調，不會少一人
   ps.forEach((p, i) => {
-    $("#cmp" + i).addEventListener("change", (e) => put(i, Number(e.target.value)));
-    $("#cmpT" + i).addEventListener("change", (e) => { const l = pool(e.target.value); const q = l.find((x) => !ids.includes(x.id) && !x.out) || l[0]; if (q) put(i, q.id); });
   });
   // 搜尋欄：打名字（或球隊縮寫、你的隊伍名），點結果就放進這一格
   ps.forEach((p, i) => {
     const inp = $("#cmpS" + i), res = $("#cmpR" + i);
     const show = () => {
-      const q = inp.value.trim().toLowerCase(); if (!q) { res.hidden = true; return; }
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { const rec = list.filter((z) => !ids.includes(z.x.id) && !z.x.out).sort((a, b) => b.x.proj - a.x.proj).slice(0, 8); // 還沒打字：推薦預估最高的人
+        res.innerHTML = rec.map((z) => `<button type="button" data-pick="${z.x.id}"><b>${esc(z.x.name)}</b><small>${esc(z.x.team || "")} · ${z.team ? esc(z.team.name) : "自由球員"} · 預估 ${f1(z.x.proj)}</small></button>`).join(""); res.hidden = !rec.length; return; }
       const sc = (z) => { const f = fuzzyName(q, z.x.name); return Math.min(f, (z.x.team || "").toLowerCase() === q ? 0 : Infinity, z.team && z.team.name.toLowerCase().includes(q) ? 0 : Infinity); };
       const hits = list.map((z) => ({ z, f: sc(z) })).filter((h) => h.f < Infinity)
         .sort((a, b) => (a.f - b.f) || (normQ(b.z.x.name).startsWith(normQ(q)) - normQ(a.z.x.name).startsWith(normQ(q))) || b.z.x.proj - a.z.x.proj).slice(0, 8).map((h) => h.z);
