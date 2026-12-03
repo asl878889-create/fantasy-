@@ -420,6 +420,13 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 #tsOut { margin-top: 10px; } .ac2-gain.down { color: var(--bad) !important; } .ac2-gain.up { color: var(--ok) !important; }
 .rrvs { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--muted); margin: 2px 0 -2px; } .rrvs button { font: inherit; font-size: 11px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; cursor: pointer; } .rrvs button.on { color: var(--accent); border-color: var(--accent); }
 .rr2 .rrval b { color: var(--ink); } .rrreb { margin-bottom: 4px; } .rrreb.rb-up b { color: var(--ok); } .rrreb.rb-dn b { color: var(--warn); } .rrsim { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.55; } .rrsim > b { color: var(--ink); font-weight: 700; } .rrflags { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: baseline; margin-top: 4px; }
+/* 球員列表整理：第一行數字有主次（今年最粗），第二行左邊放去年／淨貢獻／分鐘、右邊放這週賽程，沒比賽的日子淡掉 */
+.rrr { padding: 13px 0 12px; }
+.rr1 > b.rrv { font-size: 17px; } .rr1 > span.rrv { font-size: 15px; font-weight: 600; }
+.rr2 { grid-template-columns: 62px 74px 54px minmax(0, 1fr); gap: 3px 6px; padding-top: 7px; font-size: 11.5px; }
+.rr2 b { font-size: 13px; margin-left: 4px; } .rr2 .rrm2 b { margin: 0 1px 0 0; } .rr2 .rrm2 { font-size: 11px; }
+.rr2 .chips { justify-self: end; max-width: none; width: auto; gap: 3px; } .rr2 .chip { width: 15px; max-width: none; flex: none; height: 19px; opacity: .4; } .rr2 .chip.on { opacity: 1; }
+.rr2 .rrval b { color: var(--ink); }
 </style>
 
 
