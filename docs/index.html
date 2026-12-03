@@ -4592,7 +4592,7 @@ function simValues(D) {
 }
 // 卡片上方的摘要：可以互換、可能在高點、可能在低點
 function simSummary(D, SV) {
-  const nm = (x) => `<span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(lastName(x.name))}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
+  const nm = (x) => `<span class="pname" data-pid="${x.id}">${esc(x.name)}</span>`, ros = [...D.myRoster].sort((a, b) => (SV[b.id] ? SV[b.id].avg : 0) - (SV[a.id] ? SV[a.id].avg : 0));
   const swap = ros.filter((x) => !x.out && SV[x.id] && SIM_MODELS.every(([m]) => SV[x.id].by[m] < 6));
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
