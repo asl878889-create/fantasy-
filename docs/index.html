@@ -412,7 +412,7 @@ table.simt.tsr { width: 100%; margin-top: 10px; } table.simt.tsr td:first-child 
 ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 12px; }
 .simsum.ss li { margin: 0; padding: 0 0 0 10px; border-left: 3px solid var(--c, var(--line)); display: grid; gap: 5px; }
 .simsum.ss .ss-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .simsum.ss .ss-t { font-size: 13px; font-weight: 800; color: var(--c, var(--ink)); } .simsum.ss .ss-d { font-size: 12px; color: var(--muted); }
-.simsum.ss .ss-n { font-size: 14.5px; line-height: 1.5; } .simsum.ss .ss-n .pname { border-bottom: 0; } .simsum.ss .ss-sep { margin: 0 7px; color: var(--muted); }
+.simsum.ss li { min-width: 0; } .simsum.ss .ss-n { font-size: 14.5px; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; } .simsum.ss .ss-i { white-space: nowrap; } /* 名字不從中間斷，只在名字之間換行 */ .simsum.ss .ss-n .pname { border-bottom: 0; } .simsum.ss .ss-sep { margin: 0 7px; color: var(--muted); }
 .simsum.ss li.k-sw { --c: var(--bad); } .simsum.ss li.k-hi { --c: var(--warn); } .simsum.ss li.k-lo { --c: var(--ok); } /* 跟球員名字、標記同一套：紅＝可以換、橘＝留意（高點）、綠＝好（低點會反彈） */
 .tsbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .tsbar select { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
 .tscols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } table.simt td:last-child { white-space: nowrap; } .tscols .tmsec { margin-top: 12px; }
@@ -4625,7 +4625,7 @@ function simSummary(D, SV) {
   const swap = ros.filter((x) => !x.out && SV[x.id] && SIM_MODELS.every(([m]) => SV[x.id].by[m] < 6));
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
-  const row = (k, t, names, d) => `<li class="k-${k}"><div class="ss-h"><span class="ss-t">${t}</span><span class="ss-d">${d}</span></div><div class="ss-n">${names.map(nm).join('<span class="ss-sep">·</span>')}</div></li>`;
+  const row = (k, t, names, d) => `<li class="k-${k}"><div class="ss-h"><span class="ss-t">${t}</span><span class="ss-d">${d}</span></div><div class="ss-n">${names.map((x, i) => `<span class="ss-i">${nm(x)}${i < names.length - 1 ? '<span class="ss-sep">·</span>' : ""}</span>`).join(" ")}</div></li>`;
   if (swap.length) sum.push(row("sw", "可送走", swap, "少了也沒差，2 換 1 可以送"));
   if (hi.length) sum.push(row("hi", "可能在高點", hi, "比去年好 4 以上，現在賣最貴"));
   if (lo.length) sum.push(row("lo", "可能在低點", lo, "比平常差，現在賣會虧"));
