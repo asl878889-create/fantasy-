@@ -5148,7 +5148,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#mod
 let busy = false;
 // ---------- 密碼：輸入密碼只能看自己那一隊；管理員（你）用專屬連結或管理員密碼看全部 ----------
 // 注意：網站是純靜態頁面，密碼只能擋住一般人，懂程式的人還是能繞過；聯盟資料在 ESPN 上本來就是公開的
-const AUTH = { salt: "tpbl-v1", teams: { "2": "fde73bebdbdd23f6320c424e5170b1c1a35b83c573f39641eedd2385b735667b", "10": "be71b2b9ffe4908f3d105d2d9bf564c5d60d617ccc5b15e42a5545c173dd56a0" }, admin: "4e3d68fc8385925dede3dfa734b6e507f96abbe9b48ba15d6f1d03e5c51d71e9" };
+const AUTH = { salt: "tpbl-v1", teams: { "2": "fde73bebdbdd23f6320c424e5170b1c1a35b83c573f39641eedd2385b735667b", "10": "be71b2b9ffe4908f3d105d2d9bf564c5d60d617ccc5b15e42a5545c173dd56a0", "4": "c6861eb6526c933fec0893a32ac78b873cc83aff2bd8e4c967ab86c247b7678e" }, admin: "4e3d68fc8385925dede3dfa734b6e507f96abbe9b48ba15d6f1d03e5c51d71e9" };
 const PW_DEMO = null; // DEMO（試做用提示，已關閉）
 let AUTHED = null;
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join("");
