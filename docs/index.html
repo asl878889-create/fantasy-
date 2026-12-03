@@ -409,6 +409,11 @@ table.simt.tsr { width: 100%; margin-top: 10px; } table.simt.tsr td:first-child 
 .simtag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; margin: 1px 3px 1px 0; border-radius: 999px; white-space: nowrap; }
 .simtag.ok { background: var(--ok-bg); color: var(--ok); } .simtag.warn { background: var(--warn-bg); color: var(--warn); } .simtag.bad { background: var(--bad-bg); color: var(--bad); }
 .simsum { margin: 6px 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.6; } .simsum li { margin: 3px 0; }
+ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
+.simsum.ss li { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.035); display: grid; gap: 2px; }
+.simsum.ss .ss-t { font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.simsum.ss .ss-n { font-size: 14.5px; line-height: 1.55; }
+.simsum.ss .ss-d { font-size: 12px; line-height: 1.45; color: var(--muted); }
 .tsbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .tsbar select { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
 .tscols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } table.simt td:last-child { white-space: nowrap; } .tscols .tmsec { margin-top: 12px; }
 .tspk { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer; min-width: 0; } .tspk > div { flex: 1; min-width: 0; } .tspk span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tspk small { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tspk em { font-style: normal; } .tspk.on span { color: var(--accent); font-weight: 700; } .tspk input { margin: 0; flex-shrink: 0; }
@@ -4591,10 +4596,11 @@ function simSummary(D, SV) {
   const swap = ros.filter((x) => !x.out && SV[x.id] && SIM_MODELS.every(([m]) => SV[x.id].by[m] < 6));
   const hi = ros.filter((x) => simFlags(x).some((f) => f[1] === "高點")), lo = ros.filter((x) => simFlags(x).some((f) => f[1] === "低點"));
   const sum = [];
-  if (swap.length) sum.push(`<li><b>可以互換：</b>${swap.map(nm).join("、")}。淨貢獻都不到 6（少了其中一個，下一個人會補上），拿他們搭進 2 換 1 的交易幾乎沒有損失。</li>`);
-  if (hi.length) sum.push(`<li><b>可能在高點：</b>${hi.map(nm).join("、")}。今年比去年好 4 fpts 以上，想賣的話現在身價最高。</li>`);
-  if (lo.length) sum.push(`<li><b>可能在低點：</b>${lo.map(nm).join("、")}。打得比平常差，現在賣是賣在低點。</li>`);
-  return sum.length ? `<ul class="simsum">${sum.join("")}</ul>` : "";
+  const row = (t, names, d) => `<li><span class="ss-t">${t}</span><span class="ss-n">${names.map(nm).join("、")}</span><span class="ss-d">${d}</span></li>`;
+  if (swap.length) sum.push(row("可以互換", swap, "淨貢獻都不到 6，少一個下一個會補上，搭進 2 換 1 交易幾乎沒損失"));
+  if (hi.length) sum.push(row("可能在高點", hi, "今年比去年好 4 fpts 以上，想賣現在身價最高"));
+  if (lo.length) sum.push(row("可能在低點", lo, "打得比平常差，現在賣是賣在低點"));
+  return sum.length ? `<ul class="simsum ss">${sum.join("")}</ul>` : "";
 }
 // 展開一排後的價值細節：兩種估法、季後賽、季後賽場數、標記
 function simRowDetail(D, x, sv) {
@@ -4886,7 +4892,7 @@ function render(D, A) {
 
   <div class="pane" id="p2">
     <section class="card${nw("judge")}">
-      <h2>陣容評估 <small>淨貢獻＝換成最好的自由球員，每週少拿幾 fpts</small></h2>
+      <h2>陣容評估 <small>淨貢獻＝換掉他每週少拿幾 fpts</small></h2>
       ${SV ? simSummary(D, SV) : ""}
       ${rosterListHtml()}
       <p class="note">最左邊是今天（${A.days[0] ? A.days[0].label : "本日"}）在 ESPN 上的位置，每天可能不同；名字的顏色是判斷（金＝核心、綠＝穩定、橘＝留意、紅＝可以換）。點一下那一排可以展開判斷說明，點標題可以排序。近 15 天和近 7 天<span class="up">綠色</span>代表比今年平均好，<span class="down">紅色</span>代表比較差。分鐘是近 7 天平均上場分鐘，↑↓ 是比今年平均多或少 3 分鐘以上。亮起來的日子是本週剩下有比賽的日子。淨貢獻＝把他換成最好的自由球員（常常是板凳的人升上先發、自由球員坐板凳），用 NBA 真實賽程每天排最佳先發，剩下球季每週會少拿幾 fpts，數字越大越重要（每場預估、長期水準兩種估法平均；長期水準＝每分鐘效率今年和去年依場數加權、去年依年齡調整，再乘上今年的上場時間；展開可看兩種各自的數字、季後賽和標記），可以點「淨貢獻」排序。「可以換掉」除了每場預估要比自由球員低，模擬剩下球季每週也要多 3 fpts 以上才算，差太少就標「觀察」。</p>
