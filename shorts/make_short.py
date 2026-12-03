@@ -386,7 +386,7 @@ def scene_hook2(frame, ep, d, t, dur):
 
 
 def versus_card(side, accent, w=440, h=760):
-    key = ("vcard", side["last"], accent)
+    key = ("vcard", side["last"], accent, side["tag"], side["team"], side.get("label", ""))
     if key in _sprites:
         return _sprites[key]
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
