@@ -4842,7 +4842,7 @@ function render(D, A) {
       if (!D.me.waiverRank) return ""; const ahead = order.filter((t) => t.waiverRank < D.me.waiverRank);
       return `<div class="wvo"><div class="wvoh"><span>你的 waiver 順位</span><b>第 ${D.me.waiverRank}</b><small>/ ${order.length} 隊</small></div>
       <div class="wvop">${order.map((t) => `<i class="${t.id === D.me.id ? "me" : t.waiverRank < D.me.waiverRank ? "pre" : ""}" title="${t.waiverRank}. ${esc(t.name)}"></i>`).join("")}</div>
-      ${ahead.length ? `<div class="wvoa"><span>排你前面</span><div>${ahead.map((t) => `<span class="nw">${t.waiverRank}. ${esc(shortTeam(t.name))}</span>`).join("")}</div></div>` : `<div class="wvoa"><span>你排第一，搶同一人一定是你拿到</span></div>`}</div>`; })()}
+      ${ahead.length ? `<div class="wvoa"><span>排你前面</span><div>${ahead.map((t) => `<span class="nw">${t.waiverRank}. ${esc(t.name)}</span>`).join("")}</div></div>` : `<div class="wvoa"><span>你排第一，搶同一人一定是你拿到</span></div>`}</div>`; })()}
     <div class="fasearch"><input id="faSearch" lang="en" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" type="search" placeholder="搜尋自由球員：名字、NBA 球隊（例如 LAL）或位置" autocomplete="off" aria-label="搜尋自由球員">
       <span class="sub" id="faCount">顯示每場預估最高的 20 人，共 ${D.fas.length} 人</span></div>
     ${faListHtml()}
