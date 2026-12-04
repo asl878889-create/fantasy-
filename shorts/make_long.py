@@ -727,57 +727,35 @@ CARDS = [
 ]
 
 
-def synth_bgm(total, sr=44100, bpm=84):
-    """Quiet explainer bed: warm pad chords (Am-F-C-G), soft sub pulse, faint hats. Ducks at the 3:20 question pause, fades at the end."""
-    import numpy as np
-    n = int(total * sr); t = np.arange(n) / sr; beat = 60 / bpm; bar = beat * 4
-    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [261.63, 329.63, 392.0], [196.0, 246.94, 293.66]]
-    roots = [55.0, 43.65, 65.41, 49.0]
-    out = np.zeros(n); rng = np.random.default_rng(3)
-    nb = int(total / bar) + 1
-    for b in range(nb):
-        i0 = int(b * bar * sr); i1 = min(n, int((b + 1) * bar * sr) + int(0.4 * sr))
-        if i0 >= n: break
-        tt = np.arange(i1 - i0) / sr
-        env = np.minimum(1, tt / 0.6) * np.minimum(1, np.maximum(0, (bar + 0.4 - tt) / 0.6))
-        ch = chords[b % 4]
-        pad = sum(np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2.005 * tt) + 0.3 * np.sin(2 * np.pi * f * 0.997 * tt) for f in ch) / 6
-        sub = np.sin(2 * np.pi * roots[b % 4] * tt) * 0.55
-        out[i0:i1] += (pad * 0.55 + sub * 0.35) * env
-    # soft pulse + faint hats on each beat
-    tk = np.arange(int(0.3 * sr)) / sr
-    kick = np.sin(2 * np.pi * (50 * tk + 40 * (1 - np.exp(-tk * 20)) / 20)) * np.exp(-tk * 11) * 0.22
-    th = np.arange(int(0.04 * sr)) / sr
-    hat = np.diff(rng.standard_normal(len(th) + 1)) * np.exp(-th * 110) * 0.05
-    for k in range(int(total / beat) + 1):
-        at = int(k * beat * sr)
-        if at >= n: break
-        if k % 4 in (0, 2): out[at:at + len(kick)] += kick[: n - at]
-        h = at + int(beat / 2 * sr)
-        if h < n: out[h:h + len(hat)] += hat[: n - h]
-    gain = np.ones(n)
-    def duck(a, b, g, r=1.0):
-        i, j = int(a * sr), int(b * sr); gain[i:j] = np.minimum(gain[i:j], g)
-        k = int(r * sr); gain[max(0, i - k):i] = np.minimum(gain[max(0, i - k):i], np.linspace(1, g, len(gain[max(0, i - k):i])))
-        gain[j:j + k] = np.minimum(gain[j:j + k], np.linspace(g, 1, len(gain[j:j + k])))
-    duck(201.0, 205.0, 0.12)   # 疲勞去哪了？ pause
-    out = out * gain
-    out = out / (np.abs(out).max() + 1e-9) * 0.5
-    f = int(3 * sr); out[-f:] *= np.linspace(1, 0, f)
-    f = int(1.5 * sr); out[:f] *= np.linspace(0, 1, f)
-    return out
-
-
-def add_bgm(video, out):
-    import numpy as np, wave
-    sig = synth_bgm(TOTAL)
+def add_bgm(video, out, style="soft"):
+    """style "soft": bgm_long.synth_bgm (quiet, 84 BPM; current delivered file). style "shorts": make_short.synth_music beat
+    (loud, ~-19 dB mean; no whoosh)."""
+    if style == "shorts":
+        sig = ms.synth_music(TOTAL, [{"start": 0.0, "kind": "seg"}])   # one entry only -> no whoosh / page-turn sounds
+        import numpy as np
+        sig = sig / (np.sqrt(np.mean(sig ** 2)) + 1e-9) * 0.04   # same beat, ~ -28 dBFS average (long video)
+        sig = np.clip(sig, -0.9, 0.9)
+    elif style == "tropical":
+        from bgm_long import synth_tropical
+        sig = synth_tropical(TOTAL)
+    else:
+        from bgm_long import synth_bgm
+        sig = synth_bgm(TOTAL)
     wav = os.path.splitext(out)[0] + "_bgm.wav"
-    data = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
-    with wave.open(wav, "wb") as w:
-        w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.repeat(data[:, None], 2, axis=1).tobytes())
+    ms.write_wav(wav, sig)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", out], check=True)
     os.remove(wav)
+
+
+@lru_cache(maxsize=1)
+def logo_sprite(size=64):
+    """Tres NBA channel logo (shorts/assets/logo-tres.png), cropped to its circle."""
+    S = 4; im = Image.open(ROOT / "assets/logo-tres.png").convert("RGB")
+    w = im.width; pad = int(w * 0.03)
+    im = im.crop((pad, pad, w - pad, w - pad)).resize((size * S, size * S), Image.LANCZOS).convert("RGBA")
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).ellipse((0, 0, im.width - 1, im.height - 1), fill=255); im.putalpha(m)
+    return im.resize((size, size), Image.LANCZOS)
 
 
 def render(t):
@@ -792,7 +770,8 @@ def render(t):
     if fn is c_minutes_rows: kw["rows"] = F[kw["rows"]]
     fn(img, d, lt, dur, **kw)
     wm_bg = (0, 0, 0) if fn is black_card else BG
-    text(d, (W - 60, 56), "Tres NBA  ·  @tresnba", 28, INK, "Bold", "ra", alpha=0.55, bg=wm_bg)
+    text(d, (W - 60 - 64 - 16, 56), "@tresnba", 28, INK, "Bold", "rm", alpha=0.6, bg=wm_bg)
+    lg = logo_sprite(); img.paste(lg, (W - 60 - 64, 56 - 32), lg)
     if lt < 0.2 and fn is not black_card:
         img = Image.blend(Image.new("RGB", (W, H), BG), img, eo(lt / 0.2))
     return img
@@ -818,10 +797,11 @@ def main():
     ap.add_argument("--stills", default=None)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--at", type=float, nargs="*")
+    ap.add_argument("--bgm-style", default="shorts", choices=["soft", "shorts", "tropical"])
     ap.add_argument("--bgm", nargs=2, metavar=("IN_MP4", "OUT_MP4"), help="only add the BGM bed to an already rendered silent video")
     a = ap.parse_args()
     if a.bgm:
-        add_bgm(*a.bgm); print(a.bgm[1]); return
+        add_bgm(*a.bgm, style=a.bgm_style); print(a.bgm[1]); return
     # sanity: contiguous cards, none over 12s
     prev = 0
     for s, e, fn, kw in CARDS:
