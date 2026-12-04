@@ -550,6 +550,8 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .ijc .izh { font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--ink) 82%, var(--muted)); padding-left: 8px; border-left: 2px solid color-mix(in srgb, var(--muted) 25%, transparent); margin-top: 2px; } .ijc .injnews { padding-left: 8px; border-left: 2px solid color-mix(in srgb, var(--muted) 25%, transparent); }
 .injh { color: var(--ink); font-size: 15px; } .injh::after { content: ""; } .ijd > summary.injh::before { color: var(--hi, var(--accent)); }
 .ijth { border-bottom: 0; padding: 7px 10px; margin: 6px 0 0; border-radius: 10px; background: color-mix(in srgb, var(--muted) 7%, transparent); } .ijd[open] > .ijth { background: color-mix(in srgb, var(--hi, var(--accent)) 10%, transparent); }
+.ijb b small { font-size: 12px; font-weight: 700; margin-left: 1px; opacity: .8; } .ijc .inote { white-space: normal; overflow: visible; line-height: 1.4; } .ijc .iwhen { font-size: 10.5px; opacity: .8; }
+.ijg-l small { white-space: normal; overflow: visible; word-break: break-word; line-height: 1.2; } .ijg-p small { letter-spacing: -.01em; } .ijg-dtd { font-style: normal; color: var(--warn); font-weight: 700; } .ijg-c.hot .ijg-p .pname { color: var(--ink); } .ijbox-hd small { display: block; margin-top: 2px; } .ijg-h b { letter-spacing: .02em; }
 </style>
 
 
@@ -2803,13 +2805,13 @@ function injuryCard(D) {
   const row = ({ f, label }) => {
     const out = f.status === "Out", retD = f.ret ? new Date(f.ret) : null, zh = zhOf(f), dd = daysTo(f);
     const meta = [label, injPartText(f), `${f.team}${f.pos ? "\u00a0" + f.pos : ""}`].filter(Boolean).join(" · ");
-    const w = f.when ? new Date(new Date(f.when).getTime() + 8 * 3600000) : null; // ESPN 這則傷兵消息的更新時間（台北時間）
-    const whenTxt = w && !isNaN(w) ? `${w.getUTCMonth() + 1}/${w.getUTCDate()} ${String(w.getUTCHours()).padStart(2, "0")}:${String(w.getUTCMinutes()).padStart(2, "0")} 更新` : "";
+    const w = f.when ? new Date(f.when) : null; // ESPN 這則傷兵消息的更新時間（照看的人裝置的時區）
+    const whenTxt = w && !isNaN(w) ? `${w.getMonth() + 1}/${w.getDate()} ${String(w.getHours()).padStart(2, "0")}:${String(w.getMinutes()).padStart(2, "0")} 更新` : "";
     let big = "未定", sub = "沒有回歸日", pct = 0;
-    if (dd != null) { big = dd < 0 ? "隨時" : dd === 0 ? "今天" : dd + "天"; sub = `${dd < 0 ? "原定 " : ""}${retD.getUTCMonth() + 1}/${retD.getUTCDate()} 回歸`; pct = Math.max(6, Math.min(100, Math.round((1 - dd / 14) * 100)));}
+    if (dd != null) { big = dd < 0 ? "隨時" : dd === 0 ? "今天" : dd + "<small>天</small>"; sub = `${dd < 0 ? "原定 " : ""}${retD.getUTCMonth() + 1}/${retD.getUTCDate()} 回歸`; pct = Math.max(6, Math.min(100, Math.round((1 - dd / 14) * 100)));}
     const px = (mineRos.get(f.id) || others.get(f.id) || {}).x || faMap.get(f.id), sr = px ? simReturn(px, D) : null; // 新聞的缺陣時間比 ESPN 晚，就用新聞（陣容評估、模擬也是這樣算）
     if (sr && /用新聞/.test(sr.why)) { const t2 = addDays(D.today, sr.days), d2 = Math.round((Date.UTC(t2.getUTCFullYear(), t2.getUTCMonth(), t2.getUTCDate()) - today0) / DAY);
-      big = d2 <= 0 ? "今天" : d2 + "天"; sub = `${t2.getUTCMonth() + 1}/${t2.getUTCDate()} 回歸（新聞估）`; pct = Math.max(6, Math.min(100, Math.round((1 - d2 / 14) * 100))); }
+      big = d2 <= 0 ? "今天" : d2 + "<small>天</small>"; sub = `${t2.getUTCMonth() + 1}/${t2.getUTCDate()} 回歸（新聞估）`; pct = Math.max(6, Math.min(100, Math.round((1 - d2 / 14) * 100))); }
     const tone = dd == null ? "na" : dd <= 1 ? "soon" : dd <= 7 ? "mid" : "far";
     return `<div class="ijc ${out ? "out" : "dtd"} t-${tone}"><div class="ijt"><span class="ib ${out ? "out" : "dtd"}">${out ? "OUT" : "DTD"}</span><span class="iname"><span class="pname" data-pid="${f.id}">${esc(f.name)}</span></span><span class="ijb"><b>${big}</b><i>${sub}</i></span></div>
       ${(() => { const oi = px && nbaInj(px, D.today) || nbaInj({ name: f.name }, D.today); return oi ? `<div class="inba ${NBA_ST[oi.st][0]}" title="NBA 官方傷病報告 ${esc(NBAINJ.report || "")}（美東時間）：${esc(oi.st)} · ${esc(oi.why)}">${esc(nbaInjTxt(oi))}</div>` : ""; })()}
@@ -2838,7 +2840,7 @@ function injuryCard(D) {
     const when = (z) => (!z.r ? "未定" : z.r.d <= 0 ? "隨時" : z.r.d <= 6 ? WEEKDAYS[weekdayIdx(addDays(D.today, z.r.d))] : md(z.r.d));
     const hot = (c, k) => c === "me" ? k < 2 : c === "op" ? k === 0 : k === 1; // 你：本週和下週都相關；本週對手：本週；下週對手：下週
     const cell = (c, zs, k) => { const l = zs.filter((z) => colOf(z) === k).sort((a, b) => (a.r ? a.r.d : 999) - (b.r ? b.r.d : 999));
-      return `<div class="ijg-c ${c}${hot(c, k) ? " hot" : ""}${l.length ? "" : " none"}">${l.length ? l.map((z) => `<div class="ijg-p"><span class="pname nw" data-pid="${z.f.id}">${esc(sn(z.f.name))}</span><small>${z.f.status === "Out" ? "" : "DTD "}${when(z)}${z.r && z.r.news ? "?" : ""}</small></div>`).join("") : "—"}</div>`; };
+      return `<div class="ijg-c ${c}${hot(c, k) ? " hot" : ""}${l.length ? "" : " none"}">${l.length ? l.map((z) => `<div class="ijg-p"><span class="pname nw" data-pid="${z.f.id}">${esc(sn(z.f.name))}</span><small>${z.f.status === "Out" ? "" : '<i class="ijg-dtd">DTD</i> '}${when(z)}${z.r && z.r.news ? "?" : ""}</small></div>`).join("") : "—"}</div>`; };
     const n0 = (c) => (pts.find((l) => l[1] === c) || [0, 0, []])[2].filter((z) => colOf(z) === 0).length, me0 = n0("me"), op0 = n0("op");
     return `<div class="ijbox"><div class="ijbox-hd"><div><b>誰什麼時候回來</b><small>本週回來：你 ${me0} 人、對手 ${op0} 人</small></div><div class="ijbox-big"><span class="me">${me0}</span><i>:</i><span class="op">${op0}</span></div></div><div class="ijg"><span></span>${cols.map(([a, b]) => `<div class="ijg-h"><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div>`).join("")}
       ${pts.map(([lab, c, zs]) => { const later = zs.filter((z) => colOf(z) === 2).sort((a, b) => (a.r ? a.r.d : 999) - (b.r ? b.r.d : 999));
