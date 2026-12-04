@@ -102,6 +102,49 @@ def jersey(img, d, x, y, w, color, number=None, numcolor=BG):
         text(d, (x, y + w * 0.12), str(number), int(w * 0.36), numcolor, "Black", "mm")
 
 
+JERSEYS = json.load(open(ROOT / "data_long/jerseys.json")) if (ROOT / "data_long/jerseys.json").exists() else {}
+
+
+def jicon(img, d, name, x, y, w=60, alpha=1.0):
+    """Generic one-colour jersey icon with the player's real number (no team colours / logos)."""
+    num = JERSEYS.get(name)
+    if num is None or alpha <= 0.02: return
+    s_ = jersey_sprite(w, mix((205, 214, 232), alpha) if alpha < 1 else (205, 214, 232))
+    img.paste(s_, (int(x - s_.width / 2), int(y - s_.height / 2)), s_)
+    text(d, (x, y + w * 0.12), str(num), int(w * 0.36), BG, "Black", "mm", alpha=alpha)
+
+
+@lru_cache(maxsize=1)
+def court_bg():
+    """Very faint half-court line art (generic, no logos), larger than the frame so it can drift slowly."""
+    CW, CH = 2000, 1160
+    im = Image.new("RGB", (CW, CH), BG); g = ImageDraw.Draw(im)
+    col = (22, 31, 50); wd = 4; sc = 21.0
+    x0 = 330; y0 = (CH - 50 * sc) / 2; yc = CH / 2
+    g.rectangle((x0, y0, x0 + 47 * sc, y0 + 50 * sc), outline=col, width=wd)
+    g.rectangle((x0, yc - 8 * sc, x0 + 19 * sc, yc + 8 * sc), outline=col, width=wd)
+    g.rectangle((x0, yc - 6 * sc, x0 + 19 * sc, yc + 6 * sc), outline=col, width=2)
+    r = 6 * sc; fx = x0 + 19 * sc
+    g.arc((fx - r, yc - r, fx + r, yc + r), -90, 90, fill=col, width=wd)
+    g.arc((fx - r, yc - r, fx + r, yc + r), 90, 270, fill=col, width=2)
+    bx = x0 + 5.25 * sc; br = 0.75 * sc
+    g.ellipse((bx - br, yc - br, bx + br, yc + br), outline=col, width=wd)
+    g.line((x0 + 4 * sc, yc - 3 * sc, x0 + 4 * sc, yc + 3 * sc), fill=col, width=wd + 2)
+    R = 23.75 * sc; ang = math.degrees(math.asin(22 / 23.75))
+    g.arc((bx - R, yc - R, bx + R, yc + R), -ang, ang, fill=col, width=wd)
+    g.line((x0, yc - 22 * sc, bx + R * math.cos(math.radians(ang)), yc - 22 * sc), fill=col, width=wd)
+    g.line((x0, yc + 22 * sc, bx + R * math.cos(math.radians(ang)), yc + 22 * sc), fill=col, width=wd)
+    cr = 6 * sc; cx = x0 + 47 * sc
+    g.arc((cx - cr, yc - cr, cx + cr, yc + cr), 90, 270, fill=col, width=wd)
+    return im
+
+
+def bg_frame(t):
+    im = court_bg()
+    dx = 40 + 28 * math.sin(t * 0.17); dy = 40 + 16 * math.cos(t * 0.11)
+    return im.crop((int(dx), int(dy), int(dx) + W, int(dy) + H))
+
+
 def kicker(d, s, lt=0):
     text(d, (80, 56), s, 34, MUTED, "Medium", alpha=fadein(lt, 0.05))
 
@@ -145,7 +188,7 @@ def calendar(img, d, lt, x0, y0, cw, ch, gap, light0=0.3, step=0.14, label=False
         k = gm.get(day)
         if k == "b2b":
             j = b2bdays.index(day); a = eo(prog(lt, light0 + j * step, 0.35))
-            col = mix(AMBER, 0.35 + 0.65 * a) if a < 1 else AMBER
+            col = mix(AMBER, 0.35 + 0.65 * a) if a < 1 else mix(AMBER, 0.9 + 0.1 * math.sin(lt * 3.0 + day * 0.7))
             rrect(img, (x, y, x + cw, y + ch), 12, mix(col, dim)); text(d, (x + 12, y + 8), str(day), ch // 4, BG, "Black", alpha=1)
             if label: text(d, (x + cw / 2, y + ch * 0.68), "第 2 天", ch // 5, BG, "Bold", "mm")
         elif k:
@@ -417,6 +460,7 @@ def c_dots(img, d, lt, dur, who, sub=False, up=False, extra=None):
     left = [(p["name"], 62, INK, 0.1, "Black", 6), ("平常 每場得分", 34, BLUE, 0.2, "Bold", 0), (f"{p['norm']:.1f}", 190, BLUE, 0.25, "Black", 4),
             ("第二天 每場得分", 34, AMBER, 1.6, "Bold", 0), (f"{p['b2b']:.1f}", 190, AMBER, 1.65, "Black", 0)]
     bigleft(d, lt, left, y=120)
+    jicon(img, d, p["name"], 80 + fnt(p["name"], 62, "Black").getlength(p["name"]) + 70, 150, 92, fadein(lt, 0.2))
     if lt > 2.4:
         a = fadein(lt, 2.4); rrect(img, (80, 960, 560, 1040), 40, col, a)
         text(d, (320, 1000), f"{sgn(p['pct'], 0)}%", 52, BG, "Black", "mm", alpha=a)
@@ -445,9 +489,10 @@ def c_rank(img, d, lt, dur):
     for i, p in enumerate(rows):
         t0 = 0.8 + i * gap * 0.9; y = 180 + i * 150
         a = fadein(lt, t0, 0.25); q = eo(prog(lt, t0, 0.9))
-        text(d, (880, y + 30), p["name"], 44, INK, "Black", "lm", alpha=a)
-        text(d, (880, y + 78), f"{p['norm']:.1f} → {p['b2b']:.1f} 分　第二天 {p['nb']} 場", 28, MUTED, "Regular", "lm", alpha=a)
-        bx = 1330; bwid = 360
+        jicon(img, d, p["name"], 915, y + 51, 60, a)
+        text(d, (965, y + 30), p["name"], 40, INK, "Black", "lm", alpha=a)
+        text(d, (965, y + 78), f"{p['norm']:.1f} → {p['b2b']:.1f} 分　第二天 {p['nb']} 場", 26, MUTED, "Regular", "lm", alpha=a)
+        bx = 1410; bwid = 270
         rrect(img, (bx, y + 6, bx + bwid, y + 96), 8, FAINT, a)
         if q > 0: d.rectangle((bx, y + 6, bx + max(2, bwid * (abs(p["pct"]) / 40) * q), y + 96), fill=RED)
         text(d, (bx + bwid + 20, y + 51), f"−{abs(p['pct']) * q:.0f}%", 54, RED, "Black", "lm", alpha=a)
@@ -463,7 +508,8 @@ def c_table(img, d, lt, dur):
     for i, p in enumerate(rows):
         y = 190 + i * 125; t0 = 0.4 + i * 0.7; a = fadein(lt, t0)
         rrect(img, (80, y, 1840, y + 105), 16, (22, 29, 46), a)
-        text(d, (120, y + 52), p["name"], 48, INK, "Black", "lm", alpha=a)
+        jicon(img, d, p["name"], 150, y + 52, 62, a)
+        text(d, (205, y + 52), p["name"], 48, INK, "Black", "lm", alpha=a)
         text(d, (760, y + 52), f"{p['norm']:.1f}", 58, BLUE, "Black", "rm", alpha=a)
         text(d, (1000, y + 52), f"{p['b2b']:.1f}", 58, AMBER, "Black", "rm", alpha=a)
         text(d, (1280, y + 52), f"−{abs(p['pct']):.0f}%", 58, RED, "Black", "rm", alpha=a)
@@ -488,7 +534,8 @@ def c_teaser_up(img, d, lt, dur):
     for i, p in enumerate([F["lead_up"]] + F["cards_up"]):
         y = 250 + i * 190; a = fadein(lt, 2.0 + i * 0.6)
         rrect(img, (1000, y, 1840, y + 160), 24, (24, 30, 48), a)
-        text(d, (1040, y + 80), p["name"], 52, INK, "Black", "lm", alpha=a)
+        jicon(img, d, p["name"], 1060, y + 80, 76, a)
+        text(d, (1120, y + 80), p["name"], 44, INK, "Black", "lm", alpha=a)
         text(d, (1800, y + 80), f"+{p['pct']:.0f}%", 70, GREEN, "Black", "rm", alpha=a)
 
 
@@ -498,10 +545,11 @@ def c_up_cards(img, d, lt, dur):
     for i, p in enumerate(cards):
         x = 80 + i * 930; a = fadein(lt, 0.3 + i * 1.6)
         rrect(img, (x, 150, x + 850, 900), 32, (24, 30, 48), a)
-        text(d, (x + 50, 200), p["name"], 70, INK, "Black", alpha=a)
+        text(d, (x + 50, 200), p["name"], 60, INK, "Black", alpha=a)
+        jicon(img, d, p["name"], x + 780, 245, 100, a)
         text(d, (x + 50, 290), f"{p['team']}　第二天 {p['nb']} 場", 30, MUTED, "Regular", alpha=a)
-        text(d, (x + 50, 370), "平常", 30, BLUE, "Bold", alpha=a); text(d, (x + 440, 370), "第二天", 30, AMBER, "Bold", alpha=a)
-        text(d, (x + 50, 420), f"{p['norm']:.1f}", 190, BLUE, "Black", alpha=a); text(d, (x + 440, 420), f"{cnt(p['b2b'], lt, 0.6 + i * 1.6):.1f}", 190, AMBER, "Black", alpha=a)
+        text(d, (x + 50, 370), "平常", 30, BLUE, "Bold", alpha=a); text(d, (x + 450, 370), "第二天", 30, AMBER, "Bold", alpha=a)
+        text(d, (x + 50, 430), f"{p['norm']:.1f}", 150, BLUE, "Black", alpha=a); text(d, (x + 450, 430), f"{cnt(p['b2b'], lt, 0.6 + i * 1.6):.1f}", 150, AMBER, "Black", alpha=a)
         rrect(img, (x + 50, 740, x + 420, 850), 55, GREEN, a)
         text(d, (x + 235, 795), f"+{p['pct']:.0f}%", 70, BG, "Black", "mm", alpha=a)
     foot(d, f"每場得分，平常 → 第二天。範圍：每場 8 分以上、第二天出賽 10 場以上，共 {F['pool_n']} 人", lt)
@@ -632,8 +680,9 @@ def c_minutes_rows(img, d, lt, dur, rows, title, up=True, t_gap=1.8):
         a = fadein(lt, t0); q = eo(prog(lt, t0, 0.9))
         lit = up
         namecol = INK if lit else MUTED
-        text(d, (100, y + 20), p["name"], 54, namecol, "Black", alpha=a)
-        text(d, (100, y + 90), f"{p['team']}　{p['nmin']:.1f} → {p['bmin']:.1f} 分鐘/場　第二天 {p['nb']} 場", 28, MUTED, "Regular", alpha=a)
+        jicon(img, d, p["name"], 135, y + 52, 70, a if up else a * 0.5)
+        text(d, (195, y + 20), p["name"], 54, namecol, "Black", alpha=a)
+        text(d, (195, y + 90), f"{p['team']}　{p['nmin']:.1f} → {p['bmin']:.1f} 分鐘/場　第二天 {p['nb']} 場", 28, MUTED, "Regular", alpha=a)
         v = p["dmin"] * q; col = GREEN if v >= 0 else RED
         if up: rrect(img, (x_axis, y + 10, x_axis + max(4, v * scale), y + 100), 8, GREEN, a)
         else: rrect(img, (x_axis + min(-4, v * scale), y + 10, x_axis, y + 100), 8, (120, 60, 70), a)
@@ -648,8 +697,9 @@ def c_minutes_combo(img, d, lt, dur):
     for i, p in enumerate(rows):
         t0 = 0.4 + i * 0.7; y = 190 + i * 150; a = fadein(lt, t0); q = eo(prog(lt, t0, 0.8)); v = p["dmin"] * q
         up = p["dmin"] >= 0
-        text(d, (100, y + 45), p["name"], 46, INK if up else MUTED, "Black", "lm", alpha=a)
-        text(d, (100, y + 95), "替補，多打" if up else "主力，少打", 26, GREEN if up else MUTED, "Regular", "lm", alpha=a)
+        jicon(img, d, p["name"], 130, y + 55, 64, a if up else a * 0.5)
+        text(d, (190, y + 45), p["name"], 46, INK if up else MUTED, "Black", "lm", alpha=a)
+        text(d, (190, y + 95), "替補，多打" if up else "主力，少打", 26, GREEN if up else MUTED, "Regular", "lm", alpha=a)
         if up: rrect(img, (x_axis, y + 6, x_axis + max(4, v * sc), y + 84), 8, GREEN, a)
         else: rrect(img, (x_axis + min(-4, v * sc), y + 6, x_axis, y + 84), 8, (120, 60, 70), a)
         text(d, (x_axis + v * sc + (16 if up else -16), y + 45), sgn(v) + " 分鐘", 44, GREEN if up else (190, 110, 120), "Black", "lm" if up else "rm", alpha=a)
@@ -765,15 +815,18 @@ def render(t):
     else:
         s, e, fn, kw = CARDS[-1]
     lt = t - s; dur = e - s
-    img = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(img); d._image = img
+    img = Image.new("RGB", (W, H), (0, 0, 0)) if fn is black_card else bg_frame(t).copy()
+    d = ImageDraw.Draw(img); d._image = img; bgf = img.copy()
     kw = dict(kw)
     if fn is c_minutes_rows: kw["rows"] = F[kw["rows"]]
     fn(img, d, lt, dur, **kw)
     wm_bg = (0, 0, 0) if fn is black_card else BG
     text(d, (W - 60 - 64 - 16, 56), "@tresnba", 28, INK, "Bold", "rm", alpha=0.6, bg=wm_bg)
     lg = logo_sprite(); img.paste(lg, (W - 60 - 64, 56 - 32), lg)
-    if lt < 0.2 and fn is not black_card:
-        img = Image.blend(Image.new("RGB", (W, H), BG), img, eo(lt / 0.2))
+    if lt < 0.4 and fn is not black_card:
+        pr = eo(lt / 0.4); dxs = (1 - pr) * 170
+        moved = img.transform((W, H), Image.AFFINE, (1, 0, -dxs, 0, 1, 0), fillcolor=BG)
+        img = Image.blend(bg_frame(t), moved, pr)
     return img
 
 
