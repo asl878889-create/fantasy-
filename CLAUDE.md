@@ -6,20 +6,33 @@
 - 先發 10 格、名額 13 人＋IR
 - 比賽日以美東為準，ESPN 約美東凌晨 3 點（台灣下午 4 點）換日，waiver 也在那時處理
 
-## 網站與程式
-- 網站：docs/index.html，GitHub Pages 從正式分支 claude/espn-fantasy-program-5xkd16 發布
-- 開發分支：claude/brave-lamport-lhdkqs
-- 流程：先改開發分支，我說「合併」才推到正式分支，推完確認 Pages 有部署成功
+## 網站與資料
+- 網站是單一靜態頁 docs/index.html，在瀏覽器直接讀 ESPN API，另外讀 docs/*.json 資料檔（adv、pbp、wowy、injnews、b2b、nbainj、pred-log、pick-notes、trade-notes 等）
+- 網站不使用 AI、不放任何金鑰；交易和撿人評語由排程的 Claude 寫進 docs/trade-notes.json、docs/pick-notes.json
+- GitHub Pages 從正式分支 claude/espn-fantasy-program-5xkd16 發布；開發分支 claude/brave-lamport-lhdkqs
+- 排程和工具程式在 fantasy_report/
+- 預覽用的離線快照工具（snap.js、build_artifact.py）放在某個對話的 scratchpad/preview/，不在 repo 裡，可能已經不見；Artifact 上限 16MB
+
+## 上線與推送規則
+- 程式碼先改開發分支；我說「合併」「熱修」「上傳」「上線」或「改完直接上傳」才推正式分支，推完確認 Pages 部署成功
 - 推正式版前，先抓正式分支、合併排程自動產生的 commit
+- 資料檔可以直接 commit 並推送；程式碼要我同意才上線
+- 推送被拒時不要繞過，要問我；大的邏輯變更先問我
 - 每次更新要在網站的更新紀錄（CHANGES）加一筆，版本號往上加
 - 改完先跑語法檢查，再用 Playwright（無頭 Chromium）開 file:// 測手機 390 寬和電腦 1280 寬，確認沒有錯誤、沒有橫向超出
 - 注意載入時間（目前約 5.5 秒），新功能要用快取，不要拖慢
-- 資料檔在 docs/：pred-log.json（預估比對紀錄）、nbainj.json（NBA 官方傷病報告）、pick-notes.json、trade-notes.json（排程寫的評語）等
-- 排程程式在 fantasy_report/
+
+## 版面偏好
+- 名字不換行，長名字縮寫
+- 一項一行，頁面不要太長
+- 手機和電腦都要排好
+- 不要加 README（我拒絕過）
 
 ## 網站算法的固定規則
 - 陣容實力：用球員整季平均，逐日模擬剩下球季（真實賽程、每天最佳先發、傷兵回歸、IR 和名額都算），兩種估法（val＋talent）平均；近 7 天實力是同一套模擬，但改用近 7 天平均
 - 預估戰績和季後賽機率用陣容實力，不用近 7 天
+- 外層對戰卡和點進去的彈窗用同一套邏輯，兩邊數字必須一致
+- 在傷病名單 OUT 但不在板凳或 IR 的球員，要算進過去日期的預估
 - 隊友缺陣加成：隊友快復出時要扣掉（mateOf），避免高估撿人價值
 - 模擬要丟人時，試丟幾個價值接近最低的人，選總分最高的；長期價值看 30 天內
 - 已驗證「沒用、不要加」的調整：讓分盤口、大比分、背靠背、休息天數、主客場；只有「對手強弱」有用，已經加上
@@ -28,11 +41,28 @@
 - 網頁自動更新：開打前 1 小時到比賽打完每 2 分鐘一次，其他時間 30 分鐘一次；陣容異動偵測每 20 秒不受影響
 - Waiver 倒數標籤用 ESPN 的 waiverAt 時間
 
+## 金鑰與 Discord
+- 不要叫我貼金鑰
+- Discord token 由環境代理注入，腳本裡的 "proxy-injected" 是刻意的，不要改
+- 通知用 fantasy_report/notify.js：用無頭 Chromium 開網站，再用 Discord API 發送
+
 ## 排程（scheduled tasks）
-- 每天：預估比對紀錄＋NBA 官方傷病報告（台灣約 18:41）
-- 交易和撿丟評語：每 8 小時（台灣 03:11、11:11、19:11），原本 6 小時，為省額度調慢
-- 每週：Discord 週報
+- 每個排程都是新開的 Claude 對話：拉分支、跑腳本，有變動才 commit 並推送資料檔
+- 排程能推送，是因為在 claude.ai 排程設定裡把 repo 加為來源
+- 推送失敗（403）時，回報第一行寫「推送失敗 403，資料沒上傳」
+- 排程最短間隔 1 小時
+- 時間（台北時間；以排程頁面上的實際設定為準）：
+  - 進階數據 18:23、20:23
+  - 開竅名單、新秀、pbpstats 10:47、19:47
+  - 背靠背第二場分析 每天 10:13
+  - 預估比對紀錄＋NBA 官方傷病報告 每天約 18:41
+  - 交易和撿人評語 每 8 小時（03:11、11:11、19:11），用 fantasy_report/trade_notes.js（--pending、--set、--prune）；原本每小時，後來 6 小時，為省額度調成 8 小時
+  - Discord 日報 01:26、賽後日報 15:10、週報 週一 15:30、waiver 12:27、丟好球員 03:05／09:05／15:05／21:05
 - pick-notes.json 只寫 Podcast P 的撿人評語（key：隊伍id:撿的人id:丟的人id）；trade-notes.json 用交易時間當 key；評語 24 小時更新、36 小時內才顯示
+
+## 對話怎麼分工
+- 「程式開發」對話：改程式、推上線、管排程和 Discord，保持開著（部分排程會叫醒它）
+- 球員分析等一般問題開新對話，來源選同一個 repo、同一個分支，才讀得到 docs/*.json
 
 ## 我的偏好
 - 一律用繁體中文、白話回答，不要用術語；先給結論，再給根據
