@@ -4,7 +4,7 @@
 - 頻道名 Tres NBA（@tresnba）；IG、Threads 都是 tres.nba
 - 內容不限 Fantasy：一般 NBA 數據＋ESPN Fantasy（撿人、陣容建議）
 - 同一支 Shorts 也發 IG Reels；IG 說明不要寫「完整影片在 YouTube」，因為兩邊影片一樣
-- 目標是 YouTube 合作夥伴計畫：500 訂閱、90 天內 Shorts 有效觀看 300 萬次；完整計畫在 PLAN-YPP.md
+- 目標是 YouTube 合作夥伴計畫：500 訂閱、90 天內 Shorts 有效觀看 300 萬次；完整計畫在 shorts/PLAN-YPP.md（在正式分支上）
 
 ## 內容支柱
 - A 一般 NBA 冷知識（50%，衝觀看）
@@ -39,7 +39,7 @@
 - 中英混排的小字裡，特殊字母（ć 等）改用一般字母；大字名字照常
 
 ## 製作流程
-- 我自己錄旁白：不做 AI 旁白、不跑 TTS、不疊字幕（make_short.py --no-tts）
+- 我自己錄旁白：不做 AI 旁白、不跑 TTS、不疊字幕（shorts/make_short.py --no-tts）
 - 只輸出 <集名>-capcut.mp4（沒配音、沒字幕），不要產生任何 .srt；檔案放 videos/ 並給我下載連結
 - 做完要回報：實際用到的數字、哪些有變、傷病確認結果、檔案位置
 - 旁白稿要配合每一段畫面的長度：畫面長就補新的資訊，不要用「換句話說」重複同一個數字，也不要連續念一串數字；我說不改影片時，就只改稿子
