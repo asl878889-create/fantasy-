@@ -4,6 +4,7 @@
 // 一筆紀錄：[比賽日, 球員ID, 名字, 原本預估, 混合預估, EPM佔比, 實際(null=還沒打完, "dnp"=沒上場), 當時出賽場數, 考慮對手的預估, 旗標, 每場預估]
 //   每場預估（以前叫即時評分，網頁的 x.val）從 2026-11-20 起才有記錄，比較時只用有這一欄的那批
 //   第 12、13 欄（2026-11-21 起）：當時的傷病狀態（ACTIVE／DAY_TO_DAY…）和新聞說法（probable／questionable／gtd／doubtful／out／other／空字串），累積後算 DTD 和各種說法的實際出賽率
+//   2026-12-04 起全站短期預估統一用每場預估（網頁 x.proj = 每場預估），第 4 欄改記 x.projOld（原本預估，算法不變），第 5、9 欄也照舊用原本預估當底；第 15 欄是用每場預估當底的考慮對手預估
 //   第 14 欄（2026-11-21 起）：NBA 官方傷病報告當天那場的分級（Out／Doubtful／Questionable／Probable／Available，沒被列就是空字串；docs/nbainj.json，由 fetch_nbainj.js 抓），跟第 12、13 欄比哪個比較能預測出賽
 const { chromium } = require("playwright");
 const fs = require("fs");
