@@ -4439,7 +4439,7 @@ function addCards(D, A) {
     ${((h) => { // 觀察名單（沒有該換的人）而且換了每週都差不到 3 fpts：整疊收成一行，點開才看
       if (list.some((f) => fit.get(f.id)) || !worst || !wgain.size || ![...wgain.values()].every((g) => g < 5)) return h;
       const best = list.reduce((a, f) => (wgain.get(f.id) > wgain.get(a.id) ? f : a), list[0]), g = r0(wgain.get(best.id));
-      return `<details class="ac2-fold"><summary>▸ 觀察名單 ${list.length} 人，換掉 ${esc(worst.name.replace(/^(\S)\S*\s+/, "$1. "))} 每週都差不到 5 fpts。最接近：<b>${esc(best.name)}</b> ${g > 0 ? "+" + g : g < 0 ? g : "±0"}</summary>${h}</details>`;
+      return `<details class="ac2-fold"><summary>觀察名單 ${list.length} 人，換掉 ${esc(worst.name.replace(/^(\S)\S*\s+/, "$1. "))} 每週都差不到 5 fpts。最接近：<b>${esc(best.name)}</b> ${g > 0 ? "+" + g : g < 0 ? g : "±0"}</summary>${h}</details>`;
     })(swWrap(list.map(card), nw("cmpcorner"), list.some((f) => fit.get(f.id)) ? "目前只有這 1 位符合（換掉之後每週多拿 3 fpts 以上）" : "目前只有這 1 位"))}
     ${(() => { const inList = new Set(list.map((f) => f.id)), fa = new Map(D.fas.map((f) => [f.id, f])), mine = new Map((D.rosters[D.me.id] || []).map((x) => [x.id, x]));
       const ids = [...new Set([...PD.S.keys(), ...Object.keys(PD.B).map(Number), ...PD.W.keys(), ...PD.LU.keys()])].filter((id) => fa.has(id) && !inList.has(id));
@@ -4460,7 +4460,7 @@ function addCards(D, A) {
       let extra = exIds.length ? swWrap(exIds.map(exCard2), "", "目前只有這 1 位最近真的變強") : "";
       if (extra && exG.size === exIds.length && [...exG.values()].every((g) => g < 5)) { // 換了每週都差不到 5 fpts：收成一行
         const gs = [...exG.values()].map(r0), lo = Math.min(...gs), hi = Math.max(...gs), sg2 = (g) => (g > 0 ? "+" + g : g < 0 ? "−" + -g : "±0"), wn = (A.drop || A.worst);
-        extra = `<details class="ac2-fold"><summary>▸ ${exIds.length} 人，換掉 ${wn ? esc(wn.name.replace(/^(\S)\S*\s+/, "$1. ")) : "你最弱的人"} 每週 ${lo === hi ? sg2(lo) : sg2(lo) + "～" + sg2(hi)} fpts，點開看</summary>${extra}</details>`;
+        extra = `<details class="ac2-fold"><summary>${exIds.length} 人，換掉 ${wn ? esc(wn.name.replace(/^(\S)\S*\s+/, "$1. ")) : "你最弱的人"} 每週 ${lo === hi ? sg2(lo) : sg2(lo) + "～" + sg2(hi)} fpts，點開看</summary>${extra}</details>`;
       }
       const mineRows = Object.entries(PD.B).filter(([id]) => mine.has(Number(id))).map(([id, b]) => { const x = mine.get(Number(id));
         return `<li><span class="pname" data-pid="${x.id}">${esc(x.name)}</span> <span class="sub">${esc(x.team)}</span> ${PD.tags(x.id)} <span class="pt-sc"><b class="up">${f1(b.rec.v)}</b><span class="sub">（之前 ${f1(b.pri.v)}）</span>${b.luck ? "" : ` <span class="atag ok">先別急著丟</span>`}</span><div class="sub">${esc(PD.brkWhy(b).join("；"))}</div></li>`; }).join("");
