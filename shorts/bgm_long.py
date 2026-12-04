@@ -47,25 +47,25 @@ def synth_bgm(total, bpm=104):
         if s == "break":
             if b16 == 0: add(pluck(chords[ci][0] * 2, 0.9), at, 0.18)
             continue
-        if b16 % 4 == 0 and (s != "intro" or bar >= 2): add(kick, at, 0.75)
-        if b16 in (4, 12) and s in ("groove", "outro"): add(clap, at, 0.28)
-        if b16 % 2 == 0: add(hat, at + (step if b16 % 4 == 2 else 0) * 0, 0.12 if b16 % 4 else 0.08)
-        if s in ("groove", "outro") and b16 % 4 == 2: add(hat, at, 0.16)
+        if b16 % 4 == 0 and (s != "intro" or bar >= 2): add(kick, at, 0.38)
+        if b16 % 2 == 0: add(hat, at, 0.05 if b16 % 4 else 0.03)
+        if s in ("groove", "outro") and b16 % 4 == 2: add(hat, at, 0.06)
         if s != "intro" or bar >= 4:
-            if b16 in (0, 3, 6, 10, 14): add(bass(roots[ci], 0.3), at, 0.55)
+            if b16 in (0, 3, 6, 10, 14): add(bass(roots[ci], 0.3), at, 0.4)
         if s in ("groove", "outro") or bar >= 6:
-            if b16 % 2 == 0:
+            if b16 % 8 == 0:
                 f = chords[ci][arp_pat[(b16 // 2) % 8] % 3] * (2 if (b16 // 2) % 8 in (2, 5) else 1)
-                add(pluck(f), at, 0.2)
+                add(pluck(f), at, 0.1)
     # risers into the question card (196-200) and a hit when the groove returns (207)
     tr = np.arange(int(4 * SR)) / SR
     riser = np.convolve(rng.standard_normal(len(tr)), np.ones(6) / 6, mode="same") * (tr / 4) ** 2
-    add(riser, 196, 0.35)
+    add(riser, 196, 0.15)
     th2 = np.arange(int(1.0 * SR)) / SR
     boom = np.sin(2 * np.pi * (40 * th2 + 100 * (1 - np.exp(-th2 * 12)) / 12)) * np.exp(-th2 * 4)
-    add(boom, 207, 0.9)
-    add(boom, 0.05, 0.6)
-    out = out / (np.abs(out).max() + 1e-9) * 0.6
+    add(boom, 207, 0.4)
+    add(boom, 0.05, 0.3)
+    out = out / (np.sqrt(np.mean(out ** 2)) + 1e-9) * 0.025   # quiet bed: ~ -32 dBFS average
+    out = np.clip(out, -0.5, 0.5)
     f = int(3.5 * SR); out[-f:] *= np.linspace(1, 0, f)
     return out
 
