@@ -140,9 +140,8 @@ def court_bg():
 
 
 def bg_frame(t):
-    im = court_bg()
-    dx = 40 + 28 * math.sin(t * 0.17); dy = 40 + 16 * math.cos(t * 0.11)
-    return im.crop((int(dx), int(dy), int(dx) + W, int(dy) + H))
+    """Flat dark background (the faint court-line art, court_bg(), was removed on request)."""
+    return Image.new("RGB", (W, H), BG)
 
 
 def kicker(d, s, lt=0):
