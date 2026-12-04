@@ -727,6 +727,59 @@ CARDS = [
 ]
 
 
+def synth_bgm(total, sr=44100, bpm=84):
+    """Quiet explainer bed: warm pad chords (Am-F-C-G), soft sub pulse, faint hats. Ducks at the 3:20 question pause, fades at the end."""
+    import numpy as np
+    n = int(total * sr); t = np.arange(n) / sr; beat = 60 / bpm; bar = beat * 4
+    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [261.63, 329.63, 392.0], [196.0, 246.94, 293.66]]
+    roots = [55.0, 43.65, 65.41, 49.0]
+    out = np.zeros(n); rng = np.random.default_rng(3)
+    nb = int(total / bar) + 1
+    for b in range(nb):
+        i0 = int(b * bar * sr); i1 = min(n, int((b + 1) * bar * sr) + int(0.4 * sr))
+        if i0 >= n: break
+        tt = np.arange(i1 - i0) / sr
+        env = np.minimum(1, tt / 0.6) * np.minimum(1, np.maximum(0, (bar + 0.4 - tt) / 0.6))
+        ch = chords[b % 4]
+        pad = sum(np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2.005 * tt) + 0.3 * np.sin(2 * np.pi * f * 0.997 * tt) for f in ch) / 6
+        sub = np.sin(2 * np.pi * roots[b % 4] * tt) * 0.55
+        out[i0:i1] += (pad * 0.55 + sub * 0.35) * env
+    # soft pulse + faint hats on each beat
+    tk = np.arange(int(0.3 * sr)) / sr
+    kick = np.sin(2 * np.pi * (50 * tk + 40 * (1 - np.exp(-tk * 20)) / 20)) * np.exp(-tk * 11) * 0.22
+    th = np.arange(int(0.04 * sr)) / sr
+    hat = np.diff(rng.standard_normal(len(th) + 1)) * np.exp(-th * 110) * 0.05
+    for k in range(int(total / beat) + 1):
+        at = int(k * beat * sr)
+        if at >= n: break
+        if k % 4 in (0, 2): out[at:at + len(kick)] += kick[: n - at]
+        h = at + int(beat / 2 * sr)
+        if h < n: out[h:h + len(hat)] += hat[: n - h]
+    gain = np.ones(n)
+    def duck(a, b, g, r=1.0):
+        i, j = int(a * sr), int(b * sr); gain[i:j] = np.minimum(gain[i:j], g)
+        k = int(r * sr); gain[max(0, i - k):i] = np.minimum(gain[max(0, i - k):i], np.linspace(1, g, len(gain[max(0, i - k):i])))
+        gain[j:j + k] = np.minimum(gain[j:j + k], np.linspace(g, 1, len(gain[j:j + k])))
+    duck(201.0, 205.0, 0.12)   # 疲勞去哪了？ pause
+    out = out * gain
+    out = out / (np.abs(out).max() + 1e-9) * 0.5
+    f = int(3 * sr); out[-f:] *= np.linspace(1, 0, f)
+    f = int(1.5 * sr); out[:f] *= np.linspace(0, 1, f)
+    return out
+
+
+def add_bgm(video, out):
+    import numpy as np, wave
+    sig = synth_bgm(TOTAL)
+    wav = os.path.splitext(out)[0] + "_bgm.wav"
+    data = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.repeat(data[:, None], 2, axis=1).tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-shortest", "-movflags", "+faststart", out], check=True)
+    os.remove(wav)
+
+
 def render(t):
     for s, e, fn, kw in CARDS:
         if s <= t < e or (t >= TOTAL - 1e-6 and e == TOTAL):
@@ -763,7 +816,10 @@ def main():
     ap.add_argument("--stills", default=None)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--at", type=float, nargs="*")
+    ap.add_argument("--bgm", nargs=2, metavar=("IN_MP4", "OUT_MP4"), help="only add the BGM bed to an already rendered silent video")
     a = ap.parse_args()
+    if a.bgm:
+        add_bgm(*a.bgm); print(a.bgm[1]); return
     # sanity: contiguous cards, none over 12s
     prev = 0
     for s, e, fn, kw in CARDS:
