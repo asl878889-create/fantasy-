@@ -733,6 +733,9 @@ def add_bgm(video, out, style="soft"):
     if style == "shorts":
         segs = [0, 30, 60, 100, 150, 200, 220, 270, 320, 350, 380]
         sig = ms.synth_music(TOTAL, [{"start": float(t), "kind": "seg"} for t in segs])
+        import numpy as np
+        sig = sig / (np.sqrt(np.mean(sig ** 2)) + 1e-9) * 0.04   # same beat, ~ -28 dBFS average (long video)
+        sig = np.clip(sig, -0.9, 0.9)
     elif style == "tropical":
         from bgm_long import synth_tropical
         sig = synth_tropical(TOTAL)
@@ -795,7 +798,7 @@ def main():
     ap.add_argument("--stills", default=None)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--at", type=float, nargs="*")
-    ap.add_argument("--bgm-style", default="soft", choices=["soft", "shorts", "tropical"])
+    ap.add_argument("--bgm-style", default="shorts", choices=["soft", "shorts", "tropical"])
     ap.add_argument("--bgm", nargs=2, metavar=("IN_MP4", "OUT_MP4"), help="only add the BGM bed to an already rendered silent video")
     a = ap.parse_args()
     if a.bgm:
