@@ -552,6 +552,15 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .ijth { border-bottom: 0; padding: 7px 10px; margin: 6px 0 0; border-radius: 10px; background: color-mix(in srgb, var(--muted) 7%, transparent); } .ijd[open] > .ijth { background: color-mix(in srgb, var(--hi, var(--accent)) 10%, transparent); }
 .ijb b small { font-size: 12px; font-weight: 700; margin-left: 1px; opacity: .8; } .ijc .inote { white-space: normal; overflow: visible; line-height: 1.4; } .ijc .iwhen { font-size: 10.5px; opacity: .8; }
 .ijg-l small { white-space: normal; overflow: visible; word-break: break-word; line-height: 1.2; } .ijg-p small { letter-spacing: -.01em; } .ijg-dtd { font-style: normal; color: var(--warn); font-weight: 700; } .ijg-c.hot .ijg-p .pname { color: var(--ink); } .ijbox-hd small { display: block; margin-top: 2px; } .ijg-h b { letter-spacing: .02em; }
+/* 傷兵卡片：圓形倒數 */
+.ijc.ijc2 { --st: var(--bad); --tn: var(--muted); display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; align-items: start; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--tn) 24%, var(--line)); border-radius: 14px; background: radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--tn) 12%, transparent), transparent 70%), var(--card); box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+.ijc2.dtd { --st: var(--warn); } .ijc2.t-soon { --tn: var(--ok); } .ijc2.t-mid { --tn: var(--hi, var(--accent)); } .ijc2.t-far { --tn: color-mix(in srgb, var(--muted) 75%, var(--ink)); }
+.ijr { width: 50px; height: 50px; border-radius: 50%; position: relative; display: grid; place-items: center; background: conic-gradient(var(--tn) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 9%, transparent) 0); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tn) 30%, transparent)); }
+.ijr::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--card); }
+.ijr b { position: relative; font-size: 19px; font-weight: 800; line-height: 1; color: var(--tn); font-variant-numeric: tabular-nums; } .ijr b small { font-size: 10px; margin-left: 1px; font-weight: 700; } .ijr b.txt { font-size: 13px; }
+.ijt2 { display: flex; align-items: baseline; gap: 8px; } .ijt2 .iname { font-size: 15px; white-space: nowrap; } .ijt2 .iname .pname { font-weight: 800; } .ijt2 .ib { background: none !important; padding: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--st); }
+.ijm { min-width: 0; } .ijm .inote { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; white-space: normal; } .ijm .iret { color: var(--tn); font-weight: 700; }
+.ijm .izh, .ijm .injnews { font-size: 13px; line-height: 1.55; margin-top: 7px; padding: 0; border: 0; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); } .ijm .iwhen { font-size: 10.5px; color: var(--muted); margin-top: 5px; opacity: .75; } .ijm .inba { background: none !important; padding: 0; font-size: 11.5px; margin-top: 4px; }
 </style>
 
 
@@ -2797,7 +2806,7 @@ function injuryCard(D) {
   for (const t of D.teams) for (const x of D.rosters[t.id]) (t.id === D.me.id ? mineRos : others).set(x.id, { x, t });
   const retKey = (f) => (f.ret ? new Date(f.ret).getTime() : 9e15), byRet = (a, b) => retKey(a) - retKey(b);
   const all = Object.values(feed), g = { mine: [], league: [], fa: [], rest: [] };
-  for (const f of all) { if (mineRos.has(f.id)) g.mine.push({ f, label: "你的" }); else if (others.has(f.id)) g.league.push({ f, label: others.get(f.id).t.name }); else if (faMap.has(f.id)) g.fa.push({ f, label: "自由球員" }); else g.rest.push({ f, label: "" }); }
+  for (const f of all) { if (mineRos.has(f.id)) g.mine.push({ f, label: "" }); else if (others.has(f.id)) g.league.push({ f, label: others.get(f.id).t.name }); else if (faMap.has(f.id)) g.fa.push({ f, label: "自由球員" }); else g.rest.push({ f, label: "" }); }
   Object.values(g).forEach((l) => l.sort((a, b) => byRet(a.f, b.f)));
   const zhOf = (f) => { const it = INJN && INJN.items && INJN.items[f.id]; return it && it.zh && it.head === f.comment ? it.zh : ""; };
   const DAY = 86400000, today0 = D.today ? D.today.getTime() : Math.floor((Date.now() + 8 * 3600000) / DAY) * DAY; // 用比賽日（美國日期，跟 ESPN 回歸日、模擬同一天算），沒有才用台北今天
@@ -2813,9 +2822,11 @@ function injuryCard(D) {
     if (sr && /用新聞/.test(sr.why)) { const t2 = addDays(D.today, sr.days), d2 = Math.round((Date.UTC(t2.getUTCFullYear(), t2.getUTCMonth(), t2.getUTCDate()) - today0) / DAY);
       big = d2 <= 0 ? "今天" : d2 + "<small>天</small>"; sub = `${t2.getUTCMonth() + 1}/${t2.getUTCDate()} 回歸（新聞估）`; pct = Math.max(6, Math.min(100, Math.round((1 - d2 / 14) * 100))); }
     const tone = dd == null ? "na" : dd <= 1 ? "soon" : dd <= 7 ? "mid" : "far";
-    return `<div class="ijc ${out ? "out" : "dtd"} t-${tone}"><div class="ijt"><span class="ib ${out ? "out" : "dtd"}">${out ? "OUT" : "DTD"}</span><span class="iname"><span class="pname" data-pid="${f.id}">${esc(f.name)}</span></span><span class="ijb"><b>${big}</b><i>${sub}</i></span></div>
+    // 版面：左邊圓形倒數（越接近回歸圈越滿，顏色跟遠近走），右邊名字、狀態、回歸日和傷況、新聞
+    return `<div class="ijc ijc2 ${out ? "out" : "dtd"} t-${tone}"><div class="ijr" style="--p:${pct}" title="距離回歸越近圈越滿（14 天以上只剩一小截）"><b class="${/\d/.test(big) ? "" : "txt"}">${big}</b></div><div class="ijm">
+      <div class="ijt2"><span class="iname"><span class="pname" data-pid="${f.id}">${esc(f.name)}</span></span><span class="ib ${out ? "out" : "dtd"}">${out ? "OUT" : "DTD"}</span></div>
       ${(() => { const oi = px && nbaInj(px, D.today) || nbaInj({ name: f.name }, D.today); return oi ? `<div class="inba ${NBA_ST[oi.st][0]}" title="NBA 官方傷病報告 ${esc(NBAINJ.report || "")}（美東時間）：${esc(oi.st)} · ${esc(oi.why)}">${esc(nbaInjTxt(oi))}</div>` : ""; })()}
-      <div class="inote">${esc(meta)}${sr && /用新聞/.test(sr.why) && retD ? ` · ESPN 寫 ${retD.getUTCMonth() + 1}/${retD.getUTCDate()}，比新聞樂觀` : ""}</div>${dd != null || (sr && /用新聞/.test(sr.why)) ? `<div class="ijbar" title="距離回歸越近條越滿（14 天以上只剩一小截）"><span style="width:${pct}%"></span></div>` : ""}${zh ? `<div class="izh">${esc(zh)}</div>` : f.comment ? `<div class="injnews">${esc(f.comment)}</div>` : ""}${whenTxt ? `<div class="iwhen">${whenTxt}</div>` : ""}</div>`; };
+      <div class="inote"><b class="iret">${sub}</b>${meta ? ` · ${esc(meta)}` : ""}${sr && /用新聞/.test(sr.why) && retD ? ` · ESPN 寫 ${retD.getUTCMonth() + 1}/${retD.getUTCDate()}，比新聞樂觀` : ""}</div>${zh ? `<div class="izh">${esc(zh)}</div>` : f.comment ? `<div class="injnews">${esc(f.comment)}</div>` : ""}${whenTxt ? `<div class="iwhen">${whenTxt}</div>` : ""}</div></div>`; };
   const part = (title, list, open) => list.length ? `<details class="ijd"${open ? " open" : ""}><summary class="injh">${title} <small>${list.length} 人 · OUT ${list.filter((z) => z.f.status === "Out").length}</small></summary><div class="ijl">${list.map(row).join("")}</div></details>` : "";
   const partTeams = (title, list) => { if (!list.length) return ""; const by = new Map(); for (const z of list) { if (!by.has(z.label)) by.set(z.label, []); by.get(z.label).push(z); }
     const teams = [...by.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
