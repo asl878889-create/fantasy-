@@ -545,9 +545,9 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .nxcard .todo { background: none; border: 0; border-left: 3px solid var(--muted); border-radius: 0; padding: 2px 0 2px 12px; margin: 12px 0 0; }
 /* v3.23 陣容評估摘要、waiver 順位、預估準不準 */
 ul.simsum.ss { gap: 8px; } .simsum.ss li { grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; align-items: baseline; padding-left: 10px; } .simsum.ss .ss-t { font-size: 12.5px; white-space: nowrap; } .simsum.ss .ss-n { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; line-height: 1.5; font-size: 14px; }
-.wv2 { margin: 2px 0 14px; } .wv2h { display: flex; align-items: baseline; gap: 8px; } .wv2h > span { font-size: 13px; color: var(--muted); } .wv2h b { font-size: 22px; color: var(--accent); margin-left: auto; font-variant-numeric: tabular-nums; } .wv2h small { color: var(--muted); font-size: 12.5px; }
-.wv2p { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; margin: 6px 0 8px; } .wv2p i { height: 6px; border-radius: 3px; background: var(--line); } .wv2p i.pre { background: color-mix(in srgb, var(--muted) 55%, transparent); } .wv2p i.me { background: var(--accent); }
-.wv2a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: 12.5px; color: var(--muted); align-items: baseline; } .wv2a > span { white-space: nowrap; font-weight: 700; } .wv2a > div { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; color: var(--ink); opacity: .85; }
+.wvo { margin: 2px 0 14px; } .wvoh { display: flex; align-items: baseline; gap: 8px; } .wvoh > span { font-size: 13px; color: var(--muted); } .wvoh b { font-size: 22px; color: var(--accent); margin-left: auto; font-variant-numeric: tabular-nums; } .wvoh small { color: var(--muted); font-size: 12.5px; }
+.wvop { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; margin: 6px 0 8px; } .wvop i { height: 6px; border-radius: 3px; background: var(--line); } .wvop i.pre { background: color-mix(in srgb, var(--muted) 55%, transparent); } .wvop i.me { background: var(--accent); }
+.wvoa { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; font-size: 12.5px; color: var(--muted); align-items: baseline; } .wvoa > span { white-space: nowrap; font-weight: 700; } .wvoa > div { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; color: var(--ink); opacity: .85; }
 .pe-v { font-size: 16px; font-weight: 800; line-height: 1.45; margin: 2px 0 12px; }
 .pe-sec { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; } .pe-sec small { font-weight: 400; margin-left: 6px; }
 .pe-bars { display: grid; gap: 7px; } .pe-r { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 2.6em; gap: 10px; align-items: center; font-size: 13.5px; } .pe-n { white-space: nowrap; color: var(--muted); } .pe-r > b { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; }
@@ -4840,9 +4840,9 @@ function render(D, A) {
     <h2>自由球員 <small>本週已加 ${A.adds} 人${weeklyLimit(D) ? ` / 上限 ${weeklyLimit(D)} 人` : ""}</small></h2>
     ${(() => { const order = [...D.teams].filter((t) => t.waiverRank).sort((a, b) => a.waiverRank - b.waiverRank);
       if (!D.me.waiverRank) return ""; const ahead = order.filter((t) => t.waiverRank < D.me.waiverRank);
-      return `<div class="wv2"><div class="wv2h"><span>你的 waiver 順位</span><b>第 ${D.me.waiverRank}</b><small>/ ${order.length} 隊</small></div>
-      <div class="wv2p">${order.map((t) => `<i class="${t.id === D.me.id ? "me" : t.waiverRank < D.me.waiverRank ? "pre" : ""}" title="${t.waiverRank}. ${esc(t.name)}"></i>`).join("")}</div>
-      ${ahead.length ? `<div class="wv2a"><span>排你前面</span><div>${ahead.map((t) => `<span class="nw">${t.waiverRank}. ${esc(shortTeam(t.name))}</span>`).join("")}</div></div>` : `<div class="wv2a"><span>你排第一，搶同一人一定是你拿到</span></div>`}</div>`; })()}
+      return `<div class="wvo"><div class="wvoh"><span>你的 waiver 順位</span><b>第 ${D.me.waiverRank}</b><small>/ ${order.length} 隊</small></div>
+      <div class="wvop">${order.map((t) => `<i class="${t.id === D.me.id ? "me" : t.waiverRank < D.me.waiverRank ? "pre" : ""}" title="${t.waiverRank}. ${esc(t.name)}"></i>`).join("")}</div>
+      ${ahead.length ? `<div class="wvoa"><span>排你前面</span><div>${ahead.map((t) => `<span class="nw">${t.waiverRank}. ${esc(shortTeam(t.name))}</span>`).join("")}</div></div>` : `<div class="wvoa"><span>你排第一，搶同一人一定是你拿到</span></div>`}</div>`; })()}
     <div class="fasearch"><input id="faSearch" lang="en" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" type="search" placeholder="搜尋自由球員：名字、NBA 球隊（例如 LAL）或位置" autocomplete="off" aria-label="搜尋自由球員">
       <span class="sub" id="faCount">顯示每場預估最高的 20 人，共 ${D.fas.length} 人</span></div>
     ${faListHtml()}
