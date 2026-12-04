@@ -727,14 +727,17 @@ CARDS = [
 ]
 
 
-def add_bgm(video, out):
-    import numpy as np, wave
-    from bgm_long import synth_bgm
-    sig = synth_bgm(TOTAL)
+def add_bgm(video, out, style="soft"):
+    """style "soft": bgm_long.synth_bgm (quiet, 84 BPM; current delivered file). style "shorts": make_short.synth_music beat
+    (loud, ~-19 dB mean; whoosh only at the 11 segment boundaries)."""
+    if style == "shorts":
+        segs = [0, 30, 60, 100, 150, 200, 220, 270, 320, 350, 380]
+        sig = ms.synth_music(TOTAL, [{"start": float(t), "kind": "seg"} for t in segs])
+    else:
+        from bgm_long import synth_bgm
+        sig = synth_bgm(TOTAL)
     wav = os.path.splitext(out)[0] + "_bgm.wav"
-    data = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
-    with wave.open(wav, "wb") as w:
-        w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(np.repeat(data[:, None], 2, axis=1).tobytes())
+    ms.write_wav(wav, sig)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", out], check=True)
     os.remove(wav)
@@ -789,10 +792,11 @@ def main():
     ap.add_argument("--stills", default=None)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--at", type=float, nargs="*")
+    ap.add_argument("--bgm-style", default="soft", choices=["soft", "shorts"])
     ap.add_argument("--bgm", nargs=2, metavar=("IN_MP4", "OUT_MP4"), help="only add the BGM bed to an already rendered silent video")
     a = ap.parse_args()
     if a.bgm:
-        add_bgm(*a.bgm); print(a.bgm[1]); return
+        add_bgm(*a.bgm, style=a.bgm_style); print(a.bgm[1]); return
     # sanity: contiguous cards, none over 12s
     prev = 0
     for s, e, fn, kw in CARDS:
