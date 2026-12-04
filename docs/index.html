@@ -2806,7 +2806,7 @@ function injuryCard(D) {
   for (const t of D.teams) for (const x of D.rosters[t.id]) (t.id === D.me.id ? mineRos : others).set(x.id, { x, t });
   const retKey = (f) => (f.ret ? new Date(f.ret).getTime() : 9e15), byRet = (a, b) => retKey(a) - retKey(b);
   const all = Object.values(feed), g = { mine: [], league: [], fa: [], rest: [] };
-  for (const f of all) { if (mineRos.has(f.id)) g.mine.push({ f, label: "" }); else if (others.has(f.id)) g.league.push({ f, label: others.get(f.id).t.name }); else if (faMap.has(f.id)) g.fa.push({ f, label: "自由球員" }); else g.rest.push({ f, label: "" }); }
+  for (const f of all) { if (mineRos.has(f.id)) g.mine.push({ f, label: "" }); else if (others.has(f.id)) g.league.push({ f, label: others.get(f.id).t.name }); else if (faMap.has(f.id)) g.fa.push({ f, label: "" }); else g.rest.push({ f, label: "" }); }
   Object.values(g).forEach((l) => l.sort((a, b) => byRet(a.f, b.f)));
   const zhOf = (f) => { const it = INJN && INJN.items && INJN.items[f.id]; return it && it.zh && it.head === f.comment ? it.zh : ""; };
   const DAY = 86400000, today0 = D.today ? D.today.getTime() : Math.floor((Date.now() + 8 * 3600000) / DAY) * DAY; // 用比賽日（美國日期，跟 ESPN 回歸日、模擬同一天算），沒有才用台北今天
