@@ -1,5 +1,5 @@
 """Upbeat-but-quiet BGM for the long b2b video (synth only, no copyright issue).
-104 BPM, Am-F-C-G. Four-on-floor soft kick, light clap on 2/4, 8th hats, syncopated bass, plucky arp.
+84 BPM, Am-F-C-G. Four-on-floor soft kick, light clap on 2/4, 8th hats, syncopated bass, plucky arp.
 Structure follows the video: sparse intro -> groove -> breakdown at the 3:20 question card -> groove returns -> outro fade.
 """
 import numpy as np
@@ -7,7 +7,7 @@ import numpy as np
 SR = 44100
 
 
-def synth_bgm(total, bpm=104):
+def synth_bgm(total, bpm=84):
     n = int(total * SR); beat = 60 / bpm; step = beat / 4
     out = np.zeros(n); rng = np.random.default_rng(11)
 
