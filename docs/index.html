@@ -295,7 +295,7 @@ table.slp { min-width: 720px; font-size: 13px; } table.slp td { vertical-align: 
 .rb-top { position: relative; height: 18px; font-size: 12px; margin-top: 8px; } .rb-trk { position: relative; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, var(--card)); } .rb-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, var(--c2), var(--c1)); } .rb-base { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
 .rb-mk { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); border-radius: 2px; } .rb-mk.alt { background: var(--muted); } .rb-labs { position: relative; height: 32px; font-size: 12px; color: var(--muted); } .rb-labs span, .rb-top span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.25; } .rb-top span { top: 0; color: var(--muted); } .rb-labs b { display: block; color: var(--ink); font-size: 13px; } .rb-top b { color: var(--ink); }
 .rb-pills { display: flex; flex-wrap: wrap; gap: 6px; } .rb-pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, var(--card)); color: var(--muted); white-space: nowrap; } .rb-pill b { color: var(--ink); }
-.rb-grid { display: grid; grid-template-columns: auto repeat(var(--n), minmax(0, 1fr)); gap: 4px; margin-top: 12px; font-size: 12px; } .rb-grid div { padding: 4px 6px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rb-grid .h { color: var(--muted); text-align: center; padding-block: 0; } .rb-grid .k { color: var(--muted); padding-left: 0; } .rb-grid .on { background: color-mix(in srgb, var(--c1) 18%, transparent); border-left: 3px solid var(--c1); } .rb-grid .off { color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 12%, transparent) 5px 10px); }
+.rb-grid { display: grid; grid-template-columns: auto repeat(var(--n), minmax(0, 1fr)); gap: 4px; margin-top: 12px; font-size: 11.5px; } .rb-grid div { padding: 4px 5px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rb-grid .h { color: var(--muted); text-align: center; padding-block: 0; } .rb-grid .k { color: var(--muted); padding-left: 0; } .rb-grid .on { background: color-mix(in srgb, var(--c1) 18%, transparent); border-left: 3px solid var(--c1); } .rb-grid .off { color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--muted) 12%, transparent) 5px 10px); }
 .rb-route { list-style: none; margin: 12px 0 0; padding: 0; } .rb-route li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 8px 9px 38px; border-radius: 10px; } .rb-route li::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--line); } .rb-route li:first-child::before { top: 20px; } .rb-route li:last-child::before { bottom: calc(100% - 20px); }
 .rb-dot { position: absolute; left: 4px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--line) 70%, var(--card)); color: var(--muted); border: 2px solid var(--line); z-index: 1; }
 .rb-route li.now { background: color-mix(in srgb, var(--hi) 10%, transparent); } .rb-route li.now .rb-dot { background: var(--hi); border-color: var(--hi); color: var(--bg); } .rb-route li.done { opacity: .6; }
@@ -1475,7 +1475,7 @@ function rotationPlan(D, adds) {
   out.steps.sort((a, b) => a.p - b.p);
   // 每一步的備案：要撿的人被搶走時，換同一天有比賽、不在 waiver、沒排進計畫的人（每場預估最高）
   const planned = new Set(out.steps.map((x) => x.f.id));
-  out.steps.forEach((x) => { x.bk = D.fas.filter((f) => f.status !== "WAIVERS" && !f.out && f.games.has(x.p) && !planned.has(f.id)).sort((a, b) => dayProj(b, x.p, D).proj - dayProj(a, x.p, D).proj)[0] || null; });
+  out.steps.forEach((x) => { x.bk = D.fas.filter((f) => f.status !== "WAIVERS" && !f.out && f.games.has(x.p) && !planned.has(f.id)).sort((a, b) => dayProj(b, x.p, D).proj - dayProj(a, x.p, D).proj)[0] || null; if (x.bk) planned.add(x.bk.id); }); // 同一天兩步不給同一個備案
   out.rem = rem;
   return out;
 }
@@ -2167,7 +2167,7 @@ function rotBox(D, A) {
   const limit = weeklyLimit(D), left = limit == null ? null : Math.max(0, limit - A.adds);
   const pills = `<div class="rb-pills"><span class="rb-pill">用 <b>${R.used}</b> 次增補${left != null ? ` · 本週剩 ${left}／上限 ${limit}` : ""}</span>${A.chase && A.chase.oppLeft != null ? `<span class="rb-pill">對手剩 <b>${A.chase.oppLeft}</b> 次名額</span>` : ""}</div>`;
   // 名額小表：每個空出來的名額，剩下每天是誰在打
-  const rem = R.rem || [], grid = R.seeds.length && rem.length ? `<div class="rb-grid" style="--n:${rem.length}"><div class="k"></div>${rem.map((p) => `<div class="h">${esc(A.label(p).slice(0, 2))}</div>`).join("")}${R.seeds.map((z, k) => `<div class="k">名額 ${"ABC"[k]}</div>${z.days.map((d) => d.play ? `<div class="on">${esc(sn(d.x.name))}</div>` : `<div class="off">${d.x.id === z.x.id ? esc(sn(d.x.name)) + " " : ""}沒比賽</div>`).join("")}`).join("")}</div>` : "";
+  const rem = R.rem || [], grid = R.seeds.length && rem.length ? `<div class="rb-grid" style="--n:${rem.length}"><div class="k"></div>${rem.map((p) => `<div class="h">${esc(A.label(p).slice(0, 2))}</div>`).join("")}${R.seeds.map((z, k) => `<div class="k">${"ABC"[k]}</div>${z.days.map((d) => d.play ? `<div class="on">${esc(sn(d.x.name))}</div>` : `<div class="off">${d.x.id === z.x.id ? esc(sn(d.x.name)) + " " : ""}沒比賽</div>`).join("")}`).join("")}</div>` : "";
   const mxg = Math.max(1, ...R.steps.map((x) => x.gain || 0));
   const steps = R.steps.map((x, i) => {
     const due = tip(x.f, x.p), open = x.p === first ? 0 : etAt(addDays(D.base, x.p), 3), weak = (x.gain || 0) < 10;
@@ -2207,7 +2207,7 @@ function pastPredSum(D, ti, p) {
   return pl.filter((x) => pick.has(x.id)).reduce((a, x) => a + x.proj, 0);
 }
 function weekBattle(D, A) {
-  const pc = (v) => `${Math.round(v * 100)}%`;
+  const pc = (v) => (v >= 0.995 ? ">99%" : v <= 0.005 ? "<1%" : `${Math.round(v * 100)}%`);
   const teams = [[D.me, D.myRoster, D.myByDay, D.myScore + A.myRest], [D.opp, D.oppRoster, D.oppByDay, D.oppScore + A.oppRest]];
   const days = D.weekPeriods;
   const wd = (p) => WEEKDAYS[weekdayIdx(addDays(D.base, p))];
@@ -2222,7 +2222,7 @@ function weekBattle(D, A) {
   const board = `<div class="wbhead"><span class="wbt"><i class="lgd me"></i><span class="nolink">${esc(shortTeam(D.me.name))}</span></span><div class="wbsc"><b class="${fin[0] > fin[1] ? "up" : ""}">${r0(fin[0])}</b><span class="sub">:</span><b class="${fin[1] > fin[0] ? "up" : ""}">${r0(fin[1])}</b></div><span class="wbt r"><span class="nolink">${esc(shortTeam(D.opp.name))}</span><i class="lgd op"></i></span></div>
     <i class="tmsplit"><u style="width:${Math.round((fin[0] / tot) * 100)}%"></u></i>
     <div class="sub wbsum">預估最終${fin[0] >= fin[1] ? "領先" : "落後"} ${r0(Math.abs(fin[0] - fin[1]))}・目前 ${r0(nowS[0])} : ${r0(nowS[1])}（${nowS[0] >= nowS[1] ? "領先" : "落後"} ${r0(Math.abs(nowS[0] - nowS[1]))}）・淡色是預估</div>
-    ${A.winProb != null ? `<div class="wbx"><b>勝率 ${pc(A.winProb)}</b>${A.chase && A.chase.oppLeft && A.chase.opp.total >= 3 ? `<span>${esc(shortTeam(D.opp.name))} 還有 ${A.chase.oppLeft} 次名額，撿滿約 +${r0(A.chase.opp.total)}${A.chase.wp != null ? `（勝率變 ${pc(A.chase.wp)}）` : ""}</span>` : A.chase && A.chase.oppLeft === 0 ? `<span>${esc(shortTeam(D.opp.name))} 本週名額用完了</span>` : ""}</div>` : ""}`;
+    ${A.winProb != null ? `<div class="wbx"><b>勝率 ${pc(A.winProb)}</b>${A.chase && A.chase.oppLeft && A.chase.opp.total >= 3 ? `<span>${esc(shortTeam(D.opp.name))} 還有 ${A.chase.oppLeft} 次名額，撿滿約 +${r0(A.chase.opp.total)}${A.chase.wp != null ? `（勝率變 ${pc(A.chase.wp)}）` : ""}</span>` : A.chase && A.chase.oppLeft ? `<span>${esc(shortTeam(D.opp.name))} 還有 ${A.chase.oppLeft} 次名額，撿滿也多不到 3 分</span>` : A.chase && A.chase.oppLeft === 0 ? `<span>${esc(shortTeam(D.opp.name))} 本週名額用完了</span>` : ""}</div>` : ""}`;
   // 每天的分差（打完用實際、今天和之後用預估），累積領先：打完的往後加；今天起從「預估最終」倒推，最後一天剛好等於預估最終
   const dDiff = (p) => (noGame(p) ? 0 : val(0, p) - val(1, p)), cum = {};
   { let c = 0; days.filter((p) => p < D.period).forEach((p) => { c += dDiff(p); cum[p] = c; });
