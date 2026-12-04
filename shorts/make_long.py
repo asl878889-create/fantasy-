@@ -791,6 +791,8 @@ def render(t):
     kw = dict(kw)
     if fn is c_minutes_rows: kw["rows"] = F[kw["rows"]]
     fn(img, d, lt, dur, **kw)
+    wm_bg = (0, 0, 0) if fn is black_card else BG
+    text(d, (W - 60, 56), "Tres NBA  ·  @tresnba", 28, INK, "Bold", "ra", alpha=0.55, bg=wm_bg)
     if lt < 0.2 and fn is not black_card:
         img = Image.blend(Image.new("RGB", (W, H), BG), img, eo(lt / 0.2))
     return img
