@@ -2842,7 +2842,7 @@ function injuryCard(D) {
     const n0 = (c) => (pts.find((l) => l[1] === c) || [0, 0, []])[2].filter((z) => colOf(z) === 0).length, me0 = n0("me"), op0 = n0("op");
     return `<div class="ijbox"><div class="ijbox-hd"><div><b>誰什麼時候回來</b><small>本週回來：你 ${me0} 人、對手 ${op0} 人</small></div><div class="ijbox-big"><span class="me">${me0}</span><i>:</i><span class="op">${op0}</span></div></div><div class="ijg"><span></span>${cols.map(([a, b]) => `<div class="ijg-h"><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div>`).join("")}
       ${pts.map(([lab, c, zs]) => `<div class="ijg-l ${c}"><b class="nw">${esc(lab.split(" ")[0])}</b>${lab.includes(" ") ? `<small>${esc(lab.slice(lab.indexOf(" ") + 1))}</small>` : ""}</div>${[0, 1, 2].map((k) => cell(c, zs, k)).join("")}`).join("")}</div>
-</div>
+
       <div class="sub ijtl-note">亮的格子跟你的對戰有關；？＝依新聞推估</div></div>`;
   })();
   const strip = `<div class="ijsum">${chip("你的 OUT", sm.o, sm.o ? "bad" : "")}${chip("你的 DTD", sm.d, sm.d ? "warn" : "")}${chip("最快回歸", sm.near == null ? "-" : sm.near <= 0 ? "今天" : sm.near + "天")}${chip("聯盟傷兵", g.mine.length + g.league.length)}</div>`;
