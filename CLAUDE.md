@@ -2,6 +2,8 @@
 
 做 YouTube Shorts 相關的事時，先讀 SHORTS.md。
 
+> 注意：main 分支只有說明檔。網站程式、資料檔、shorts/ 都在正式分支 claude/espn-fantasy-program-5xkd16，開工前先 git fetch 並切到該分支（或開發分支 claude/brave-lamport-lhdkqs）。
+
 ## 聯盟
 - ESPN 夢幻籃球，聯盟 ID 406470928，2027 球季，H2H 積分制，10 隊
 - 我的隊伍：Podcast P（team id 1）
