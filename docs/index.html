@@ -561,6 +561,9 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .ijt2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ijt2 .ib { line-height: 1; position: relative; top: -1px; flex-shrink: 0; } .ijt2 .iname { font-size: 15px; white-space: nowrap; } .ijt2 .iname .pname { font-weight: 800; } .ijt2 .ib { background: none !important; padding: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--st); }
 .ijm { min-width: 0; } .ijm .inote { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; white-space: normal; } .ijm .inote .iret { color: var(--tn); font-weight: 700; background: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; }
 .ijm .izh, .ijm .injnews { font-size: 13px; line-height: 1.55; margin-top: 7px; padding: 0; border: 0; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); } .ijm .iwhen { font-size: 10.5px; color: var(--muted); margin-top: 5px; opacity: .75; } .ijm .inba { background: none !important; padding: 0; font-size: 11.5px; margin-top: 4px; }
+
+/* 回歸表：隊伍標籤改成整行小標，名字長短不影響對齊 */
+.ijg { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 5px; } .ijg-l { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 6px; margin: 6px 0 -1px 2px; } .ijg-l small { white-space: nowrap; overflow: visible; } .ijg-later { grid-column: 1 / -1; }
 </style>
 
 
@@ -2853,9 +2856,9 @@ function injuryCard(D) {
     const cell = (c, zs, k) => { const l = zs.filter((z) => colOf(z) === k).sort((a, b) => (a.r ? a.r.d : 999) - (b.r ? b.r.d : 999));
       return `<div class="ijg-c ${c}${hot(c, k) ? " hot" : ""}${l.length ? "" : " none"}">${l.length ? l.map((z) => `<div class="ijg-p"><span class="pname nw" data-pid="${z.f.id}">${esc(sn(z.f.name))}</span><i class="ijg-dtd">${z.f.status === "Out" ? "" : "DTD"}</i><small>${when(z)}${z.r && z.r.news ? "?" : ""}</small></div>`).join("") : "—"}</div>`; };
     const n0 = (c) => (pts.find((l) => l[1] === c) || [0, 0, []])[2].filter((z) => colOf(z) === 0).length, me0 = n0("me"), op0 = n0("op");
-    return `<div class="ijbox"><div class="ijbox-hd"><div><b>誰什麼時候回來</b><small>本週回來：你 ${me0} 人、對手 ${op0} 人</small></div><div class="ijbox-big"><span class="me">${me0}</span><i>:</i><span class="op">${op0}</span></div></div><div class="ijg"><span></span>${cols.map(([a, b]) => `<div class="ijg-h"><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div>`).join("")}
+    return `<div class="ijbox"><div class="ijbox-hd"><div><b>誰什麼時候回來</b><small>本週回來：你 ${me0} 人、對手 ${op0} 人</small></div><div class="ijbox-big"><span class="me">${me0}</span><i>:</i><span class="op">${op0}</span></div></div><div class="ijg">${cols.map(([a, b]) => `<div class="ijg-h"><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div>`).join("")}
       ${pts.map(([lab, c, zs]) => { const later = zs.filter((z) => colOf(z) === 2).sort((a, b) => (a.r ? a.r.d : 999) - (b.r ? b.r.d : 999));
-        return `<div class="ijg-l ${c}"><b class="nw">${esc(lab.split(" ")[0])}</b>${lab.includes(" ") ? `<small>${esc(lab.slice(lab.indexOf(" ") + 1))}</small>` : ""}</div>${[0, 1].map((k) => cell(c, zs, k)).join("")}${later.length ? `<div class="ijg-later">更晚 ${later.map((z) => `<span class="nw"><span class="pname" data-pid="${z.f.id}">${esc(sn(z.f.name))}</span> ${when(z)}${z.r && z.r.news ? "?" : ""}</span>`).join("")}</div>` : ""}`; }).join("")}</div>
+        return `<div class="ijg-l ${c}"><b class="nw">${esc(lab.split(" ")[0])}</b>${lab.includes(" ") ? `<small class="nw">${esc(lab.slice(lab.indexOf(" ") + 1))}</small>` : ""}</div>${[0, 1].map((k) => cell(c, zs, k)).join("")}${later.length ? `<div class="ijg-later">更晚 ${later.map((z) => `<span class="nw"><span class="pname" data-pid="${z.f.id}">${esc(sn(z.f.name))}</span> ${when(z)}${z.r && z.r.news ? "?" : ""}</span>`).join("")}</div>` : ""}`; }).join("")}</div>
 
       <div class="sub ijtl-note">亮的格子跟你的對戰有關；？＝依新聞推估</div></div>`;
   })();
