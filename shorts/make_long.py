@@ -729,10 +729,9 @@ CARDS = [
 
 def add_bgm(video, out, style="soft"):
     """style "soft": bgm_long.synth_bgm (quiet, 84 BPM; current delivered file). style "shorts": make_short.synth_music beat
-    (loud, ~-19 dB mean; whoosh only at the 11 segment boundaries)."""
+    (loud, ~-19 dB mean; no whoosh)."""
     if style == "shorts":
-        segs = [0, 30, 60, 100, 150, 200, 220, 270, 320, 350, 380]
-        sig = ms.synth_music(TOTAL, [{"start": float(t), "kind": "seg"} for t in segs])
+        sig = ms.synth_music(TOTAL, [{"start": 0.0, "kind": "seg"}])   # one entry only -> no whoosh / page-turn sounds
         import numpy as np
         sig = sig / (np.sqrt(np.mean(sig ** 2)) + 1e-9) * 0.04   # same beat, ~ -28 dBFS average (long video)
         sig = np.clip(sig, -0.9, 0.9)
