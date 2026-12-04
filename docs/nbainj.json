@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-03T19:11:49.027Z",
- "file": "Injury-Report_2026-12-03_02_00PM.pdf",
- "report": "12/03/26 02:00 PM",
+ "updated": "2026-12-04T03:11:29.979Z",
+ "file": "Injury-Report_2026-12-03_10_00PM.pdf",
+ "report": "12/03/26 10:00 PM",
  "items": {
   "reece beekman": [
    {
@@ -86,7 +86,7 @@
   "james harden": [
    {
     "n": "James Harden",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Illness",
     "gd": "2026-12-03",
     "mu": "CLE@CHI",
@@ -286,7 +286,7 @@
   "robert williams": [
    {
     "n": "Robert Williams III",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Gastrointestinal Illness",
     "gd": "2026-12-03",
     "mu": "UTA@POR",
@@ -306,11 +306,181 @@
   "chris youngblood": [
    {
     "n": "Chris Youngblood",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Heel Contusion / Bone Bruise",
     "gd": "2026-12-03",
     "mu": "UTA@POR",
     "tm": "Portland Trail Blazers"
+   }
+  ],
+  "jaylen brown": [
+   {
+    "n": "Jaylen Brown",
+    "st": "Out",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "ariel hukporti": [
+   {
+    "n": "Ariel Hukporti",
+    "st": "Out",
+    "why": "Right Achilles Tendon Rupture / Tear",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "dean wade": [
+   {
+    "n": "Dean Wade",
+    "st": "Out",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
+  "rafael castro": [
+   {
+    "n": "Rafael Castro",
+    "st": "Questionable",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "mouhamed gueye": [
+   {
+    "n": "Mouhamed Gueye",
+    "st": "Out",
+    "why": "Left Foot Fracture",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "cj mccollum": [
+   {
+    "n": "CJ McCollum",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "asa newell": [
+   {
+    "n": "Asa Newell",
+    "st": "Out",
+    "why": "Left Great Toe Surgery",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "henri veesaar": [
+   {
+    "n": "Henri Veesaar",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "jalen wilson": [
+   {
+    "n": "Jalen Wilson",
+    "st": "Questionable",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-04",
+    "mu": "PHI@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "tobias harris": [
+   {
+    "n": "Tobias Harris",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "San Antonio Spurs"
+   }
+  ],
+  "jayden quaintance": [
+   {
+    "n": "Jayden Quaintance",
+    "st": "Out",
+    "why": "Right Knee Surgery",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "San Antonio Spurs"
+   }
+  ],
+  "tarik biberovic": [
+   {
+    "n": "Tarik Biberovic",
+    "st": "Out",
+    "why": "Right Heel Bursitis",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
+   }
+  ],
+  "sergio de larrea": [
+   {
+    "n": "Sergio de Larrea",
+    "st": "Out",
+    "why": "Right Knee Sprain",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
+   }
+  ],
+  "tobi lawal": [
+   {
+    "n": "Tobi Lawal",
+    "st": "Questionable",
+    "why": "Right Groin Strain",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
+   }
+  ],
+  "dereck lively": [
+   {
+    "n": "Dereck Lively II",
+    "st": "Out",
+    "why": "Right Foot Surgery",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
+   }
+  ],
+  "caleb martin": [
+   {
+    "n": "Caleb Martin",
+    "st": "Doubtful",
+    "why": "Left Ankle Sprain",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
+   }
+  ],
+  "marcus sasser": [
+   {
+    "n": "Marcus Sasser",
+    "st": "Doubtful",
+    "why": "Left Tibialis Posterior Tendinopathy",
+    "gd": "2026-12-04",
+    "mu": "SAS@DAL",
+    "tm": "Dallas Mavericks"
    }
   ]
  }
