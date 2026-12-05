@@ -605,7 +605,7 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .g6s { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: 12px; color: var(--muted); margin-top: 10px; } .g6s b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .g6fold { margin-top: 4px; }
 /* v3.24 球員卡進階數據、助攻關係、最新消息：大數字三格、只列有變的、隊友名單、新聞標題兩行 */
-.advfold .q2s { margin: 12px 0 4px; } .advfold .q2s:first-of-type { margin-top: 8px; }
+.q2w { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .q2w .q2s + .q2s { margin-top: 18px; }
 .q2h { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .5px; margin: 0 0 8px; }
 .q2hs { display: flex; justify-content: space-between; gap: 8px; } .q2hs span { font-weight: 400; letter-spacing: 0; }
 .q2bn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5180,7 +5180,7 @@ async function openPlayer(id) {
   const head = x ? `<button type="button" class="tocmp ico" data-cmp="${x.id}" title="加入比較" aria-label="加入比較">⚖</button><h3>${esc(x.name)} <span class="sub">${esc(x.team)}${(() => { const ps = [...new Set((x.slots || []).map((sl) => SLOT_LABEL[sl]).filter((l) => ["PG", "SG", "SF", "PF", "C"].includes(l)))].join("/"); return ps ? ` · ${ps}` : ""; })()}${hit.team ? ` · ${esc(hit.team.name)}` : " · 自由球員"}${x.own != null ? ` · <span class="nw">持有 ${f1(x.own)}%</span>` : ""}<span class="pvol">${volTag(x.id)}</span></span></h3>
     <div class="pline">${[["今年", x.avg], ["近 7 天", x.last7], ["近 15 天", x.last15], ["去年", x.lastYear]].map(([k, v], i) => { const d = i === 1 || i === 2 ? (v != null && x.avg != null ? v - x.avg : 0) : 0; return `<span><small>${k}</small><b class="${d >= 3 ? "up" : d <= -3 ? "down" : ""}">${f1(v)}</b></span>`; }).join("")}</div>
     ${x.injury !== "ACTIVE" && x.injury !== "NORMAL" ? `<p class="pill big">${esc(INJURY[x.injury] || x.injury)}${(() => { const i = injInfo(x, CUR); return i ? "：" + esc(i.long) : ""; })()}</p>` : ""}${(() => { const oi = nbaInj(x); return oi ? `<p class="sub"><span class="inba ${NBA_ST[oi.st][0]}">${esc(nbaInjTxt(oi))}</span> <small>${esc(oi.why)}，NBA 官方傷病報告 ${esc(NBAINJ.report || "")}（美東時間）</small></p>` : ""; })()}${keepAdvice(x, hit.team)}${bounceBox(x)}
-    <details class="advfold"><summary>進階數據與助攻關係</summary>${advBox(x) || noAdvNote(x)}${pbpBox(x)}${assistBox(x)}</details>` : "";
+    <details class="advfold"><summary>進階數據與助攻關係</summary><div class="q2w">${advBox(x) || noAdvNote(x)}${pbpBox(x)}${assistBox(x)}</div></details>` : "";
   box.innerHTML = head + '<p class="sub">讀取中…</p>';
   const schedP = x ? scheduleBox(x).catch(() => "") : Promise.resolve("");
   try {
