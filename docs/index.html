@@ -586,24 +586,24 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .schg .sdl.up { color: var(--ok); } .schg .sdl.down { color: var(--bad); }
 @media (max-width: 600px) { .schg .sr, .schg .sdl, .advice .schx { display: none; } .schg .sc { gap: 3px; padding: 8px 2px 8px; } } /* 手機每格只留日期、隊徽隊名、預估；戰績和差多少在電腦版才顯示 */
 /* 球員卡最近 N 場：長條（高於平均主題色、低於灰、選中的最亮）＋點長條在下面展開那場 */
-.lg6 .lgb { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; align-items: end; height: 118px; margin: 12px 0 4px; }
-.lg6 .lgbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; opacity: .7; min-width: 0; }
-.lg6 .lgbar.on { opacity: 1; } .lg6 .lgbar b { font-size: 11px; margin-bottom: 3px; font-variant-numeric: tabular-nums; } .lg6 .lgbar.on b { font-size: 13px; }
-.lg6 .lgbar i { width: 100%; display: block; border-radius: 6px 6px 2px 2px; }
-.lg6 .lgbar.u i { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); } .lg6 .lgbar.n i { background: linear-gradient(180deg, #8f9aad, color-mix(in srgb, #8f9aad 25%, transparent)); }
-.lg6 .lgb hr { position: absolute; left: -2px; right: -2px; margin: 0; border: 0; border-top: 1px dashed var(--muted); opacity: .8; pointer-events: none; }
-.lg6 .lgd { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; font-size: 10px; color: var(--muted); text-align: center; } .lg6 .lgd span { white-space: nowrap; overflow: hidden; } .lg6 .lgd .on { color: var(--ink); font-weight: 700; }
-.lgdet { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.lgh { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; } .lgh > span { font-size: 13px; color: var(--muted); } .lgh > span b { color: var(--ink); font-size: 14px; }
-.lgh strong { font-size: 26px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; } .lgh strong small { font-size: 13px; margin-left: 4px; }
-.lgc { font-size: 13px; margin: 8px 0 10px; color: var(--ink); } .lgc ul { margin: 0; padding-left: 18px; } .lgc li { margin: 2px 0; font-weight: 700; } .lgc p { margin: 0; font-weight: 700; }
-.lgp > div { display: grid; grid-template-columns: 64px 1fr 1fr 40px; align-items: center; gap: 0 6px; font-size: 12px; margin: 4px 0; } .lgp > div > span:first-child { color: var(--muted); white-space: nowrap; }
-.lgp .l, .lgp .r { height: 8px; position: relative; } .lgp .r { border-left: 1px solid var(--muted); }
-.lgp .l i { position: absolute; right: 0; top: 0; bottom: 0; background: #8f9aad; border-radius: 4px 0 0 4px; } .lgp .r i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; }
-.lgp em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); } .lgp em.p { color: var(--ink); }
-.lgu { margin: 2px 0 0; font-size: 11px; color: var(--muted); text-align: right; }
-.lgs { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: 12px; color: var(--muted); margin-top: 10px; } .lgs b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.lgfold { margin-top: 4px; }
+.lg6 .g6b { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; align-items: end; height: 118px; margin: 12px 0 4px; }
+.lg6 .g6bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; opacity: .7; min-width: 0; }
+.lg6 .g6bar.on { opacity: 1; } .lg6 .g6bar b { font-size: 11px; margin-bottom: 3px; font-variant-numeric: tabular-nums; } .lg6 .g6bar.on b { font-size: 13px; }
+.lg6 .g6bar i { width: 100%; display: block; border-radius: 6px 6px 2px 2px; }
+.lg6 .g6bar.u i { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); } .lg6 .g6bar.n i { background: linear-gradient(180deg, #8f9aad, color-mix(in srgb, #8f9aad 25%, transparent)); }
+.lg6 .g6b hr { position: absolute; left: -2px; right: -2px; margin: 0; border: 0; border-top: 1px dashed var(--muted); opacity: .8; pointer-events: none; }
+.lg6 .g6d { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; font-size: 10px; color: var(--muted); text-align: center; } .lg6 .g6d span { white-space: nowrap; overflow: hidden; } .lg6 .g6d .on { color: var(--ink); font-weight: 700; }
+.g6det { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.g6h { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; } .g6h > span { font-size: 13px; color: var(--muted); } .g6h > span b { color: var(--ink); font-size: 14px; }
+.g6h strong { font-size: 26px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; } .g6h strong small { font-size: 13px; margin-left: 4px; }
+.g6c { font-size: 13px; margin: 8px 0 10px; color: var(--ink); } .g6c ul { margin: 0; padding-left: 18px; } .g6c li { margin: 2px 0; font-weight: 700; } .g6c p { margin: 0; font-weight: 700; }
+.g6p > div { display: grid; grid-template-columns: 64px 1fr 1fr 40px; align-items: center; gap: 0 6px; font-size: 12px; margin: 4px 0; } .g6p > div > span:first-child { color: var(--muted); white-space: nowrap; }
+.g6p .l, .g6p .r { height: 8px; position: relative; } .g6p .r { border-left: 1px solid var(--muted); }
+.g6p .l i { position: absolute; right: 0; top: 0; bottom: 0; background: #8f9aad; border-radius: 4px 0 0 4px; } .g6p .r i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 0 4px 4px 0; }
+.g6p em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); } .g6p em.p { color: var(--ink); }
+.g6u { margin: 2px 0 0; font-size: 11px; color: var(--muted); text-align: right; }
+.g6s { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: 12px; color: var(--muted); margin-top: 10px; } .g6s b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.g6fold { margin-top: 4px; }
 /* v3.23 陣容評估摘要、waiver 順位、預估準不準 */
 ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important; text-decoration: none !important; } .simsum.ss .ss-hi { font-style: normal; font-size: 11px; font-weight: 700; color: var(--warn); margin-left: 4px; } .simsum.ss li { grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; align-items: baseline; padding-left: 10px; } .simsum.ss .ss-t { font-size: 12.5px; white-space: nowrap; } .simsum.ss .ss-n { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; line-height: 1.5; font-size: 14px; }
 .wvo { margin: 2px 0 14px; } .wvoh { display: flex; align-items: baseline; gap: 8px; } .wvoh > span { font-size: 13px; color: var(--muted); } .wvoh b { font-size: 22px; color: var(--accent); margin-left: auto; font-variant-numeric: tabular-nums; } .wvoh small { color: var(--muted); font-size: 12.5px; }
@@ -5168,12 +5168,12 @@ async function openPlayer(id) {
       if (!series.length) return "";
       const mx = Math.max(10, ...series.map((g) => g.v)), BH = 96;
       return `<div class="pcard lg6"><div class="ph"><b>最近 ${series.length} 場</b><span class="sub">虛線＝今年平均 ${f1(avgV)}</span></div>
-        <div class="lgb"><hr style="bottom:${Math.round((Math.max(0, avgV) / mx) * BH)}px">${series.map((g, k) => `<button type="button" class="lgbar ${g.v >= avgV ? "u" : "n"}${k === series.length - 1 ? " on" : ""}" data-mi="${k}" aria-label="${esc(g.d[0])} ${Math.round(g.v)} fpts"><b>${Math.round(g.v)}</b><i style="height:${Math.max(3, Math.round((Math.max(0, g.v) / mx) * BH))}px"></i></button>`).join("")}</div>
-        <div class="lgd">${series.map((g, k) => `<span${k === series.length - 1 ? ' class="on"' : ""}>${esc(g.d[0])}</span>`).join("")}</div>
-        <div class="lgdet" id="lgDet"></div></div>`;
+        <div class="g6b"><hr style="bottom:${Math.round((Math.max(0, avgV) / mx) * BH)}px">${series.map((g, k) => `<button type="button" class="g6bar ${g.v >= avgV ? "u" : "n"}${k === series.length - 1 ? " on" : ""}" data-mi="${k}" aria-label="${esc(g.d[0])} ${Math.round(g.v)} fpts"><b>${Math.round(g.v)}</b><i style="height:${Math.max(3, Math.round((Math.max(0, g.v) / mx) * BH))}px"></i></button>`).join("")}</div>
+        <div class="g6d">${series.map((g, k) => `<span${k === series.length - 1 ? ' class="on"' : ""}>${esc(g.d[0])}</span>`).join("")}</div>
+        <div class="g6det" id="lgDet"></div></div>`;
     })();
     box.innerHTML = head + (sched ? `<div class="mark-wrap${nw("sched")}">${sched}</div>` : "") + barsCard + `
-      ${logs.length ? `<details class="notefold lgfold"><summary>逐場數據</summary><div class="scroll"><table class="log">
+      ${logs.length ? `<details class="notefold g6fold"><summary>逐場數據</summary><div class="scroll"><table class="log">
         <tr><th>日期</th><th>對手</th><th class="n">fpts</th><th class="n">pts</th><th class="n">籃板</th><th class="n">助攻</th><th class="n">抄截</th><th class="n">阻攻</th><th class="n">失誤</th><th class="n">分鐘</th></tr>
         ${logs.map((st) => { const [d, o] = vs(st); const fp = st.appliedTotal || 0;
           return `<tr><td>${d}</td><td>${esc(o)}</td><td class="n big why ${x ? (fp > x.avg ? "up" : fp < x.avg ? "down" : "") : ""}" data-wi="${logs.indexOf(st)}" tabindex="0">${Math.round(fp)}</td><td class="n">${n(st, "0")}</td><td class="n">${n(st, "6")}</td><td class="n">${n(st, "3")}</td><td class="n">${n(st, "2")}</td><td class="n">${n(st, "1")}</td><td class="n">${n(st, "11")}</td><td class="n">${n(st, "40")}</td></tr>`; }).join("")}
@@ -5187,18 +5187,18 @@ async function openPlayer(id) {
     const WO = logs.map(() => ({})), WHY = logs.map((st, i) => gameWhy(st, logs, avgV, seasonInfo, (vs(st)[1] || "").split(" ")[1] || "", x, WO[i])), tip = $("#whytip");
     const lgDet = (k) => { // 展開那一場：fpts、比平常多少、原本的結論（完整）、各項比平常多少 fpts 的左右條、這場數據
       const li = logs.length - 1 - k, st = logs[li], o = WO[li], g = series[k], el = $("#lgDet"); if (!el || !st) return;
-      if (o.dnp) { el.innerHTML = `<div class="lgh"><span><b>${esc(g.d[0])} ${esc(g.d[1])}</b></span></div><p class="sub">這場沒有上場（DNP）</p>`; return; }
+      if (o.dnp) { el.innerHTML = `<div class="g6h"><span><b>${esc(g.d[0])} ${esc(g.d[1])}</b></span></div><p class="sub">這場沒有上場（DNP）</p>`; return; }
       const tmp = document.createElement("div"); tmp.innerHTML = WHY[li]; const wc = tmp.querySelector(".wc"); if (wc) { const hb = wc.querySelector(":scope > b"); if (hb) hb.remove(); }
       const P = o.parts ? Object.keys(o.parts).map((kk) => ({ k: kk, d: o.parts[kk] - o.mean[kk] })).filter((z) => Math.abs(z.d) >= 0.5).sort((p, q) => q.d - p.d) : [], M = Math.max(1, ...P.map((z) => Math.abs(z.d)));
       const d = o.d != null ? o.d : g.v - avgV, sv = (kk) => (st.stats[kk] == null ? "-" : Math.round(st.stats[kk]));
-      el.innerHTML = `<div class="lgh"><span><b>${esc(g.d[0])} ${esc(g.d[1])}</b>・${Math.round(g.min)} 分鐘</span><strong>${Math.round(g.v)}<small>${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}</small></strong></div>
-        ${wc ? `<div class="lgc">${wc.innerHTML}</div>` : ""}
-        ${P.length ? `<div class="lgp">${P.map((z) => `<div><span>${esc(PART_NAME[z.k] || z.k)}</span><span class="l">${z.d < 0 ? `<i style="width:${Math.round((-z.d / M) * 100)}%"></i>` : ""}</span><span class="r">${z.d > 0 ? `<i style="width:${Math.round((z.d / M) * 100)}%"></i>` : ""}</span><em class="${z.d > 0 ? "p" : ""}">${z.d > 0 ? "+" : "−"}${f1(Math.abs(z.d))}</em></div>`).join("")}</div><p class="lgu">比他平常多或少幾 fpts</p>` : ""}
-        <div class="lgs">${[["0", "分"], ["6", "板"], ["3", "助"], ["2", "抄"], ["1", "阻"], ["11", "失誤"]].map(([kk, t]) => `<span><b>${sv(kk)}</b> ${t}</span>`).join("")}</div>`;
+      el.innerHTML = `<div class="g6h"><span><b>${esc(g.d[0])} ${esc(g.d[1])}</b>・${Math.round(g.min)} 分鐘</span><strong>${Math.round(g.v)}<small>${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}</small></strong></div>
+        ${wc ? `<div class="g6c">${wc.innerHTML}</div>` : ""}
+        ${P.length ? `<div class="g6p">${P.map((z) => `<div><span>${esc(PART_NAME[z.k] || z.k)}</span><span class="l">${z.d < 0 ? `<i style="width:${Math.round((-z.d / M) * 100)}%"></i>` : ""}</span><span class="r">${z.d > 0 ? `<i style="width:${Math.round((z.d / M) * 100)}%"></i>` : ""}</span><em class="${z.d > 0 ? "p" : ""}">${z.d > 0 ? "+" : "−"}${f1(Math.abs(z.d))}</em></div>`).join("")}</div><p class="g6u">比他平常多或少幾 fpts</p>` : ""}
+        <div class="g6s">${[["0", "分"], ["6", "板"], ["3", "助"], ["2", "抄"], ["1", "阻"], ["11", "失誤"]].map(([kk, t]) => `<span><b>${sv(kk)}</b> ${t}</span>`).join("")}</div>`;
     };
-    box.querySelectorAll(".lg6 .lgbar").forEach((b) => b.addEventListener("click", () => {
-      box.querySelectorAll(".lg6 .lgbar").forEach((z) => z.classList.toggle("on", z === b));
-      box.querySelectorAll(".lg6 .lgd span").forEach((z, i) => z.classList.toggle("on", String(i) === b.dataset.mi));
+    box.querySelectorAll(".lg6 .g6bar").forEach((b) => b.addEventListener("click", () => {
+      box.querySelectorAll(".lg6 .g6bar").forEach((z) => z.classList.toggle("on", z === b));
+      box.querySelectorAll(".lg6 .g6d span").forEach((z, i) => z.classList.toggle("on", String(i) === b.dataset.mi));
       lgDet(Number(b.dataset.mi));
     }));
     if (series.length) lgDet(series.length - 1);
