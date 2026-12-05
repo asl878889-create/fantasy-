@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T01:07:38.376Z",
+  "updated": "2026-12-05T13:07:45.064Z",
   "items": {
     "3975": {
       "n": "Stephen Curry",
@@ -7,6 +7,13 @@
       "head": "Curry is expected to join the Warriors in full practices at the end of the week and could return as soon as next Monday against the Pelicans, Nick Friedell of The Athletic reports.",
       "story": "Curry hasn't played since Nov. 11 due to an oblique abdominal tear, though he's progressing in his recovery and may need to miss just one more game. The veteran floor general will likely face restrictions upon his return, though his presence would leave fewer minutes for guys like Brandon Williams, Gary Payton and Will Richard.",
       "zh": "腹斜肌撕裂，週五起可望全隊練習，下週一對鵜鶘有機會復出，復出初期可能限制上場時間"
+    },
+    "3995": {
+      "n": "Jrue Holiday",
+      "when": "2026-12-05T01:09Z",
+      "head": "Holiday is questionable for Saturday's game against the Grizzlies due to left shoulder soreness.",
+      "story": "Holiday is dealing with some inflammation in his left shoulder, but we'll have a better idea on his status based on his activity level at shootaround. If Holiday is forced to the sidelines, that would open up minutes for Scoot Henderson and Sidy Cissoko.",
+      "zh": "左肩痠痛發炎，週六對灰熊出賽成疑，當天熱身後才確定。"
     },
     "6430": {
       "n": "Jimmy Butler III",
@@ -45,10 +52,10 @@
     },
     "6606": {
       "n": "Damian Lillard",
-      "when": "2026-12-03T01:11Z",
-      "head": "Lillard (calf) is listed as out for Thursday's game against Utah.",
-      "story": "Lillard will now miss his fourth consecutive game. Without him, Ja Morant, who has started the last two contests for Portland, is expected to remain with the first five.",
-      "zh": "小腿傷勢，週四對爵士確定缺陣，將連續缺陣第四場"
+      "when": "2026-12-05T01:06Z",
+      "head": "Lillard (calf) has been ruled out for Saturday's game against Memphis.",
+      "story": "Lillard will miss a fifth consecutive game as he continues to manage an injury in his right calf. His absence should allow Ja Morant to remain in the Blazers' starting five.",
+      "zh": "右小腿傷勢，週六對灰熊確定缺陣，已連續第五場缺席。"
     },
     "2490149": {
       "n": "CJ McCollum",
@@ -143,10 +150,10 @@
     },
     "3138160": {
       "n": "Caleb Martin",
-      "when": "2026-12-03T22:50Z",
-      "head": "Martin (ankle) is doubtful for Friday's game against the Spurs.",
-      "story": "The expectation is that Martin will run his absence streak up to three contests Friday due to an ankle sprain. Another start appears to be on tap for Zaccharie Risacher, who has started six consecutive games for Dallas.",
-      "zh": "腳踝扭傷，週五對馬刺出賽成疑（Doubtful），預計連續缺陣第三場"
+      "when": "2026-12-05T01:43Z",
+      "head": "Martin (ankle) has been ruled out for Friday's game against the Spurs.",
+      "story": "Martin suffered a left ankle sprain during last Friday's win over the Suns, and it will officially cause him to miss a third consecutive game. Zaccharie Risacher will likely get the nod to start as a result.",
+      "zh": "左腳踝扭傷，週五對馬刺確定缺陣，已連續第三場缺席。"
     },
     "3150844": {
       "n": "Moritz Wagner",
@@ -213,10 +220,10 @@
     },
     "4066211": {
       "n": "Robert Williams III",
-      "when": "2026-12-03T21:05Z",
-      "head": "Williams (illness) has been ruled out for Thursday's game against the Jazz.",
-      "story": "Williams will miss a third consecutive contest due to an illness, and his next opportunity to play will come Saturday against Memphis. Branden Carlson and Micah Potter are candidates for increased playing time behind Donovan Clingan in Williams' stead.",
-      "zh": "生病，週四對爵士確定缺陣，連續缺陣第三場，最快週六對灰熊復出"
+      "when": "2026-12-05T01:10Z",
+      "head": "Williams (illness) is listed as questionable for Saturday's game against the Grizzlies.",
+      "story": "Williams has missed each of Portland's last three games while dealing with an illness, and it remains to be seen whether his stretch of absences will continue into the weekend. Micah Potter and Branden Carlson will be candidates to pick up extra playing time if Williams doesn't play.",
+      "zh": "生病，週六對灰熊出賽成疑，已連續缺席三場。"
     },
     "4066336": {
       "n": "Lauri Markkanen",
@@ -281,6 +288,13 @@
       "story": "As expected, Haliburton will sit out the second leg of this back-to-back set after posting 12 points, six assists and two rebounds across 16 minutes in his return from a 16-game absence due to a left hamstring injury Tuesday. With T.J. McConnell (hamstring injury management) also sidelined, Quenton Jackson and Braden Smith are candidates for increased burn, while Andrew Nembhard could take on increased playmaking duties.",
       "zh": "左大腿後肌（傷勢管理），週三對老鷹確定缺陣（背靠背後半場），上場剛結束16場缺陣復出"
     },
+    "4397020": {
+      "n": "Luguentz Dort",
+      "when": "2026-12-05T07:00Z",
+      "head": "Dort (shoulder) won't return to Friday's game against the 76ers.",
+      "story": "Dort will end his evening with three points (1-1 FG, 1-1 3Pt) and nothing else over four minutes. For now, he should be considered questionable for Saturday's game in Portland.",
+      "zh": "肩傷，週五對76人比賽中退場不再回來，週六在波特蘭的比賽出賽成疑。"
+    },
     "4397114": {
       "n": "Cormac Ryan",
       "when": "2026-12-02T16:01Z",
@@ -304,10 +318,10 @@
     },
     "4432107": {
       "n": "Marcus Sasser",
-      "when": "2026-12-03T22:51Z",
-      "head": "Sasser (leg) is listed as doubtful for Friday's game against the Spurs.",
-      "story": "Sasser is expected to miss a second straight game due to left tibialis posterior tendinopathy. However, his potential absence shouldn't cause any significant waves in the rotation.",
-      "zh": "左脛後肌腱病變，週五對馬刺出賽成疑，預計連續缺陣第二場，對輪替影響不大"
+      "when": "2026-12-05T01:44Z",
+      "head": "Sasser (leg) won't play Friday against the Spurs.",
+      "story": "This will be Sasser's second straight game on the sidelines. His next chance to play will come Monday versus Milwaukee.",
+      "zh": "腿傷，週五對馬刺確定缺陣（連續第二場），下週一對公鹿才有機會回來。"
     },
     "4432158": {
       "n": "Evan Mobley",
@@ -610,13 +624,6 @@
       "story": "Okpara will shed his questionable tag due to an illness and suit up Friday. However, the two-way player isn't guaranteed to see the floor.",
       "zh": "生病已無礙，週五對暴龍可以出賽，但不保證上場"
     },
-    "5106040": {
-      "n": "Tobi Lawal",
-      "when": "2026-12-03T22:48Z",
-      "head": "Lawal (groin) is questionable for Friday's game against San Antonio.",
-      "story": "Lawal hasn't taken the court since Nov. 15 while dealing with a right groin strain, but he appears to be trending in the right direction after being upgraded to questionable. The team should have more clarity on his availability closer to tipoff, though he's unlikely to have much of an impact on the rotation even if he is cleared.",
-      "zh": "右鼠蹊部拉傷，週五對馬刺列為出賽成疑（Questionable），傷勢好轉，賽前再確認；即使出賽影響有限"
-    },
     "5106268": {
       "n": "Nae'Qwan Tomlin",
       "when": "2026-11-30T18:16Z",
@@ -668,10 +675,10 @@
     },
     "5217746": {
       "n": "Yang Hansen",
-      "when": "2026-12-03T01:15Z",
-      "head": "Hansen (ankle) is listed as out for Thursday's game versus Utah.",
-      "story": "Hansen will miss his fourth consecutive game. Robert Williams (illness), who is questionable, would presumably reclaim his spot on the depth chart behind Donovan Clingan. However, if Williams remains on the shelf, Branden Carlson and Micah Potter should continue to see more minutes than usual.",
-      "zh": "腳踝傷勢，週四對爵士確定缺陣，連續第四場缺陣"
+      "when": "2026-12-05T01:11Z",
+      "head": "Hansen (ankle) is out for Saturday's game against the Grizzlies.",
+      "story": "This will be Hansen's fourth consecutive game on the inactive list, and it's not a great sign that he continues to get ruled out 24 hours in advance of tipoff. His next chance to play will come next Saturday against the Hawks.",
+      "zh": "腳踝傷勢，週六對灰熊確定缺陣（連續第四場），下週六對老鷹才有機會回來。"
     },
     "5258459": {
       "n": "Ebuka Okorie",
