@@ -3374,7 +3374,7 @@ function adviceTile(w, x) {
   let r;
   if ((r = m(/^每場預估 ([\d.]+) fpts/))) {
     const rk = m(/排第 (\d+)（共 (\d+) 人(?:，先發 (\d+) 人)?/), dr = m(/最該換掉的 (.+?) 是 ([\d.]+)/), lo = m(/淨貢獻最低的是 (.+?)（/), base = m(/基本預估 ([\d.]+)，因為(.+?)(加|減) ([\d.]+)/);
-    const cap = rk ? `隊上第 ${rk[1]} / ${rk[2]} 人` : dr ? `最該換的 ${dr[1]} ${dr[2]}` : lo ? `你最弱 ${lo[1]}` : "";
+    const last = (n) => n.split(" ").slice(-1)[0], cap = rk ? `隊上第 ${rk[1]} / ${rk[2]} 人` : dr ? `最該換 ${last(dr[1])} ${dr[2]}` : lo ? `你最弱 ${last(lo[1])}` : "";
     return { k: "每場預估", v: r[1], cap, tone: "ac", cn: rk ? `隊上第 ${rk[1]}（共 ${rk[2]} 人${rk[3] ? `，先發 ${rk[3]} 人` : ""}）` : dr ? `跟你最該換掉的 ${dr[1]} 比` : lo ? `跟你淨貢獻最低的 ${lo[1]} 比` : "每場預估",
       kv: [["每場預估", r[1]], base ? ["基本預估", base[1]] : null, base ? [base[2], (base[3] === "加" ? "+" : "−") + base[4], base[3] === "加" ? "up" : "down"] : null, dr ? [dr[1].split(" ").slice(-1)[0], dr[2]] : null].filter(Boolean) };
   }
@@ -3411,16 +3411,19 @@ function adviceTile(w, x) {
   if ((r = m(/^之後有 (\d+) 場連兩天的第二場/)))
     return { k: "背靠背", v: `${r[1]} 場`, cap: /輪休過/.test(t) ? "輪休過" : "第二場", tone: "bad", cn: "之後連兩天的第二場", lines: t.split("，").slice(1) };
   if ((r = m(/^近 7 天跟本季比\n/))) { const L = t.split("\n").slice(1), f = L[0].match(/([\d.]+%) → ([\d.]+%)/);
-    return { k: L[0].split(" ")[0], v: f ? f[2] : "", cap: f ? `本季 ${f[1]}` : "近 7 天", tone: "", cn: "近 7 天投籃跟本季比", lines: L }; }
+    return { k: "近 7 天" + L[0].split(" ")[0].replace("真實", ""), v: f ? f[2] : "", cap: f ? `本季 ${f[1]}` : "近 7 天", tone: "", cn: "近 7 天投籃跟本季比", lines: L }; }
   if ((r = m(/^(.+?) (\d+\/\d+ 復出|快復出)\n/))) { const L = t.split("\n").slice(1), a = (L[0].match(/平均 ([\d.]+)/) || [])[1], b = ((L[1] || "").match(/平均 ([\d.]+)/) || [])[1];
     return { k: `${r[1]} ${r[2]}`, v: a && b ? `${a} → ${b}` : "", cap: "他缺陣時 → 有上場時", tone: a && b ? (Number(b) >= Number(a) ? "ok" : "bad") : "", wide: 1, cn: `${r[1]} ${r[2]}，看兩人同場和缺陣時的差別`, lines: L }; }
   if ((r = m(/^(最常助攻他的|他最常助攻的) (.+?) (目前缺陣|出賽成疑)，(.+)$/))) { const nm = r[2].split("、").map((n) => n.split(" ").slice(-1)[0]).join("、");
-    return { k: r[1] === "他最常助攻的" ? "他最常助攻的人" : "最常助攻他的人", v: nm, cap: `${r[3] === "目前缺陣" ? "缺陣" : "出賽成疑"}・${r[1] === "他最常助攻的" ? "助攻" : "得分"}機會變少`, tone: r[3] === "目前缺陣" ? "bad" : "", wide: 1, cn: r[4], kv: [] }; }
+    return { as: 1, k: "助攻對象", v: nm, cap: `${r[3] === "目前缺陣" ? "缺陣" : "出賽成疑"}・${r[1] === "他最常助攻的" ? "助攻" : "得分"}機會變少`, tone: r[3] === "目前缺陣" ? "bad" : "", wide: 1, cn: r[4], kv: [] }; }
   if ((r = m(/^近 14 天(打進|不在)/))) return { k: "五人陣容", v: r[1] === "打進" ? "升先發" : "退出", cap: "近 14 天最常用", tone: r[1] === "打進" ? "ok" : "bad", cn: t, kv: [] };
   return { k: "", v: "", cap: "", tone: "", wide: 1, txt: t }; // 其他（助攻對象傷況、中鋒已滿…）：整句一格
 }
 function adviceHtml(cls, titleHtml, why, lk, x) {
-  const T = why.filter((w) => !ADV_DROP.some((re) => re.test(w))).map((w) => ({ ...adviceTile(w, x), full: w })).map((o, i) => [o, i]).sort((a, b) => ((a[0].txt != null ? 2 : a[0].wide ? 1 : 0) - (b[0].txt != null ? 2 : b[0].wide ? 1 : 0)) || a[1] - b[1]).map(([o]) => o); // 一般格子在前、整條的在後，格子才排得滿
+  const T = why.filter((w) => !ADV_DROP.some((re) => re.test(w))).map((w) => ({ ...adviceTile(w, x), full: w })).reduce((L, o) => { // 助攻對象（他助攻的、助攻他的）缺陣或成疑：合成一格
+    const p = o.as && L.find((z) => z.as); if (!p) return [...L, o];
+    p.v = [...new Set([...p.v.split("、"), ...o.v.split("、")])].join("、"); p.cap = [...new Set([p.cap.split("・")[0], o.cap.split("・")[0]])].join("、") + "・機會變少";
+    if (o.tone === "bad") p.tone = "bad"; p.lines = [...(p.lines || [p.full]), o.full]; p.cn = "傳球搭檔不在，分數可能受影響"; return L; }, []).map((o, i) => [o, i]).sort((a, b) => ((a[0].txt != null ? 2 : a[0].wide ? 1 : 0) - (b[0].txt != null ? 2 : b[0].wide ? 1 : 0)) || a[1] - b[1]).map(([o]) => o); // 一般格子在前、整條的在後，格子才排得滿
   const tile = (o, i) => o.txt != null ? `<div class="at wide nt plain">${lk(o.txt)}</div>`
     : `<button type="button" class="at ${o.tone || "nt"}${o.wide ? " wide" : ""}" data-ai="${i}"><small>${esc(nbh(o.k))}</small><b>${esc(o.v)}</b><i>${esc(nbh(o.cap))}</i></button>`;
   const det = (o, i) => o.txt != null ? "" : `<div class="atdet" data-ai="${i}" hidden><b class="cn">${lk(o.cn)}</b>${o.kv && o.kv.length ? `<div class="atkv">${o.kv.map(([k, v, c]) => `<div><small>${esc(nbh(k))}</small><b class="${c || ""}">${esc(v)}</b></div>`).join("")}</div>` : ""}${o.lines ? `<ul>${o.lines.map((l) => `<li>${lk(l)}</li>`).join("")}</ul>` : ""}${o.lines ? "" : `<small>${lk(o.full)}</small>`}</div>`;
