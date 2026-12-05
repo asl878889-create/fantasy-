@@ -580,7 +580,7 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .schg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0 4px; text-align: center; }
 .schg .sc { --k: #8f9aad; display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px; border-top: 3px solid var(--k); background: rgba(255,255,255,.035); border-radius: 0 0 8px 8px; min-width: 0; }
 .schg .sc.soft { --k: var(--ok); } .schg .sc.hard { --k: var(--bad); }
-.schg .sd { font-size: 11px; line-height: 1.3; color: var(--muted); } .schg .sb { font-size: 10px; color: var(--warn); min-height: 13px; white-space: nowrap; }
+.schg .sd { font-size: 11px; line-height: 1.3; color: var(--muted); } .schg .sb { font-size: 10px; color: var(--warn); white-space: nowrap; } .schg:not(.hasb) .sb { display: none; } .schg.hasb .sb { min-height: 13px; }
 .schg .so { display: grid; justify-items: center; gap: 1px; font-size: 12px; font-weight: 700; color: var(--ink); } .schg .so img { width: 22px; height: 22px; }
 .schg .sr { font-size: 10.5px; color: var(--k); } .schg .sc b { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 2px; } .schg .sdl { font-size: 10.5px; color: var(--muted); }
 .schg .sdl.up { color: var(--ok); } .schg .sdl.down { color: var(--bad); }
@@ -4322,10 +4322,10 @@ async function scheduleBox(x) {
   const hasPr = rows.some((r) => r.pr), prSum = rows.reduce((t, r) => t + (r.pr ? r.pr.v : 0), 0), prN = rows.filter((r) => r.pr).length;
   const known = rows.filter((r) => r.rec), avg = known.reduce((s, r) => s + r.rec.pct, 0) / (known.length || 1);
   const soft = known.filter((r) => r.rec.pct <= 0.4).length, hard = known.filter((r) => r.rec.pct >= 0.6).length, b2b = rows.filter((r) => r.b2b).length;
-  const [cls, txt] = avg <= 0.45 ? ["good", "偏軟，對手大多是弱隊"] : avg >= 0.55 ? ["bad", "偏硬，對手大多是強隊"] : ["mid", "普通"];
+  const [cls, txt] = avg <= 0.45 ? ["good", "偏軟"] : avg >= 0.55 ? ["bad", "偏硬"] : ["mid", "普通"];
   return `<div class="advice ${cls}"><div class="sch-h"><b>未來 ${rows.length} 場賽程：${txt}</b>${hasPr ? `<small>${prN} 場預估 <b>${f1(prSum)}</b></small>` : ""}</div>
     <p class="sub" style="margin:4px 0 6px">對手平均勝率 ${Math.round(avg * 100)}%；偏軟 ${soft} 場、偏硬 ${hard} 場${b2b ? `，其中 ${b2b} 場是連兩天的第二場` : ""}${(() => { const e = b2bEst(x); return b2b && e ? `；根據去年和今年 ${e.b} 場，他背靠背第二場有上場時平均 <b class="${e.adj <= -5 ? "down" : e.adj >= 5 ? "up" : ""}">${b2bPct(e.adj)}</b>（約 ${e.adj >= 0 ? "+" : "−"}${f1(Math.abs(x.proj * e.adj / 100))} 分；聯盟平均 ${b2bPct(B2BJ.league.pct)}）` : ""; })()}${rb ? `；他今年背靠背第二場${rb.rest ? `輪休過 <b class="${rb.rest / rb.opp >= 0.5 ? "down" : ""}">${rb.rest}/${rb.opp}</b> 次` : `${rb.opp} 次都有上場`}` : ""}。</p>
-    <div class="schg">${rows.map((r) => { const [wd, md] = CUR.A.label(r.p).split(" "); const lv = r.tag[0] === "down" ? "hard" : r.tag[0] === "up" ? "soft" : "mid";
+    <div class="schg${b2b ? " hasb" : ""}">${rows.map((r) => { const [wd, md] = CUR.A.label(r.p).split(" "); const lv = r.tag[0] === "down" ? "hard" : r.tag[0] === "up" ? "soft" : "mid";
       return `<div class="sc ${lv}"><span class="sd">${wd}<br>${md}</span><span class="sb">${r.b2b ? `連兩天${rb && rb.rest && rb.rest / rb.opp >= 0.5 ? "・常輪休" : ""}` : ""}</span><span class="so">${teamLogo(ABBR[r.o])}<span>${r.home ? "" : "@"}${esc(ABBR[r.o] || "")}</span></span><small class="sr">${r.rec ? `${r.rec.w}-${r.rec.l}` : "-"}</small>${hasPr ? `<b>${r.pr ? f1(r.pr.v) : "-"}</b><small class="sdl ${r.pr ? (r.pr.d >= 0.5 ? "up" : r.pr.d <= -0.5 ? "down" : "") : ""}">${r.pr ? `${r.pr.d >= 0 ? "+" : "−"}${f1(Math.abs(r.pr.d))}` : ""}</small>` : ""}</div>`; }).join("")}</div>
     <details class="notefold"><summary>ⓘ 說明</summary><div class="note">上緣顏色是對手強弱：綠＝偏軟、紅＝偏硬、灰＝普通；@ 是客場；大數字是預估 FPTS，小字是跟他平常預估場均的差。${hasPr ? `預估這 ${prN} 場合計 ${f1(prSum)}（場均 ${f1(prSum / prN)}，比他平常 ${f1(x.proj)} ${prSum / prN >= x.proj ? "多" : "少"} ${f1(Math.abs(prSum / prN - x.proj))}）。` : ""}依對手 NBA 球隊今年的勝率判斷：勝率 60% 以上算偏硬，40% 以下算偏軟。球季剛開始時場數少，勝率起伏會比較大。${hasPr ? "<br>預估 FPTS = 他的「EPM 混合預估」（今年預估和 EPM 預期能力混合，出賽越少越相信 EPM）× 對手在得分、籃板、助攻、抄截、阻攻、失誤各類被打的程度 × 兩隊比賽節奏，命中率明顯偏熱／偏冷（跟他自己去年比）的人再往正常水準調一點；背靠背第二場再乘上他自己背靠背第二場的變化（去年和今年至少 10 場紀錄的人才調整，其他人不調整）。球隊場數少時會往聯盟平均靠。小字是跟他平常預估場均的差。" : ""}</div></details></div>`;
 }
