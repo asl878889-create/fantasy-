@@ -3418,7 +3418,7 @@ function adviceTile(w, x) {
   return { k: "", v: "", cap: "", tone: "", wide: 1, txt: t }; // 其他（助攻對象傷況、中鋒已滿…）：整句一格
 }
 function adviceHtml(cls, titleHtml, why, lk, x) {
-  const T = why.filter((w) => !ADV_DROP.some((re) => re.test(w))).map((w) => ({ ...adviceTile(w, x), full: w }));
+  const T = why.filter((w) => !ADV_DROP.some((re) => re.test(w))).map((w) => ({ ...adviceTile(w, x), full: w })).map((o, i) => [o, i]).sort((a, b) => ((a[0].txt != null ? 2 : a[0].wide ? 1 : 0) - (b[0].txt != null ? 2 : b[0].wide ? 1 : 0)) || a[1] - b[1]).map(([o]) => o); // 一般格子在前、整條的在後，格子才排得滿
   const tile = (o, i) => o.txt != null ? `<div class="at wide nt plain">${lk(o.txt)}</div>`
     : `<button type="button" class="at ${o.tone || "nt"}${o.wide ? " wide" : ""}" data-ai="${i}"><small>${esc(nbh(o.k))}</small><b>${esc(o.v)}</b><i>${esc(nbh(o.cap))}</i></button>`;
   const det = (o, i) => o.txt != null ? "" : `<div class="atdet" data-ai="${i}" hidden><b class="cn">${lk(o.cn)}</b>${o.kv && o.kv.length ? `<div class="atkv">${o.kv.map(([k, v, c]) => `<div><small>${esc(nbh(k))}</small><b class="${c || ""}">${esc(v)}</b></div>`).join("")}</div>` : ""}${o.lines ? `<ul>${o.lines.map((l) => `<li>${lk(l)}</li>`).join("")}</ul>` : ""}${o.lines ? "" : `<small>${lk(o.full)}</small>`}</div>`;
