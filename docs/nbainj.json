@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-04T19:11:43.367Z",
- "file": "Injury-Report_2026-12-04_02_00PM.pdf",
- "report": "12/04/26 02:00 PM",
+ "updated": "2026-12-05T03:11:46.221Z",
+ "file": "Injury-Report_2026-12-04_10_00PM.pdf",
+ "report": "12/04/26 10:00 PM",
  "items": {
   "jaylen brown": [
    {
@@ -36,7 +36,7 @@
   "rafael castro": [
    {
     "n": "Rafael Castro",
-    "st": "Questionable",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-04",
     "mu": "PHI@ATL",
@@ -86,7 +86,7 @@
   "jalen wilson": [
    {
     "n": "Jalen Wilson",
-    "st": "Questionable",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-04",
     "mu": "PHI@ATL",
@@ -136,7 +136,7 @@
   "tobi lawal": [
    {
     "n": "Tobi Lawal",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Groin Strain",
     "gd": "2026-12-04",
     "mu": "SAS@DAL",
@@ -156,7 +156,7 @@
   "caleb martin": [
    {
     "n": "Caleb Martin",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Left Ankle Sprain",
     "gd": "2026-12-04",
     "mu": "SAS@DAL",
@@ -166,11 +166,191 @@
   "marcus sasser": [
    {
     "n": "Marcus Sasser",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Left Tibialis Posterior Tendinopathy",
     "gd": "2026-12-04",
     "mu": "SAS@DAL",
     "tm": "Dallas Mavericks"
+   }
+  ],
+  "cade cunningham": [
+   {
+    "n": "Cade Cunningham",
+    "st": "Out",
+    "why": "Right Knee Tendinopathy",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "jalen duren": [
+   {
+    "n": "Jalen Duren",
+    "st": "Out",
+    "why": "Right Hamstring Strain, Left Ankle Sprain",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "isaac jones": [
+   {
+    "n": "Isaac Jones",
+    "st": "Questionable",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "ebuka okorie": [
+   {
+    "n": "Ebuka Okorie",
+    "st": "Questionable",
+    "why": "Left Oblique Strain",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "ugonna onyenso": [
+   {
+    "n": "Ugonna Onyenso",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "taurean prince": [
+   {
+    "n": "Taurean Prince",
+    "st": "Out",
+    "why": "Right Knee Arthroscopy",
+    "gd": "2026-12-05",
+    "mu": "BOS@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "cameron boozer": [
+   {
+    "n": "Cameron Boozer",
+    "st": "Out",
+    "why": "Right Medial Ankle Sprain",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "jerami grant": [
+   {
+    "n": "Jerami Grant",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "gg jackson": [
+   {
+    "n": "GG Jackson",
+    "st": "Out",
+    "why": "Left 5th Metatarsal Fracture",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "karim lopez": [
+   {
+    "n": "Karim Lopez",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "scotty pippen": [
+   {
+    "n": "Scotty Pippen Jr.",
+    "st": "Out",
+    "why": "Lumbar Disc Herniation",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "richie saunders": [
+   {
+    "n": "Richie Saunders",
+    "st": "Out",
+    "why": "Right Knee Surgery",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "jrue holiday": [
+   {
+    "n": "Jrue Holiday",
+    "st": "Questionable",
+    "why": "Left Shoulder",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "vit krejci": [
+   {
+    "n": "Vit Krejci",
+    "st": "Out",
+    "why": "Left Ankle Fracture",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "damian lillard": [
+   {
+    "n": "Damian Lillard",
+    "st": "Out",
+    "why": "Right Calf Injury Management",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "shaedon sharpe": [
+   {
+    "n": "Shaedon Sharpe",
+    "st": "Out",
+    "why": "Right Meniscus Surgery",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "robert williams": [
+   {
+    "n": "Robert Williams III",
+    "st": "Questionable",
+    "why": "Gastrointestinal Illness",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "hansen yang": [
+   {
+    "n": "Hansen Yang",
+    "st": "Out",
+    "why": "Left Ankle Sprain",
+    "gd": "2026-12-05",
+    "mu": "MEM@POR",
+    "tm": "Portland Trail Blazers"
    }
   ]
  }
