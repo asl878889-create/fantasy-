@@ -3422,7 +3422,7 @@ function adviceTile(w, x) {
 function adviceHtml(cls, titleHtml, why, lk, x) {
   const T = why.filter((w) => !ADV_DROP.some((re) => re.test(w))).map((w) => ({ ...adviceTile(w, x), full: w })).reduce((L, o) => { // 助攻對象（他助攻的、助攻他的）缺陣或成疑：合成一格
     const p = o.as && L.find((z) => z.as); if (!p) return [...L, o];
-    p.v = [...new Set([...p.v.split("、"), ...o.v.split("、")])].join("、"); p.cap = [...new Set([p.cap.split("・")[0], o.cap.split("・")[0]])].join("、") + "・機會變少";
+    p.v = [...new Set([...p.v.split("、"), ...o.v.split("、")])].join("、"); p.cap = [...new Set([...p.cap.split("・")[0].split("、"), o.cap.split("・")[0]])].join("、") + "・機會變少";
     if (o.tone === "bad") p.tone = "bad"; p.lines = [...(p.lines || [p.full]), o.full]; p.cn = "傳球搭檔不在，分數可能受影響"; return L; }, []).map((o, i) => [o, i]).sort((a, b) => ((a[0].txt != null ? 2 : a[0].wide ? 1 : 0) - (b[0].txt != null ? 2 : b[0].wide ? 1 : 0)) || a[1] - b[1]).map(([o]) => o); // 一般格子在前、整條的在後，格子才排得滿
   const tile = (o, i) => o.txt != null ? `<div class="at wide nt plain">${lk(o.txt)}</div>`
     : `<button type="button" class="at ${o.tone || "nt"}${o.wide ? " wide" : ""}" data-ai="${i}"><small>${esc(nbh(o.k))}</small><b>${esc(o.v)}</b><i>${esc(nbh(o.cap))}</i></button>`;
