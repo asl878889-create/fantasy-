@@ -606,7 +606,7 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .g6fold { margin-top: 4px; }
 /* v3.25 陣容評估圖卡：可送走大卡、可交易／核心／留下／傷兵分組，一人一格 */
 .rtlead { margin: 2px 0 4px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
-.rtg { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 0 8px; font-size: 12.5px; } .rtg b { letter-spacing: .5px; } .rtg span { color: var(--muted); font-size: 12px; }
+.rtg { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; margin: 16px 0 8px; font-size: 12.5px; } .rtg b { letter-spacing: .5px; } .rtg span { color: var(--muted); font-size: 12px; }
 .rtg-swap b { color: var(--bad); } .rtg-trade b { color: var(--obs, #ff8a1f); } .rtg-core b { color: var(--core); } .rtg-keep b { color: var(--ok); } .rtg-hurt b { color: var(--muted); }
 .rtl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } @media (min-width: 760px) { .rtl { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } }
 .rt { background: color-mix(in srgb, var(--ink) 3.5%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; min-width: 0; cursor: pointer; }
@@ -4946,7 +4946,7 @@ function render(D, A) {
       trade.length ? `想交易多換 1 的話，${names(trade)} 可以當配料` : "", lo.length ? `<span class="up">${names(lo)}</span> 在低點，別現在賣` : ""].filter(Boolean).join("；") + "。";
     return `<p class="rtlead">${lead}</p>
       ${swap.length ? `<div class="rtg rtg-swap"><b>可送走 ${swap.length}</b><span>有更好的自由球員就換</span></div><div class="rtl rtl-hero">${swap.map((x) => `<div class="rt rthero" onclick="if(!event.target.closest('button,.pname'))this.classList.toggle('open')">${body(x, "swap")}<p class="rtwhy">${why(x)}</p>${det(x)}</div>`).join("")}</div>` : ""}
-      ${grp("trade", "可交易（配料）", `你少很少、今年 ${TA} 以上、持有 ${TO}% 以上`, trade)}${grp("core", "核心", "不要動", core)}${grp("keep", "留下", "目前沒有更好的人", keep)}${grp("hurt", "傷兵", "等他回來", hurt)}`;
+      ${grp("trade", "可交易（配料）", "你少很少，對方會想要", trade)}${grp("core", "核心", "不要動", core)}${grp("keep", "留下", "目前沒有更好的人", keep)}${grp("hurt", "傷兵", "等他回來", hurt)}`;
   };
   const faListHtml = () => playerListHtml([...D.fas].sort((a, b) => b.val - a.val).map((f, i) => ({ x: f, i, v: keepAdvice(f, null, true, i < 20) || faVerdict(f, A) })), "rrl-fa", true); // 依每場預估排序；前 20 人的判斷跑模擬
 
