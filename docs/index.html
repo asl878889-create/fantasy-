@@ -586,7 +586,7 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .schg .sdl.up { color: var(--ok); } .schg .sdl.down { color: var(--bad); }
 @media (max-width: 600px) { .schg .sr, .schg .sdl, .advice .schx { display: none; } .schg .sc { gap: 3px; padding: 8px 2px 8px; } } /* 手機每格只留日期、隊徽隊名、預估；戰績和差多少在電腦版才顯示 */
 /* 球員卡最近 N 場：長條（高於平均主題色、低於灰、選中的最亮）＋點長條在下面展開那場 */
-.lg6 .lgb { position: relative; display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); grid-auto-flow: column; gap: 5px; align-items: end; height: 118px; margin: 12px 0 4px; }
+.lg6 .lgb { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; align-items: end; height: 118px; margin: 12px 0 4px; }
 .lg6 .lgbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; opacity: .7; min-width: 0; }
 .lg6 .lgbar.on { opacity: 1; } .lg6 .lgbar b { font-size: 11px; margin-bottom: 3px; font-variant-numeric: tabular-nums; } .lg6 .lgbar.on b { font-size: 13px; }
 .lg6 .lgbar i { width: 100%; display: block; border-radius: 6px 6px 2px 2px; }
