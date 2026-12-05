@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-05T11:11:45.098Z",
- "file": "Injury-Report_2026-12-05_06_00AM.pdf",
- "report": "12/05/26 06:00 AM",
+ "updated": "2026-12-05T19:11:42.821Z",
+ "file": "Injury-Report_2026-12-05_02_00PM.pdf",
+ "report": "12/05/26 02:00 PM",
  "items": {
   "cade cunningham": [
    {
@@ -26,8 +26,8 @@
   "isaac jones": [
    {
     "n": "Isaac Jones",
-    "st": "Questionable",
-    "why": "G League - Two-Way",
+    "st": "Out",
+    "why": "Coach's Decision",
     "gd": "2026-12-05",
     "mu": "BOS@DET",
     "tm": "Detroit Pistons"
@@ -36,7 +36,7 @@
   "ebuka okorie": [
    {
     "n": "Ebuka Okorie",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Left Oblique Strain",
     "gd": "2026-12-05",
     "mu": "BOS@DET",
@@ -181,6 +181,66 @@
     "gd": "2026-12-05",
     "mu": "MEM@POR",
     "tm": "Portland Trail Blazers"
+   }
+  ],
+  "paolo banchero": [
+   {
+    "n": "Paolo Banchero",
+    "st": "Out",
+    "why": "Right High Ankle Spain",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "colin castleton": [
+   {
+    "n": "Colin Castleton",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "jonathan isaac": [
+   {
+    "n": "Jonathan Isaac",
+    "st": "Out",
+    "why": "Left Knee Injury Management",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "alex morales": [
+   {
+    "n": "Alex Morales",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "izaiyah nelson": [
+   {
+    "n": "Izaiyah Nelson",
+    "st": "Out",
+    "why": "Left Ankle Injury Recovery",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "noah penda": [
+   {
+    "n": "Noah Penda",
+    "st": "Out",
+    "why": "Right Partially Torn Hamstring",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Orlando Magic"
    }
   ]
  }
