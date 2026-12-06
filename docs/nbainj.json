@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-06T11:12:07.690Z",
- "file": "Injury-Report_2026-12-06_06_00AM.pdf",
- "report": "12/06/26 06:00 AM",
+ "updated": "2026-12-06T19:11:46.773Z",
+ "file": "Injury-Report_2026-12-06_02_00PM.pdf",
+ "report": "12/06/26 02:00 PM",
  "items": {
   "dejounte murray": [
    {
@@ -273,6 +273,16 @@
     "tm": "Cleveland Cavaliers"
    }
   ],
+  "meleek thomas": [
+   {
+    "n": "Meleek Thomas",
+    "st": "Questionable",
+    "why": "Illness",
+    "gd": "2026-12-06",
+    "mu": "ORL@CLE",
+    "tm": "Cleveland Cavaliers"
+   }
+  ],
   "nae qwan tomlin": [
    {
     "n": "Nae'Qwan Tomlin",
@@ -286,7 +296,7 @@
   "deandre ayton": [
    {
     "n": "Deandre Ayton",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Illness",
     "gd": "2026-12-06",
     "mu": "WAS@NYK",
@@ -453,6 +463,16 @@
     "tm": "Minnesota Timberwolves"
    }
   ],
+  "jaden mcdaniels": [
+   {
+    "n": "Jaden McDaniels",
+    "st": "Questionable",
+    "why": "Illness",
+    "gd": "2026-12-06",
+    "mu": "LAC@MIN",
+    "tm": "Minnesota Timberwolves"
+   }
+  ],
   "cameron carr": [
    {
     "n": "Cameron Carr",
@@ -496,7 +516,7 @@
   "nique clifford": [
    {
     "n": "Nique Clifford",
-    "st": "Probable",
+    "st": "Available",
     "why": "G League - On Assignment",
     "gd": "2026-12-06",
     "mu": "LAL@OKC",
@@ -528,6 +548,16 @@
     "n": "Thomas Sorber",
     "st": "Out",
     "why": "Right Knee Surgery",
+    "gd": "2026-12-06",
+    "mu": "LAL@OKC",
+    "tm": "Oklahoma City Thunder"
+   }
+  ],
+  "nikola topic": [
+   {
+    "n": "Nikola Topic",
+    "st": "Out",
+    "why": "G League - On Assignment",
     "gd": "2026-12-06",
     "mu": "LAL@OKC",
     "tm": "Oklahoma City Thunder"
@@ -651,6 +681,46 @@
     "gd": "2026-12-06",
     "mu": "SAC@DEN",
     "tm": "Denver Nuggets"
+   }
+  ],
+  "tobe awaka": [
+   {
+    "n": "Tobe Awaka",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-07",
+    "mu": "BKN@CHI",
+    "tm": "Chicago Bulls"
+   }
+  ],
+  "norman powell": [
+   {
+    "n": "Norman Powell",
+    "st": "Doubtful",
+    "why": "Right Hamstring Strain",
+    "gd": "2026-12-07",
+    "mu": "BKN@CHI",
+    "tm": "Chicago Bulls"
+   }
+  ],
+  "jaylin sellers": [
+   {
+    "n": "Jaylin Sellers",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-07",
+    "mu": "BKN@CHI",
+    "tm": "Chicago Bulls"
+   }
+  ],
+  "caleb wilson": [
+   {
+    "n": "Caleb Wilson",
+    "st": "Out",
+    "why": "Right Metacarpal Fracture",
+    "gd": "2026-12-07",
+    "mu": "BKN@CHI",
+    "tm": "Chicago Bulls"
    }
   ]
  }
