@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T01:07:38.142Z",
+  "updated": "2026-12-06T13:07:41.583Z",
   "items": {
     "3975": {
       "n": "Stephen Curry",
@@ -77,6 +77,13 @@
       "head": "Head coach Tiago Splitter said Saturday that Powell (hamstring) has resumed participating in portions of practice but will remain out for Monday's game against the Nets, K.C. Johnson of Chicago Sports Network reports.",
       "story": "Splitter noted that the team believes Powell could still return sometime next week, keeping the door open for him to play against Orlando on Thursday. Until then, Buddy Hield and Jordan Hawkins will remain in expanded roles.",
       "zh": "大腿後側拉傷，已恢復部分練習，週一對籃網確定缺陣，下週可能回來（最快週四對魔術）"
+    },
+    "2596112": {
+      "n": "Javonte Green",
+      "when": "2026-12-06T02:03Z",
+      "head": "Green (groin) won't return to Saturday's game versus the Celtics. He will finish with zero points (0-1 FG) and one rebound over three minutes.",
+      "story": "Green has reached double figures in scoring in two of his last four appearances entering the meeting with Boston, so the injury isn't good news for a Pistons team that is down Cade Cunningham (knee) and Jalen Duren (ankle). With the 33-year-old veteran done for the evening, Elijah Harkless and Ron Holland could see more action.",
+      "zh": "鼠蹊傷勢，週六對賽爾提克中途退場不會回來，之後出賽狀況待觀察（活塞已缺坎寧安、杜倫）"
     },
     "2990962": {
       "n": "Taurean Prince",
@@ -162,13 +169,6 @@
       "story": "Wade hasn't taken the court since Nov. 25 due to a left hamstring injury. Jaylen Brown (hamstring) will also sit out of Friday's action, presumably opening up opportunities for Jabari Walker and Kentavious Caldwell-Pope.",
       "zh": "左大腿後側肌群傷勢，週五對老鷹確定缺陣，11/25 後就沒上場"
     },
-    "3913176": {
-      "n": "Brandon Ingram",
-      "when": "2026-12-03T06:04Z",
-      "head": "Ingram (Achilles) is out for Wednesday's game against Minnesota, per NBA writer Justin Russo.",
-      "story": "The star forward is sitting out the second half of this back-to-back set. Kris Dunn is the most likely candidate to rejoin the starting lineup in Ingram's stead Wednesday.",
-      "zh": "跟腱不適，週三對灰狼確定缺陣（背靠背後半場），Dunn可能回到先發"
-    },
     "3917376": {
       "n": "Jaylen Brown",
       "when": "2026-12-03T22:04Z",
@@ -211,13 +211,6 @@
       "story": "Markkanen has missed two straight games due to what was being described as a right wrist sprain, but it appears the issue was much worse than initially thought. The talented big man now joins Jusuf Nurkic (foot) and Jaren Jackson (knee) on Utah's long-term injury list, while Keyonte George's status moving forward is unclear while dealing with an ankle sprain. Given all of the injuries, Ace Bailey and Darryn Peterson will have to lead the offense, while Isaiah Collier, Brice Sensabaugh, Svi Mykhailiuk, Josh Okogie and Josh Green are candidates for increased roles.",
       "zh": "右手骨裂，至少缺陣一個月"
     },
-    "4066648": {
-      "n": "Rui Hachimura",
-      "when": "2026-12-03T06:04Z",
-      "head": "Hachimura (hamstring) is out for Wednesday's game against the Timberwolves, NBA writer Justin Russo reports.",
-      "story": "Hachimura is out with hamstring soreness, but he's not expected to miss much time. His next chance to play will come Sunday in a rematch against the Timberwolves, but that game will be played in Minnesota. With Hachimura out, Kobe Sanders could be in line for a bigger role in the Clippers' frontcourt.",
-      "zh": "大腿後肌痠痛，週三對灰狼確定缺陣，預計不會缺陣太久，最快週日回歸"
-    },
     "4277813": {
       "n": "Herbert Jones",
       "when": "2026-12-03T05:52Z",
@@ -239,6 +232,13 @@
       "story": "Ayton is under the weather and could miss his first game of the season. The veteran big man's potential absence would open up additional minutes for Alex Sarr and Anthony Gill, while Anthony Davis could also see increased burn at center.",
       "zh": "生病，週日對尼克出賽成疑，可能是本季首次缺陣"
     },
+    "4278562": {
+      "n": "Paul Reed",
+      "when": "2026-12-06T04:12Z",
+      "head": "Reed (ankle) did not return to Saturday's 117-103 loss to Boston. He finished with two points (1-3 FG), one rebound, two assists and one steal across 12 minutes.",
+      "story": "Reed tweaked his ankle in the third quarter. He was initially listed as questionable to return, though he never made it back on the court. With the Pistons still down Jalen Duren (ankle), the team may have to play smaller than normal if Reed is forced to miss time moving forward. Tolu Smith, who logged four minutes Saturday, could also see more action in the middle.",
+      "zh": "腳踝扭傷，週六對賽爾提克第三節受傷後沒再上場，出賽成疑，之後狀況待觀察（活塞杜倫仍缺陣）"
+    },
     "4395625": {
       "n": "RJ Barrett",
       "when": "2026-12-05T17:57Z",
@@ -252,13 +252,6 @@
       "head": "Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.",
       "story": "It's a tough break for Miller, who had an opportunity to battle for a reserve role during training camp in the fall. The timeline for a return is likely to keep him on the shelf until after the All-Star break. Miller's extended stay on the sidelines gives Kobe Sanders a chance to crack the Clippers' rotation.",
       "zh": "左肩旋轉肌撕裂手術完成，6 個月後重新評估，可能要到全明星賽後才回來。"
-    },
-    "4396907": {
-      "n": "Darius Garland",
-      "when": "2026-12-03T15:05Z",
-      "head": "Garland did not return to Wednesday's 124-122 loss to Minnesota due to right groin soreness, finishing with eight points, three rebounds and eight assists in 20 minutes.",
-      "story": "Garland will have three days to recover before Sunday's rematch against Minnesota. Keaton Wagler, who scored a career-high 29 points Wednesday, would be in line for increased ball-handling responsibilities if Garland misses time.",
-      "zh": "右鼠蹊痠痛，週三對灰狼中途退場，有三天休息時間，下場週日對灰狼，出賽狀態待觀察"
     },
     "4396993": {
       "n": "Tyrese Haliburton",
