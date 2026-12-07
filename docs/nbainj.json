@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-07T11:11:44.136Z",
- "file": "Injury-Report_2026-12-07_06_00AM.pdf",
- "report": "12/07/26 06:00 AM",
+ "updated": "2026-12-07T19:11:44.686Z",
+ "file": "Injury-Report_2026-12-07_02_00PM.pdf",
+ "report": "12/07/26 02:00 PM",
  "items": {
   "giannis antetokounmpo": [
    {
@@ -36,7 +36,7 @@
   "pelle larsson": [
    {
     "n": "Pelle Larsson",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Ankle Sprain",
     "gd": "2026-12-07",
     "mu": "MIA@IND",
@@ -173,10 +173,20 @@
     "tm": "Toronto Raptors"
    }
   ],
+  "kevin mccullar": [
+   {
+    "n": "Kevin McCullar Jr.",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-07",
+    "mu": "CHA@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
   "egor demin": [
    {
     "n": "Egor Demin",
-    "st": "Probable",
+    "st": "Available",
     "why": "Back Stiffness",
     "gd": "2026-12-07",
     "mu": "BKN@CHI",
@@ -256,7 +266,7 @@
   "norman powell": [
    {
     "n": "Norman Powell",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Right Hamstring Strain",
     "gd": "2026-12-07",
     "mu": "BKN@CHI",
@@ -356,7 +366,7 @@
   "bennedict mathurin": [
    {
     "n": "Bennedict Mathurin",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Plantar Fasciitis",
     "gd": "2026-12-07",
     "mu": "GSW@NOP",
@@ -366,7 +376,7 @@
   "karlo matkovic": [
    {
     "n": "Karlo Matkovic",
-    "st": "Probable",
+    "st": "Out",
     "why": "Left Achilles Soreness",
     "gd": "2026-12-07",
     "mu": "GSW@NOP",
