@@ -367,8 +367,8 @@ def scene_hook2(frame, ep, d, t, dur):
     blit(frame, glow_sprite(a), W / 2 + 100 * math.sin(t * 1.3), 820, alpha=0.9, anchor="cc", shake=False)
     k = text_sprite(d["kicker"], font("latin", 40, "Bold"), DIM, tracking=10)
     blit(frame, k, W / 2, 330, alpha=prog(t, 0, 0.3), anchor="ct")
-    left = text_sprite(d["left"], font("latin", 250), tuple(d.get("left_color", TEAL)) + (255,))
-    right = text_sprite(d["right"], font("latin", 250), tuple(d.get("right_color", HOOK_ACCENT)) + (255,))
+    left = text_sprite(d["left"], font("latin", d.get("num_size", 250)), tuple(d.get("left_color", TEAL)) + (255,))
+    right = text_sprite(d["right"], font("latin", d.get("num_size", 250)), tuple(d.get("right_color", HOOK_ACCENT)) + (255,))
     mid = text_sprite(d.get("mid", ">"), font("latin", 150), WHITE)
     p1, p2, p3 = prog(t, 0.05, 0.3), prog(t, 0.35, 0.3), prog(t, 0.55, 0.25)
     gap = 50
