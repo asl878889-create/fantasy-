@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-07T19:11:44.686Z",
- "file": "Injury-Report_2026-12-07_02_00PM.pdf",
- "report": "12/07/26 02:00 PM",
+ "updated": "2026-12-08T03:11:34.753Z",
+ "file": "Injury-Report_2026-12-07_10_00PM.pdf",
+ "report": "12/07/26 10:00 PM",
  "items": {
   "giannis antetokounmpo": [
    {
     "n": "Giannis Antetokounmpo",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Toe Soreness",
     "gd": "2026-12-07",
     "mu": "MIA@IND",
@@ -36,7 +36,7 @@
   "pelle larsson": [
    {
     "n": "Pelle Larsson",
-    "st": "Probable",
+    "st": "Available",
     "why": "Right Ankle Sprain",
     "gd": "2026-12-07",
     "mu": "MIA@IND",
@@ -136,7 +136,7 @@
   "coby white": [
    {
     "n": "Coby White",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Low Back Soreness",
     "gd": "2026-12-07",
     "mu": "CHA@TOR",
@@ -146,7 +146,7 @@
   "rj barrett": [
    {
     "n": "RJ Barrett",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Return to Competition Reconditioning",
     "gd": "2026-12-07",
     "mu": "CHA@TOR",
@@ -263,6 +263,16 @@
     "tm": "Chicago Bulls"
    }
   ],
+  "josh giddey": [
+   {
+    "n": "Josh Giddey",
+    "st": "Out",
+    "why": "Right Hamstring Tightness / Soreness",
+    "gd": "2026-12-07",
+    "mu": "BKN@CHI",
+    "tm": "Chicago Bulls"
+   }
+  ],
   "norman powell": [
    {
     "n": "Norman Powell",
@@ -276,8 +286,8 @@
   "jaylin sellers": [
    {
     "n": "Jaylin Sellers",
-    "st": "Out",
-    "why": "G League - Two-Way",
+    "st": "Available",
+    "why": "-",
     "gd": "2026-12-07",
     "mu": "BKN@CHI",
     "tm": "Chicago Bulls"
@@ -306,7 +316,7 @@
   "stephen curry": [
    {
     "n": "Stephen Curry",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Oblique Tear",
     "gd": "2026-12-07",
     "mu": "GSW@NOP",
@@ -401,6 +411,156 @@
     "gd": "2026-12-07",
     "mu": "GSW@NOP",
     "tm": "New Orleans Pelicans"
+   }
+  ],
+  "luguentz dort": [
+   {
+    "n": "Luguentz Dort",
+    "st": "Out",
+    "why": "Left Shoulder AC Joint Sprain",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "mouhamed gueye": [
+   {
+    "n": "Mouhamed Gueye",
+    "st": "Out",
+    "why": "Left Foot Fracture",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "cj mccollum": [
+   {
+    "n": "CJ McCollum",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "asa newell": [
+   {
+    "n": "Asa Newell",
+    "st": "Out",
+    "why": "Left Great Toe Surgery",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "henri veesaar": [
+   {
+    "n": "Henri Veesaar",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "tobias harris": [
+   {
+    "n": "Tobias Harris",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "San Antonio Spurs"
+   }
+  ],
+  "jayden quaintance": [
+   {
+    "n": "Jayden Quaintance",
+    "st": "Out",
+    "why": "Right Knee Surgery",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "San Antonio Spurs"
+   }
+  ],
+  "cameron boozer": [
+   {
+    "n": "Cameron Boozer",
+    "st": "Out",
+    "why": "Right Medial Ankle",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "cedric coward": [
+   {
+    "n": "Cedric Coward",
+    "st": "Questionable",
+    "why": "Right Calf Soreness",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "jerami grant": [
+   {
+    "n": "Jerami Grant",
+    "st": "Questionable",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "gg jackson": [
+   {
+    "n": "GG Jackson",
+    "st": "Out",
+    "why": "Left 5th Metatarsal Fracture",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "ty jerome": [
+   {
+    "n": "Ty Jerome",
+    "st": "Questionable",
+    "why": "Right Hamstring Soreness",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "karim lopez": [
+   {
+    "n": "Karim Lopez",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "scotty pippen": [
+   {
+    "n": "Scotty Pippen Jr.",
+    "st": "Questionable",
+    "why": "Lumbar Disc Herniation",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
+  "richie saunders": [
+   {
+    "n": "Richie Saunders",
+    "st": "Out",
+    "why": "Right Knee Surgery",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
    }
   ]
  }
