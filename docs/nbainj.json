@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-08T11:11:44.289Z",
- "file": "Injury-Report_2026-12-08_06_00AM.pdf",
- "report": "12/08/26 06:00 AM",
+ "updated": "2026-12-08T19:11:45.882Z",
+ "file": "Injury-Report_2026-12-08_02_00PM.pdf",
+ "report": "12/08/26 02:00 PM",
  "items": {
   "luguentz dort": [
    {
@@ -63,6 +63,16 @@
     "tm": "San Antonio Spurs"
    }
   ],
+  "luke kornet": [
+   {
+    "n": "Luke Kornet",
+    "st": "Out",
+    "why": "Personal Reasons",
+    "gd": "2026-12-08",
+    "mu": "SAS@MEM",
+    "tm": "San Antonio Spurs"
+   }
+  ],
   "jayden quaintance": [
    {
     "n": "Jayden Quaintance",
@@ -116,8 +126,8 @@
   "ty jerome": [
    {
     "n": "Ty Jerome",
-    "st": "Questionable",
-    "why": "Right Hamstring Soreness",
+    "st": "Out",
+    "why": "Right Hamstring Strain",
     "gd": "2026-12-08",
     "mu": "SAS@MEM",
     "tm": "Memphis Grizzlies"
@@ -137,7 +147,7 @@
    {
     "n": "Scotty Pippen Jr.",
     "st": "Questionable",
-    "why": "Lumbar Disc Herniation",
+    "why": "Lumbar Disc",
     "gd": "2026-12-08",
     "mu": "SAS@MEM",
     "tm": "Memphis Grizzlies"
