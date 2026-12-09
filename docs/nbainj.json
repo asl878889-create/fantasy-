@@ -1,8 +1,18 @@
 {
- "updated": "2026-12-08T19:11:45.882Z",
- "file": "Injury-Report_2026-12-08_02_00PM.pdf",
- "report": "12/08/26 02:00 PM",
+ "updated": "2026-12-09T03:11:41.779Z",
+ "file": "Injury-Report_2026-12-08_10_00PM.pdf",
+ "report": "12/08/26 10:00 PM",
  "items": {
+  "rafael castro": [
+   {
+    "n": "Rafael Castro",
+    "st": "Out",
+    "why": "Coach's Decision",
+    "gd": "2026-12-08",
+    "mu": "BOS@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
   "luguentz dort": [
    {
     "n": "Luguentz Dort",
@@ -96,7 +106,7 @@
   "cedric coward": [
    {
     "n": "Cedric Coward",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Calf Soreness",
     "gd": "2026-12-08",
     "mu": "SAS@MEM",
@@ -106,7 +116,7 @@
   "jerami grant": [
    {
     "n": "Jerami Grant",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Calf Strain",
     "gd": "2026-12-08",
     "mu": "SAS@MEM",
@@ -146,8 +156,8 @@
   "scotty pippen": [
    {
     "n": "Scotty Pippen Jr.",
-    "st": "Questionable",
-    "why": "Lumbar Disc",
+    "st": "Available",
+    "why": "Lumbar Disc Herniation",
     "gd": "2026-12-08",
     "mu": "SAS@MEM",
     "tm": "Memphis Grizzlies"
