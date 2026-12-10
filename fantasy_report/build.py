@@ -178,17 +178,17 @@ def team_report(r: Report, v, views, schedule):
     parts = []
     if len(stars) >= 2:
         n = CN[len(stars)] if len(stars) < len(CN) else f"{len(stars)} "
-        parts.append(f"{n}個一線球員（{'、'.join(last_name(x.name) for x in stars)}），其他主力多在 {lo} 到 {hi} 分")
+        parts.append(f"{n}個一線球員：{'、'.join(last_name(x.name) for x in stars)}。其他主力多在 {lo} 到 {hi} 分")
     elif len(stars) == 1:
         s0 = stars[0]
-        parts.append(f"{last_name(s0.name)} 撐起陣容（今年 {r0(s0.avg)}），其他主力多在 {lo} 到 {hi} 分"
+        parts.append(f"{last_name(s0.name)} 今年 {r0(s0.avg)}，撐起陣容，其他主力多在 {lo} 到 {hi} 分"
                      + ("，頭重腳輕" if s0.avg - hi_v >= 15 else ""))
     else:
         parts.append(f"沒有一線球員，主力多在 {lo} 到 {hi} 分，靠平均分散")
     hurt = [x for x in ros if x.out and max(x.avg, x.last_year or 0) >= 30]
     if hurt:
-        parts.append("、".join(f"{last_name(x.name)}（OUT，{'今年 ' + r0(x.avg) if x.avg > 0 else '去年 ' + r0(x.last_year)}）"
-                              for x in hurt) + "傷停中，回來後陣容會更深")
+        parts.append("、".join(f"{last_name(x.name)} {'今年 ' + r0(x.avg) if x.avg > 0 else '去年 ' + r0(x.last_year)}"
+                              for x in hurt) + "，目前傷停，回來後陣容會更深")
     down = [x for x in healthy[:8] if x.last_year is not None and x.last_year - x.avg >= 6][:2]
     if down:
         parts.append("、".join(f"{last_name(x.name)} 今年 {r0(x.avg)} 低於去年 {r0(x.last_year)}" for x in down) + "，要看能不能回升")
@@ -227,7 +227,7 @@ def team_report(r: Report, v, views, schedule):
         elif d <= -25:
             bits.append(f"弱隊，陣容實力 {r0(v['power'])} 比你的 {r0(mine['power'])} 低很多，沒有威脅")
         else:
-            bits.append(f"實力跟你接近（{r0(v['power'])} 對 {r0(mine['power'])}）")
+            bits.append(f"實力跟你接近，{r0(v['power'])} 對 {r0(mine['power'])}")
         meets = [m["matchupPeriodId"] for m in schedule if m["matchupPeriodId"] > r.week and m.get("away")
                  and {m["home"]["teamId"], m["away"]["teamId"]} == {r.me.team_id, t.team_id}]
         if meets:

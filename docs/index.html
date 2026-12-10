@@ -2023,11 +2023,11 @@ function teamReport(v, D, views) {
   const mid = healthy.filter((x) => x.avg < 38).slice(0, Math.max(0, D.seats.length - stars.length));
   const lo = mid.length ? r0(Math.min(...mid.map((x) => x.avg))) : 0, hi = mid.length ? r0(Math.max(...mid.map((x) => x.avg))) : 0;
   const parts = [];
-  if (stars.length >= 2) parts.push(`${CN[stars.length] || stars.length + " "}個一線球員（${stars.map((x) => lastName(x.name)).join("、")}），其他主力多在 ${lo} 到 ${hi} fpts`);
-  else if (stars.length === 1) parts.push(`${lastName(stars[0].name)} 撐起陣容（今年 ${r0(stars[0].avg)}），其他主力多在 ${lo} 到 ${hi} fpts${stars[0].avg - hi >= 15 ? "，頭重腳輕" : ""}`);
+  if (stars.length >= 2) parts.push(`${CN[stars.length] || stars.length + " "}個一線球員：${stars.map((x) => lastName(x.name)).join("、")}。其他主力多在 ${lo} 到 ${hi} fpts`);
+  else if (stars.length === 1) parts.push(`${lastName(stars[0].name)} 今年 ${r0(stars[0].avg)}，撐起陣容，其他主力多在 ${lo} 到 ${hi} fpts${stars[0].avg - hi >= 15 ? "，頭重腳輕" : ""}`);
   else parts.push(`沒有一線球員，主力多在 ${lo} 到 ${hi} fpts，靠平均分散`);
   const hurt = ros.filter((x) => x.out && Math.max(x.avg, x.lastYear || 0) >= 30);
-  if (hurt.length) parts.push(`${hurt.map((x) => `${lastName(x.name)}（OUT，${x.avg > 0 ? `今年 ${r0(x.avg)}` : `去年 ${r0(x.lastYear)}`}）`).join("、")}傷停中，回來後陣容會更深`);
+  if (hurt.length) parts.push(`${hurt.map((x) => `${lastName(x.name)} ${x.avg > 0 ? `今年 ${r0(x.avg)}` : `去年 ${r0(x.lastYear)}`}`).join("、")}，目前傷停，回來後陣容會更深`);
   const down = healthy.slice(0, 8).filter((x) => x.lastYear != null && x.lastYear - x.avg >= 6).slice(0, 2);
   if (down.length) parts.push(`${down.map((x) => `${lastName(x.name)} 今年 ${r0(x.avg)} 低於去年 ${r0(x.lastYear)}`).join("、")}，要看能不能回升`);
   const hot = healthy.slice(0, 10).filter((x) => x.last7 != null && x.last7 - x.avg >= 8).slice(0, 2);
@@ -2054,7 +2054,7 @@ function teamReport(v, D, views) {
       bits.push(`本週對手，你目前${diff >= 0 ? "領先" : "落後"} ${r0(Math.abs(diff))} fpts，預估最後${mf >= of ? "贏" : "輸"} ${r0(Math.abs(mf - of))} fpts`); }
     bits.push(d >= 40 ? `陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 強（每週預估多 ${r0(d)} fpts），是要追的對象`
       : d <= -100 ? (oppAhead || hotGap >= 150 ? `陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 低（每週少 ${r0(-d)} fpts），長期不是威脅` : `弱隊，陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 低很多（每週少 ${r0(-d)} fpts），沒有威脅`)
-      : `實力跟你接近（${r0(v.power)} 對 ${r0(mine.power)}）`);
+      : `實力跟你接近，${r0(v.power)} 對 ${r0(mine.power)}`);
     if (hotGap >= 150) bits.push(`但最近手感正熱（近 7 天 ${r0(v.hot)}，比陣容實力高 ${r0(hotGap)}）${isOpp ? "，這週要小心" : ""}`);
     const meets = D.lg.schedule.filter((x) => x.matchupPeriodId > D.week && x.away &&
       [x.home.teamId, x.away.teamId].includes(D.me.id) && [x.home.teamId, x.away.teamId].includes(v.t.id)).map((x) => x.matchupPeriodId);
