@@ -8,7 +8,10 @@
       "left": "+17.7",
       "mid": " ",
       "right": " ",
-      "lines": ["前 3 名全是馬刺", "第 4 名是灰熊的 Zach Edey"],
+      "lines": [
+        "前 3 名全是馬刺",
+        "第 4 名是灰熊的 Zach Edey"
+      ],
       "duration": 6.0,
       "caption": "-"
     },
@@ -17,23 +20,85 @@
       "title": "在場淨勝分（每 100 回合）",
       "subtitle": "258 位球員 · 前 5 名",
       "rows": [
-        {"rank": 1, "name": "Victor Wembanyama", "tag": "馬刺", "value": "24.3"},
-        {"rank": 2, "name": "Dylan Harper", "tag": "馬刺", "value": "19.9"},
-        {"rank": 3, "name": "De'Aaron Fox", "tag": "馬刺", "value": "18.8"},
-        {"rank": 4, "name": "Zach Edey", "tag": "灰熊", "value": "17.7", "accent": [255, 176, 32]},
-        {"rank": 5, "name": "Alex Caruso", "tag": "雷霆", "value": "17.3"}
+        {
+          "rank": 1,
+          "name": "Victor Wembanyama",
+          "tag": "馬刺",
+          "value": "24.3"
+        },
+        {
+          "rank": 2,
+          "name": "Dylan Harper",
+          "tag": "馬刺",
+          "value": "19.9"
+        },
+        {
+          "rank": 3,
+          "name": "De'Aaron Fox",
+          "tag": "馬刺",
+          "value": "18.8"
+        },
+        {
+          "rank": 4,
+          "name": "Zach Edey",
+          "tag": "灰熊",
+          "value": "17.7",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "rank": 5,
+          "name": "Alex Caruso",
+          "tag": "雷霆",
+          "value": "17.3"
+        }
       ],
       "duration": 9.0,
       "caption": "-"
     },
     {
       "kind": "ranking",
-      "title": "在場淨勝分（每 100 回合）",
-      "subtitle": "跟 MVP 級球星比",
+      "title": "在場淨勝分 · 灰熊隊內",
+      "subtitle": "每 100 回合 · 全隊平均 +6.5",
       "rows": [
-        {"rank": 4, "name": "Zach Edey", "tag": "灰熊", "value": "17.7", "accent": [255, 176, 32]},
-        {"rank": 87, "name": "Nikola Jokić", "tag": "金塊", "value": "2.8"},
-        {"rank": 96, "name": "Shai Gilgeous-Alexander", "tag": "雷霆", "value": "2.2"}
+        {
+          "rank": "",
+          "name": "Zach Edey",
+          "tag": "每場 19.9 分鐘",
+          "value": "17.7",
+          "accent": [
+            255,
+            176,
+            32
+          ]
+        },
+        {
+          "rank": "",
+          "name": "Cedric Coward",
+          "tag": "29.1 分鐘",
+          "value": "8.1"
+        },
+        {
+          "rank": "",
+          "name": "Ty Jerome",
+          "tag": "29.1 分鐘",
+          "value": "7.2"
+        },
+        {
+          "rank": "",
+          "name": "Cameron Boozer",
+          "tag": "30.8 分鐘",
+          "value": "7.0"
+        },
+        {
+          "rank": "",
+          "name": "灰熊全隊",
+          "tag": "25 場",
+          "value": "6.5"
+        }
       ],
       "duration": 7.0,
       "caption": "-"
@@ -44,19 +109,44 @@
       "left": "6.6",
       "mid": " ",
       "right": " ",
-      "lines": ["犯規次數聯盟第 3 多", "每場只打 19.9 分鐘"],
-      "left_color": [255, 92, 56],
+      "lines": [
+        "犯規次數聯盟第 3 多",
+        "每場只打 19.9 分鐘"
+      ],
+      "left_color": [
+        255,
+        92,
+        56
+      ],
       "duration": 6.0,
       "caption": "-"
     },
     {
       "kind": "question",
-      "accent": [255, 176, 32],
+      "accent": [
+        255,
+        176,
+        32
+      ],
       "line1": "灰熊該讓 Edey",
       "line2": "多打嗎？",
       "options": [
-        {"text": "A  多打，犯規也值得", "accent": [64, 224, 208]},
-        {"text": "B  20 分鐘就是極限", "accent": [255, 92, 56]}
+        {
+          "text": "A  多打，犯規也值得",
+          "accent": [
+            64,
+            224,
+            208
+          ]
+        },
+        {
+          "text": "B  20 分鐘就是極限",
+          "accent": [
+            255,
+            92,
+            56
+          ]
+        }
       ],
       "sub": "留言告訴我",
       "duration": 5.0,
