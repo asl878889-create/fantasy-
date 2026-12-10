@@ -1048,7 +1048,12 @@ function valAdjTxt(x) {
 }
 // 長段落拆成一句一行；名字裡的連字號換成不會斷行的（Gilgeous‑Alexander 不會被拆成兩行）
 const nbh = (t) => String(t).replace(/([A-Za-z])-([A-Za-z])/g, "$1\u2011$2");
-const jcard = (c) => `<div class="jc ${c.c}${String(c.b).length > 9 || String(c.s || "").length > 16 ? " wide" : ""}"><small>${esc(c.h)}</small><b>${esc(nbh(c.b))}</b>${c.s ? `<span>${esc(nbh(c.s))}</span>` : ""}</div>`;
+// 圖卡一排兩張；名字長的整排；連續的半寬卡如果是單數，最後一張也撐滿整排（不留單獨一張）
+const jcards = (list) => { let run = []; const L = list.map((c) => ({ ...c, w: String(c.b).length > 9 || String(c.s || "").length > 16 }));
+  const flush = () => { if (run.length % 2) run[run.length - 1].w = true; run = []; };
+  for (const c of L) { if (c.w) flush(); else run.push(c); } flush();
+  return L.map(jcard).join(""); };
+const jcard = (c) => `<div class="jc ${c.c}${c.w ? " wide" : ""}"><small>${esc(c.h)}</small><b>${esc(nbh(c.b))}</b>${c.s ? `<span>${esc(nbh(c.s))}</span>` : ""}</div>`;
 const sentences = (t) => String(t || "").split(/(?<=。)/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="sline">${esc(nbh(x))}</span>`).join("");
 // 「週一 11/9」這種標籤串成「週一、三、四、日」（不帶日期，比較不會斷行）
 const wkDays = (labels) => labels.map((l, i) => { const w = String(l).split(" ")[0]; return i ? w.replace("週", "") : w; }).join("、");
@@ -2940,7 +2945,7 @@ function openTeam(tid) {
   }
   // ④ 判斷
   const R = v && v.report;
-  const judge = R ? `<div class="tmsec">陣容判斷</div><div class="jcards">${R.cards.map(jcard).join("")}</div>${R.tcards && R.tcards.length ? `<div class="tmsec">對你</div><div class="jcards">${R.tcards.map(jcard).join("")}</div>` : ""}` : "";
+  const judge = R ? `<div class="tmsec">陣容判斷</div><div class="jcards">${jcards(R.cards)}</div>${R.tcards && R.tcards.length ? `<div class="tmsec">對你</div><div class="jcards">${jcards(R.tcards)}</div>` : ""}` : "";
   // ⑤ 撿人習慣：活躍度長條
   const h = D.habits && D.habits[tid];
   const habit = h ? `<div class="tmsec">撿人習慣 <button type="button" class="linkbtn" data-habit="${tid}">看每一筆</button></div>
