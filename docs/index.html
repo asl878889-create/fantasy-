@@ -373,7 +373,8 @@ tr.daydetail td { padding-top: 0; }
 .thead b { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .thead .rec, .thead .tag { flex-shrink: 0; }
 .rec { font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
 .expand { margin-left: auto; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 4px 0; }
-.tline { display: grid; grid-template-columns: 36px 1fr; gap: 6px; font-size: 14px; margin: 6px 0; }
+.tline { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; font-size: 14px; line-height: 1.6; margin: 8px 0; } .tline > span { min-width: 0; overflow-wrap: anywhere; } .tline .sline + .sline { margin-top: 4px; }
+@media (max-width: 560px) { .tline { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; } .tline .lab { font-weight: 700; font-size: 12px; color: var(--accent); } .tmcore .tmchip { font-size: 13px; } }
 .tline .lab { color: var(--muted); font-size: 13px; } .tline .sline, .sline { display: block; }
 
 /* ---- 等待畫面 v9：風車不掉幀＋頭不撞籃筐＋籃網不掉下來 ---- */
