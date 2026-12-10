@@ -1,0 +1,1 @@
+{"slug": "2026-b2b-fatigue-long", "format": "long 1920x1080 30fps, 410s, silent, no captions", "renderer": "shorts/make_long.py", "data": "shorts/data_long/final.json (long_data.py <- fetch_games.py ESPN box scores 2025-26 + 2026-27 to 12/4)", "output": "shorts/videos/2026-b2b-fatigue-long-capcut.mp4"}
