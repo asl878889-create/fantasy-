@@ -4871,9 +4871,10 @@ function simSummary(D, SV) {
 }
 // 展開一排後的價值細節：兩種估法、季後賽、季後賽場數、標記
 function simRowDetail(D, x, sv) {
-  const g = simPoGames(D, x), fl = simFlags(x), n0 = (v) => String(Math.max(0, r0(v)));
+  const g = simPoGames(D, x), reb = reboundNote(x), n0 = (v) => String(Math.max(0, r0(v)));
+  const fl = simFlags(x).filter((f) => !(reb && (f[1] === "高點" || f[1] === "低點"))); // 預期回升／回落那句已經講過高點／低點，不重複
   const rt = simReturn(x, D), rtTxt = rt ? `<div>傷兵：模擬當作 ${rt.days >= 999 ? "本季不會回來" : `${rt.days} 天後回來`}，${esc(rt.why)}</div>` : "";
-  return `<div class="rrsim">${rtTxt}${reboundNote(x)}<b>淨貢獻（換成最好的自由球員，每週少拿幾 fpts）</b>：${SIM_MODELS.map(([m, l]) => `${l} ${n0(sv.by[m])}`).join("、")}；季後賽每週 ${n0(sv.po)}${g.length ? `；季後賽 ${g.reduce((a, b) => a + b, 0)} 場（第 1 輪、第 2 輪、決賽 ${g.join("·")}）` : ""}${fl.length ? `<div class="rrflags">${fl.map(([c, t, why]) => `<span class="simtag ${c}">${esc(t)}</span><span class="sub">${esc(why)}</span>`).join("")}</div>` : ""}</div>`;
+  return `<div class="rrsim">${rtTxt}${reb}<b>淨貢獻（換成最好的自由球員，每週少拿幾 fpts）</b>：${SIM_MODELS.map(([m, l]) => `${l} ${n0(sv.by[m])}`).join("、")}；季後賽每週 ${n0(sv.po)}${g.length ? `；季後賽 ${g.reduce((a, b) => a + b, 0)} 場（第 1 輪、第 2 輪、決賽 ${g.join("·")}）` : ""}${fl.length ? `<div class="rrflags">${fl.map(([c, t, why]) => `<span class="simtag ${c}">${esc(t)}</span><span class="sub">${esc(why)}</span>`).join("")}</div>` : ""}</div>`;
 }
 // 預期回升／回落：長期水準（兩季每分鐘效率 × 今年上場時間）減今年平均，加上原因（上場時間、命中率跟去年比，近況）
 // 上場時間跟去年一樣、命中率比去年低 → 效率問題，通常會回來；上場時間變少 → 角色變小，這部分不一定回來
