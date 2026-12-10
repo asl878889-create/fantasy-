@@ -373,6 +373,7 @@ tr.daydetail td { padding-top: 0; }
 .thead b { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .thead .rec, .thead .tag { flex-shrink: 0; }
 .rec { font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
 .expand { margin-left: auto; background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 4px 0; }
+.jcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 6px 0 10px; } .jc { padding: 9px 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; display: flex; flex-direction: column; gap: 2px; } .jc small { font-size: 12px; color: var(--muted); } .jc b { font-size: 20px; font-weight: 800; line-height: 1.2; white-space: nowrap; } .jc.wide { grid-column: 1 / -1; } @media (max-width: 560px) { .jcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } .jc span { font-size: 12px; color: var(--muted); line-height: 1.4; } .jc.gold { border-color: var(--core); } .jc.gold b { color: var(--core); } .jc.ok b { color: #3ecf8e; } .jc.bad b { color: #ff6b6b; } .jc.warn b { color: #ff9a3c; }
 .tline { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; font-size: 14px; line-height: 1.6; margin: 8px 0; } .tline > span { min-width: 0; overflow-wrap: anywhere; } .tline .sline + .sline { margin-top: 4px; }
 @media (max-width: 560px) { .tline { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; } .tline .lab { font-weight: 700; font-size: 12px; color: var(--accent); } .tmcore .tmchip { font-size: 13px; } }
 .tline .lab { color: var(--muted); font-size: 13px; } .tline .sline, .sline { display: block; }
@@ -1047,6 +1048,7 @@ function valAdjTxt(x) {
 }
 // 長段落拆成一句一行；名字裡的連字號換成不會斷行的（Gilgeous‑Alexander 不會被拆成兩行）
 const nbh = (t) => String(t).replace(/([A-Za-z])-([A-Za-z])/g, "$1\u2011$2");
+const jcard = (c) => `<div class="jc ${c.c}${String(c.b).length > 9 || String(c.s || "").length > 16 ? " wide" : ""}"><small>${esc(c.h)}</small><b>${esc(nbh(c.b))}</b>${c.s ? `<span>${esc(nbh(c.s))}</span>` : ""}</div>`;
 const sentences = (t) => String(t || "").split(/(?<=。)/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="sline">${esc(nbh(x))}</span>`).join("");
 // 「週一 11/9」這種標籤串成「週一、三、四、日」（不帶日期，比較不會斷行）
 const wkDays = (labels) => labels.map((l, i) => { const w = String(l).split(" ")[0]; return i ? w.replace("週", "") : w; }).join("、");
@@ -2046,24 +2048,39 @@ function teamReport(v, D, views) {
     parts.push(`本週${d >= 0 ? "領先" : "落後"} ${r0(Math.abs(d))} fpts`);
   }
 
+  const cards = [], fp = (n) => `${r0(n)}`, nm1 = (x) => lastName(x.name);
+  if (stars.length) cards.push({ c: "gold", h: "一線球員", b: `${stars.length} 人`, s: stars.map(nm1).join("、") });
+  else cards.push({ c: "", h: "一線球員", b: "沒有", s: "靠平均分散" });
+  if (mid.length) cards.push({ c: "", h: "其他主力", b: lo === hi ? `${lo}` : `${lo}–${hi}`, s: "每場 fpts" });
+  if (hurt.length) cards.push({ c: "bad", h: "傷停中", b: hurt.map(nm1).join("、"), s: "回來後陣容更深" });
+  for (const x of down) cards.push({ c: "warn", h: "低於去年", b: nm1(x), s: `今年 ${fp(x.avg)}，去年 ${fp(x.lastYear)}` });
+  for (const x of hot) cards.push({ c: "ok", h: "手感正熱", b: nm1(x), s: `近 7 天 ${fp(x.last7)}，平常 ${fp(x.avg)}` });
+  cards.push({ c: pfRank <= 3 ? "ok" : "", h: "總得分排名", b: `第 ${pfRank}`, s: pfRank - winRank >= 3 ? `戰績 ${o.wins}-${o.losses} 偏好看，可能往下掉` : winRank - pfRank >= 3 ? `實力比戰績 ${o.wins}-${o.losses} 好` : `戰績 ${o.wins}-${o.losses}` });
+  if (m && m.away) { const me = m.home.teamId === v.t.id ? m.home : m.away, op = m.home.teamId === v.t.id ? m.away : m.home, dd = (me.totalPointsLive ?? me.totalPoints ?? 0) - (op.totalPointsLive ?? op.totalPoints ?? 0);
+    cards.push({ c: dd >= 0 ? "ok" : "bad", h: "本週", b: `${dd >= 0 ? "+" : "−"}${r0(Math.abs(dd))}`, s: dd >= 0 ? "領先 fpts" : "落後 fpts" }); }
+  const tcards = [];
   let toYou = "";
   if (v.t.id !== D.me.id) {
     const mine = views.find((x) => x.t.id === D.me.id), d = v.power - mine.power, bits = [];
     const isOpp = v.t.id === D.opp.id, hotGap = v.hot != null ? v.hot - v.power : 0; let oppAhead = false;
     if (isOpp) { const diff = D.myScore - D.oppScore, mf = D.myScore + weekRestProj(D, D.myRoster), of = D.oppScore + weekRestProj(D, D.oppRoster); oppAhead = of > mf;
-      bits.push(`本週對手，你目前${diff >= 0 ? "領先" : "落後"} ${r0(Math.abs(diff))} fpts，預估最後${mf >= of ? "贏" : "輸"} ${r0(Math.abs(mf - of))} fpts`); }
+      bits.push(`本週對手，你目前${diff >= 0 ? "領先" : "落後"} ${r0(Math.abs(diff))} fpts，預估最後${mf >= of ? "贏" : "輸"} ${r0(Math.abs(mf - of))} fpts`);
+      tcards.push({ c: mf >= of ? "ok" : "bad", h: "本週對手", b: `${mf >= of ? "預估贏" : "預估輸"} ${r0(Math.abs(mf - of))}`, s: `目前${diff >= 0 ? "領先" : "落後"} ${r0(Math.abs(diff))} fpts` }); }
     bits.push(d >= 40 ? `陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 強（每週預估多 ${r0(d)} fpts），是要追的對象`
       : d <= -100 ? (oppAhead || hotGap >= 150 ? `陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 低（每週少 ${r0(-d)} fpts），長期不是威脅` : `弱隊，陣容實力 ${r0(v.power)} 比你的 ${r0(mine.power)} 低很多（每週少 ${r0(-d)} fpts），沒有威脅`)
       : `實力跟你接近，${r0(v.power)} 對 ${r0(mine.power)}`);
+    tcards.push({ c: d >= 40 ? "bad" : d <= -100 ? "ok" : "", h: "陣容實力", b: d >= 40 ? `強 ${r0(d)}` : d <= -100 ? `弱 ${r0(-d)}` : "接近", s: `對方 ${r0(v.power)}，你 ${r0(mine.power)}` });
+    if (hotGap >= 150) tcards.push({ c: "warn", h: "最近手感", b: "正熱", s: `近 7 天 ${r0(v.hot)}，高出 ${r0(hotGap)}${isOpp ? "，小心" : ""}` });
     if (hotGap >= 150) bits.push(`但最近手感正熱（近 7 天 ${r0(v.hot)}，比陣容實力高 ${r0(hotGap)}）${isOpp ? "，這週要小心" : ""}`);
     const meets = D.lg.schedule.filter((x) => x.matchupPeriodId > D.week && x.away &&
       [x.home.teamId, x.away.teamId].includes(D.me.id) && [x.home.teamId, x.away.teamId].includes(v.t.id)).map((x) => x.matchupPeriodId);
     if (meets.length) {
       bits.push(`第 ${meets[0]} 週${meets[1] ? `與第 ${meets[1]} 週` : ""}會跟你碰面`);
+      tcards.push({ c: "", h: "跟你碰面", b: `第 ${meets[0]}${meets[1] ? `、${meets[1]}` : ""} 週`, s: "" });
     }
     toYou = bits.join("。") + "。";
   }
-  return { core: coreText, judge: parts.join("。") + "。", toYou };
+  return { core: coreText, judge: parts.join("。") + "。", toYou, cards, tcards };
 }
 
 // ---------- 進階數據（蘇人 NBA／pbpstats）：docs/adv.json 由 fantasy_report/fetch_adv.js 每天更新 ----------
@@ -2923,8 +2940,7 @@ function openTeam(tid) {
   }
   // ④ 判斷
   const R = v && v.report;
-  const judge = R ? `<div class="tmsec">陣容判斷</div><div class="tmcore">${String(R.core).split("、").map((c) => `<span class="tmchip hot">${esc(nbh(c))}</span>`).join("")}</div>
-    <div class="tline"><span class="lab">判斷</span><span>${sentences(R.judge)}</span></div>${R.toYou ? `<div class="tline"><span class="lab">對你</span><span>${sentences(R.toYou)}</span></div>` : ""}` : "";
+  const judge = R ? `<div class="tmsec">陣容判斷</div><div class="jcards">${R.cards.map(jcard).join("")}</div>${R.tcards && R.tcards.length ? `<div class="tmsec">對你</div><div class="jcards">${R.tcards.map(jcard).join("")}</div>` : ""}` : "";
   // ⑤ 撿人習慣：活躍度長條
   const h = D.habits && D.habits[tid];
   const habit = h ? `<div class="tmsec">撿人習慣 <button type="button" class="linkbtn" data-habit="${tid}">看每一筆</button></div>
