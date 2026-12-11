@@ -36,6 +36,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: claude/espn-fantasy-program-5xkd16
+      - name: 讀取通知紀錄（同一件事一天只通知一次）
+        uses: actions/cache@v4
+        with:
+          path: .autolineup-state
+          key: autolineup-state-${{ github.run_id }}
+          restore-keys: autolineup-state-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -52,6 +58,7 @@ jobs:
           AUTOLINEUP_LIVE: ${{ inputs.dry == '1' && '0' || '1' }}            # 0 = 只試跑不送出；確認沒問題後改成 1
           AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1,728299163:4,1965893654:1' }}
           AUTOLINEUP_PERIOD: ${{ inputs.period }}
+          AUTOLINEUP_STATE: .autolineup-state/state.json
           AUTOLINEUP_CHECK: ${{ inputs.check }}
           PW_CHANNEL: chrome
           NBAINJ_FILE: ${{ runner.temp }}/nbainj.json
