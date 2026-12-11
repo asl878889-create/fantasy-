@@ -46,3 +46,13 @@ python -m fantasy_report.build
 ## 即時版網頁
 
 `docs/index.html` 是即時版：每次打開都直接從 ESPN 讀最新資料，開著時每 2 分鐘自動更新。用 GitHub Pages 發布（來源選這個分支的 `/docs` 資料夾）。網址後面加 `?team=隊伍編號` 可以看別隊，例如 `?team=11`。
+
+## 開賽前自動排陣容
+
+`fantasy_report/autolineup.js` 在美國比賽時間每 30 分鐘檢查一次（GitHub Actions，`.github/workflows/autolineup.yml`）：
+先發有人今天沒比賽、ESPN 列為缺陣或 NBA 官方傷病報告 Out，而板凳有人今天有比賽、還沒開打，就把板凳的人換上去，必要時順便挪動其他先發的位置。
+只動陣容位置，不撿人、不丟人、不交易、不碰 IR；已經開打鎖住的人不動。換了誰會發到 Discord。
+
+- 試跑（只印出會怎麼換）：`node fantasy_report/autolineup.js`；測別天加 `AUTOLINEUP_PERIOD=54`
+- 真的送出需要 `ESPN_S2`、`ESPN_SWID`（存在 GitHub 的 Actions secrets），並把 workflow 裡的 `AUTOLINEUP_LIVE` 改成 `1`
+- 換人用的是 ESPN 網頁自己用的接口（不是公開 API），ESPN 改版時可能失效；失敗會發 Discord 通知
