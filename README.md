@@ -52,7 +52,9 @@ python -m fantasy_report.build
 `fantasy_report/autolineup.js` 在美國比賽時間每 10 分鐘檢查一次（GitHub Actions，排程檔在 main 分支的 `.github/workflows/autolineup.yml`）：
 照網站的每場預估（用無頭瀏覽器打開 `docs/index.html` 拿數字）排出當天最佳先發，跟 ESPN 上的不一樣、而且預估多 0.5 分以上就換。
 今天沒比賽、ESPN 列缺陣或 NBA 官方傷病報告 Out 的人算 0 分；官方 Doubtful 打六折。網站打不開時改用 ESPN 今年平均。
-只動陣容位置，不撿人、不丟人、不交易、不碰 IR；已經開打鎖住的人不動。換了誰會發到 Discord。
+只動陣容位置，不撿人、不丟人、不交易；已經開打鎖住的人不動。換了誰會發到 Discord。
+
+IR：傷癒（ESPN 不再列 OUT）的人，只在「名單有空位」或「能跟另一個被列 OUT 的人對調」時移出來；要丟人才能移的話只發 Discord 通知（同一件事一天一次），由你自己決定。
 
 - 試跑（只印出會怎麼換）：`node fantasy_report/autolineup.js`；測別天加 `AUTOLINEUP_PERIOD=54`，測別隊加 `AUTOLINEUP_LEAGUES=406470928:9`
 - 真的送出需要 `ESPN_S2`、`ESPN_SWID`（存在 GitHub 的 Actions secrets），並把 workflow 裡的 `AUTOLINEUP_LIVE` 改成 `1`
