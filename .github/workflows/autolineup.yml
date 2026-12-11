@@ -1,5 +1,5 @@
 # 開賽前自動排陣容（fantasy_report/autolineup.js）
-# 美國比賽時間（台灣時間凌晨到中午）每 30 分鐘跑一次：先發有人缺陣或沒比賽、板凳有人有比賽，就換上去。
+# 美國比賽時間（台灣時間凌晨到中午）每 10 分鐘跑一次：先發有人缺陣或沒比賽、板凳有人有比賽，就換上去。
 # 需要的 GitHub 私密設定（Settings → Secrets and variables → Actions）：
 #   ESPN_S2、ESPN_SWID：ESPN 登入 cookie
 #   DISCORD_WEBHOOK_URL：換人時通知用的 Discord webhook（沒設就只記在執行紀錄裡）
@@ -7,8 +7,8 @@
 name: 自動排陣容
 on:
   schedule:
-    - cron: "5,35 16-23 * * *"   # UTC，台灣時間 00:05–07:35
-    - cron: "5,35 0-4 * * *"     # UTC，台灣時間 08:05–12:35
+    - cron: "3-59/10 16-23 * * *"   # UTC，台灣時間 00:03–07:53
+    - cron: "3-59/10 0-4 * * *"     # UTC，台灣時間 08:03–12:53
   workflow_dispatch:
 permissions:
   contents: read
