@@ -1,5 +1,7 @@
-// 開賽前自動排陣容：先發有人「確定缺陣」或「今天沒比賽」，而板凳有人今天有比賽，就把板凳的人換上去。
+// 開賽前自動排陣容：照網站（docs/index.html）的每場預估排出當天最佳先發，跟 ESPN 上現在的先發不一樣就換。
+// 先發「確定缺陣」或「今天沒比賽」算 0 分，所以一定會被換下來；兩個人都有比賽時，預估高的人上場（跟網站「要做」的判斷一樣）。
 // 只動陣容位置：不撿人、不丟人、不交易、不碰 IR。已經開打（鎖住）的人一律不動。
+// 網站打不開（或不是 TPBL）時，改用 ESPN 的今年平均當預估。
 //
 // 用法：
 //   node fantasy_report/autolineup.js            只算、印出會怎麼換（試跑，預設）
@@ -12,6 +14,7 @@
 //   NBAINJ_FILE         NBA 官方傷病報告（fetch_nbainj.js 產生的 JSON），有的話「Out」也算缺陣。預設 docs/nbainj.json
 //   DISCORD_WEBHOOK_URL 有換人（或送出失敗）時發通知到這個 Discord webhook；沒設就只印出來
 //   AUTOLINEUP_PERIOD   測試用：指定某個比賽日（只能試跑，ESPN 只接受今天的換人）
+//   PW_CHANNEL          用哪個瀏覽器打開網站（GitHub Actions 用內建的 chrome），沒設就用 playwright 自己的 chromium
 //   GITHUB_STEP_SUMMARY GitHub Actions 自動提供，結果也寫進執行紀錄的摘要
 const fs = require("fs"), path = require("path");
 
@@ -70,108 +73,128 @@ const seasonAvg = (p) => {
   return (real && real.appliedAverage) || (proj && proj.appliedAverage) || 0;
 };
 
-// 在「沒鎖住的先發位置」裡重新分配：沒鎖、今天會打的先發一定要留在先發；
-// 板凳上今天會打的人盡量排進去（先比能上場的人數，再比平均分）；換位置的人越少越好。
-function plan(slots, keep, cands) {
-  // slots: [{slot, cur}]  cur = 目前在這格的球員（可能是缺陣的先發，或空的 null）
-  let best = null;
-  const used = new Set();
-  const assign = new Array(slots.length).fill(null);
-  const keepIds = new Set(keep.map((p) => p.id));
-  const pool = [...keep, ...cands];
-  function score() {
-    let s = 0;
-    for (let i = 0; i < slots.length; i++) {
-      const p = assign[i];
-      if (!p) continue;
-      if (!keepIds.has(p.id)) s += 1000 + p.avg; // 換上場的板凳球員
-      if (!slots[i].cur || slots[i].cur.id !== p.id) s -= 1; // 每多動一個人扣一點
-    }
-    return s;
+// 網站的每場預估：用無頭瀏覽器打開即時版網頁，拿它算好的數字（跟 notify.js 同一種做法），數字跟網站完全一致。
+// 回傳 Map(球員ID → 今天的預估)，DTD 等已經照網站打折；打不開就回傳 null
+async function siteProj(league, teamId) {
+  if (league !== "406470928") return null; // 網站只看 TPBL
+  let browser;
+  try {
+    const { chromium } = require("playwright");
+    browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+    const page = await browser.newPage();
+    const adv = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, "../docs/adv.json"), "utf8")); } catch (e) { return null; } })();
+    await page.addInitScript((a) => { window.__NOAUTH = true; if (a) window.__ADV = a; }, adv);
+    await page.goto("file://" + path.resolve(__dirname, "../docs/index.html") + `?team=${teamId}`);
+    await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && document.querySelector(".tabs"), null, { timeout: 120000 });
+    const r = await page.evaluate(() => ({ period: CUR.period, proj: CUR.myRoster.map((x) => [x.id, dayProj(x, CUR.period, CUR).proj]) }));
+    return { period: r.period, proj: new Map(r.proj) };
+  } catch (e) {
+    console.error(`打不開網站拿每場預估，改用今年平均：${e.message.split("\n")[0]}`);
+    return null;
+  } finally { if (browser) await browser.close().catch(() => {}); }
+}
+
+// 最大權重配對（匈牙利演算法）：rows 個格子、cols 個人（cols ≥ rows），w[i][j] 越大越好，不能放的給 -Infinity
+function hungarian(w) {
+  const n = w.length, m = w[0].length, BIG = 1e9;
+  const a = (i, j) => (w[i - 1][j - 1] === -Infinity ? BIG : -w[i - 1][j - 1]);
+  const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0;
+    const minv = new Array(m + 1).fill(Infinity), used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true; const i0 = p[j0]; let delta = Infinity, j1 = 0;
+      for (let j = 1; j <= m; j++) if (!used[j]) {
+        const cur = a(i0, j) - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
   }
-  function rec(i) {
-    if (i === slots.length) {
-      if ([...keepIds].some((id) => !used.has(id))) return;
-      const s = score();
-      if (!best || s > best.s) best = { s, assign: assign.slice() };
-      return;
-    }
-    // 剩下的格子數不夠放還沒排的必留先發，就不用往下找
-    let left = 0; for (const id of keepIds) if (!used.has(id)) left++;
-    if (left > slots.length - i) return;
-    for (const p of pool) {
-      if (used.has(p.id) || !p.elig.includes(slots[i].slot)) continue;
-      used.add(p.id); assign[i] = p; rec(i + 1); used.delete(p.id); assign[i] = null;
-    }
-    // 這格不放必留的先發：維持原狀（缺陣的人或空著）
-    rec(i + 1);
-  }
-  rec(0);
-  return best;
+  const res = new Array(n).fill(-1);
+  for (let j = 1; j <= m; j++) if (p[j]) res[p[j] - 1] = j - 1;
+  return res;
+}
+
+// 在「沒鎖住的先發位置」裡排出預估總分最高的組合；分數一樣時動的人越少越好。
+// 每格可以放：沒鎖住的球員（位置要合）或空著。沒排進先發的人回板凳。
+function plan(slots, pool) {
+  const cols = [...pool, ...slots.map(() => null)]; // 每格各一個「空著」
+  const w = slots.map((s, i) => cols.map((p, j) => {
+    if (!p) return j - pool.length === i ? 0 : -Infinity;
+    if (!p.elig.includes(s.slot)) return -Infinity;
+    // 動的人越少越好：留在原格 +0.02、換到別格 -0.005（遠小於預估分數的差）
+    return p.value + (s.cur && s.cur.id === p.id ? 0.02 : -0.005);
+  }));
+  const res = hungarian(w);
+  if (res.some((j) => j < 0 || w[res.indexOf(j)][j] === -Infinity)) return null;
+  return res.map((j) => (j < pool.length ? pool[j] : null));
 }
 
 async function team(league, teamId, rep) {
   const L = `${READ}/segments/0/leagues/${league}`;
   const st = await get(`${L}?view=mSettings&view=mStatus&view=mTeam`);
   const period = Number(process.env.AUTOLINEUP_PERIOD) || st.scoringPeriodId;
-  const counts = st.settings.rosterSettings.lineupSlotCounts;
+  const rs = st.settings.rosterSettings, counts = rs.lineupSlotCounts;
   const teamName = ((st.teams || []).find((t) => t.id === teamId) || {}).name || `隊伍 ${teamId}`;
   const leagueName = st.settings.name || league;
   const r = await get(`${L}?view=mRoster&scoringPeriodId=${period}&forTeamId=${teamId}`);
   const t = r.teams.find((x) => x.id === teamId);
   if (!t) throw new Error(`聯盟 ${league} 找不到隊伍 ${teamId}`);
   const { start } = await gameTimes(period);
+  const site = await siteProj(league, teamId);
   const now = Date.now();
+  const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
 
   const players = t.roster.entries.map((e) => {
     const pe = e.playerPoolEntry, p = pe.player;
     const game = start.get(p.proTeamId) || null;
     const off = officialStatus(rep, p.fullName, game);
     const espnOut = ["OUT", "SUSPENSION"].includes(p.injuryStatus);
-    return {
-      id: p.id, name: p.fullName, slot: e.lineupSlotId, elig: p.eligibleSlots, avg: seasonAvg(p),
+    let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
+    if (off === "Doubtful") proj *= 0.6; // 官方報告「可能缺陣」，跟網站的 DOUBTFUL 同樣打折
+    const x = {
+      id: p.id, name: p.fullName, slot: e.lineupSlotId, elig: p.eligibleSlots, proj,
       locked: !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
       out: espnOut || off === "Out",
       why: !game ? "今天沒比賽" : espnOut ? "ESPN 列為缺陣" : off === "Out" ? "官方傷病報告 Out" : "",
     };
+    x.value = x.game && !x.out ? Math.max(0, x.proj) : 0; // 今天能上場才有分數
+    return x;
   });
 
   const active = (s) => s !== BENCH && s !== IR;
-  const plays = (p) => p.game && !p.out && !p.locked;
-  // 先發格子（展開成一格一格），標上目前的人
-  const slots = [];
-  const occupants = {};
+  // 先發格子（展開成一格一格），標上目前的人；鎖住的格子不能動
+  const slots = [], occupants = {};
   for (const p of players) if (active(p.slot)) (occupants[p.slot] = occupants[p.slot] || []).push(p);
   for (const [s, n] of Object.entries(counts)) {
     const id = Number(s);
     if (!active(id) || !n) continue;
     const occ = occupants[id] || [];
-    for (let k = 0; k < n; k++) {
-      const cur = occ[k] || null;
-      if (cur && cur.locked) continue; // 鎖住的格子不能動
-      slots.push({ slot: id, cur });
-    }
+    for (let k = 0; k < n; k++) { const cur = occ[k] || null; if (!(cur && cur.locked)) slots.push({ slot: id, cur }); }
   }
-  const bad = slots.filter((x) => x.cur && !plays(x.cur)).map((x) => x.cur);
-  const keep = slots.filter((x) => x.cur && plays(x.cur)).map((x) => x.cur);
-  const cands = players.filter((p) => p.slot === BENCH && plays(p) && p.official !== "Doubtful");
-  const out = { league, leagueName, teamId, teamName, period, bad, moves: [], ins: [], outs: [], note: "" };
-  if (!bad.length && !slots.some((x) => !x.cur)) { out.note = "先發沒有缺陣或沒比賽的人"; return out; }
-  if (!cands.length) { out.note = "板凳上沒有今天能上場的人可以換"; return out; }
+  const pool = players.filter((p) => !p.locked && p.slot !== IR && (p.slot === BENCH || slots.some((s) => s.cur === p)));
+  const out = { league, leagueName, teamId, teamName, period, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], note: "", gain: 0 };
+  const best = slots.length ? plan(slots, pool) : null;
+  if (!best) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
 
-  const best = plan(slots, keep, cands);
-  if (!best) { out.note = "找不到合法的排法"; return out; }
-  const newSlot = new Map();
-  best.assign.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
-  for (const p of [...keep, ...cands]) if (newSlot.has(p.id) && newSlot.get(p.id) !== p.slot) out.moves.push({ p, from: p.slot, to: newSlot.get(p.id) });
-  // 原本在格子裡、但格子被別人佔走的缺陣先發 → 下板凳
-  best.assign.forEach((p, i) => {
-    const cur = slots[i].cur;
-    if (p && cur && cur.id !== p.id && !newSlot.has(cur.id)) out.moves.push({ p: cur, from: cur.slot, to: BENCH });
-  });
+  const before = slots.reduce((s, x) => s + (x.cur ? x.cur.value : 0), 0);
+  const after = best.reduce((s, p) => s + (p ? p.value : 0), 0);
+  out.gain = after - before;
+  if (out.gain < 0.5) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
+
+  const newSlot = new Map(pool.map((p) => [p.id, BENCH]));
+  best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
+  for (const p of pool) if (newSlot.get(p.id) !== p.slot) out.moves.push({ p, from: p.slot, to: newSlot.get(p.id) });
+  if (!rs.isBenchUnlimited) {
+    const benchAfter = players.filter((p) => (newSlot.has(p.id) ? newSlot.get(p.id) : p.slot) === BENCH).length;
+    if (benchAfter > (counts[BENCH] || 0)) { out.moves = []; out.note = "板凳會超過名額，不換"; return out; }
+  }
   out.ins = out.moves.filter((m) => m.from === BENCH).map((m) => m.p);
   out.outs = out.moves.filter((m) => m.to === BENCH).map((m) => m.p);
-  if (!out.ins.length) { out.moves = []; out.note = "板凳的人位置不合，換不上去"; }
   return out;
 }
 
@@ -197,9 +220,11 @@ function describe(res) {
   const L = [`**${res.teamName}**（${res.leagueName}）`];
   for (const p of res.ins) {
     const m = res.moves.find((x) => x.p.id === p.id);
-    L.push(`⬆️ ${p.name} 上場（${SLOT[m.to]}），${TPE(p.game)} 開打`);
+    L.push(`⬆️ ${p.name} 上場（${SLOT[m.to]}，預估 ${p.proj.toFixed(1)}），${TPE(p.game)} 開打`);
   }
-  for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.why}）`);
+  const f1 = (x) => x.toFixed(1);
+  for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.why || `預估 ${f1(p.proj)}，比換上的人低`}）`);
+  L.push(`今天預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
   return L.join("\n");
 }
 
@@ -218,10 +243,11 @@ async function discord(text) {
   for (const { league, team: tid } of LEAGUES) {
     try {
       const res = await team(league, tid, rep);
-      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}`);
+      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}（預估來源：${res.src}）`);
       res.bad.forEach((p) => log.push(`  先發 ${p.name}（${SLOT[p.slot]}）：${p.why || "不能上場"}`));
       if (!res.moves.length) { log.push("  " + (res.note || "不用換")); continue; }
-      res.moves.forEach((m) => log.push(`  ${m.p.name}：${SLOT[m.from]} → ${SLOT[m.to]}`));
+      res.moves.forEach((m) => log.push(`  ${m.p.name}（預估 ${m.p.proj.toFixed(1)}）：${SLOT[m.from]} → ${SLOT[m.to]}`));
+      log.push(`  今天預估多拿 ${res.gain.toFixed(1)} fpts`);
       if (LIVE) { await submit(res); log.push("  ✅ 已送出"); msgs.push("🔄 **自動換人**\n" + describe(res)); }
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
