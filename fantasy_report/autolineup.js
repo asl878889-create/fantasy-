@@ -1,6 +1,7 @@
 // 開賽前自動排陣容：照網站（docs/index.html）的每場預估排出當天最佳先發，跟 ESPN 上現在的先發不一樣就換。
 // 先發「確定缺陣」或「這天沒比賽」算 0 分，所以一定會被換下來；兩個人都有比賽時，預估高的人上場（跟網站「要做」的判斷一樣）。
-// 只動陣容位置：不撿人、不丟人、不交易、不碰 IR。已經開打（鎖住）的人一律不動。
+// 只動陣容位置：不撿人、不丟人、不交易。已經開打（鎖住）的人一律不動。
+// IR：傷癒（ESPN 不再列 OUT）的人，只有「名單有空位」或「能跟另一個被列 OUT 的人對調」時才移出來；要丟人才能移的話只發通知。
 // 網站打不開（或不是 TPBL）時，改用 ESPN 的今年平均當預估。
 //
 // 用法：
@@ -161,8 +162,11 @@ async function team(league, teamId, rep, future = false) {
     const espnOut = ["OUT", "SUSPENSION"].includes(p.injuryStatus);
     let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
     if (off === "Doubtful") proj *= 0.6; // 官方報告「可能缺陣」，跟網站的 DOUBTFUL 同樣打折
+    // 測試用：假裝某些人傷癒（AUTOLINEUP_TEST_HEAL=球員ID）或缺陣（AUTOLINEUP_TEST_OUT=球員ID），只能試跑
+    if (!LIVE && (process.env.AUTOLINEUP_TEST_HEAL || "").split(",").includes(String(p.id))) p.injuryStatus = "ACTIVE";
+    if (!LIVE && (process.env.AUTOLINEUP_TEST_OUT || "").split(",").includes(String(p.id))) p.injuryStatus = "OUT";
     const x = {
-      id: p.id, name: p.fullName, slot: e.lineupSlotId, elig: p.eligibleSlots, proj,
+      id: p.id, name: p.fullName, slot: e.lineupSlotId, orig: e.lineupSlotId, elig: p.eligibleSlots, proj,
       locked: dayLocked || !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
       out: espnOut || off === "Out",
       why: !game ? "這天沒比賽" : espnOut ? "ESPN 列為缺陣" : off === "Out" ? "官方傷病報告 Out" : "",
@@ -172,6 +176,21 @@ async function team(league, teamId, rep, future = false) {
   });
 
   const active = (s) => s !== BENCH && s !== IR;
+
+  // IR：傷癒的人移出來（只在當天處理；不丟人）
+  const irMoves = [], irBlocked = [];
+  if (!future) {
+    const OUTS = ["OUT", "INJURY_RESERVE"];
+    const cap = Object.entries(counts).filter(([k]) => Number(k) !== IR).reduce((a, [, n]) => a + n, 0);
+    let open = cap - players.filter((p) => p.slot !== IR).length;
+    for (const r of players.filter((p) => p.slot === IR && !p.locked && !OUTS.includes(p.injury) && p.injury !== "SUSPENSION")) {
+      if (open > 0) { open--; r.slot = BENCH; irMoves.push(r); continue; }
+      const sw = players.filter((p) => p.slot !== IR && !p.locked && OUTS.includes(p.injury))
+        .sort((a, b) => (a.slot === BENCH ? 0 : 1) - (b.slot === BENCH ? 0 : 1))[0];
+      if (sw) { r.slot = sw.slot; sw.slot = IR; irMoves.push(r, sw); continue; }
+      irBlocked.push(r);
+    }
+  }
   // 先發格子（展開成一格一格），標上目前的人；鎖住的格子不能動
   const slots = [], occupants = {};
   for (const p of players) if (active(p.slot)) (occupants[p.slot] = occupants[p.slot] || []).push(p);
@@ -182,28 +201,45 @@ async function team(league, teamId, rep, future = false) {
     for (let k = 0; k < n; k++) { const cur = occ[k] || null; if (!(cur && cur.locked)) slots.push({ slot: id, cur }); }
   }
   const pool = players.filter((p) => !p.locked && p.slot !== IR && (p.slot === BENCH || slots.some((s) => s.cur === p)));
-  const out = { league, leagueName, teamId, teamName, period, future, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], note: "", gain: 0 };
+  const out = { league, leagueName, teamId, teamName, period, future, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
   const best = slots.length ? plan(slots, pool) : null;
-  if (!best) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
+  if (!best && !irMoves.length) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
 
-  const before = slots.reduce((s, x) => s + (x.cur ? x.cur.value : 0), 0);
-  const after = best.reduce((s, p) => s + (p ? p.value : 0), 0);
-  out.gain = after - before;
-  if (out.gain < 0.5) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
-
-  const newSlot = new Map(pool.map((p) => [p.id, BENCH]));
-  best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
-  for (const p of pool) if (newSlot.get(p.id) !== p.slot) out.moves.push({ p, from: p.slot, to: newSlot.get(p.id) });
-  if (!rs.isBenchUnlimited) {
-    const benchAfter = players.filter((p) => (newSlot.has(p.id) ? newSlot.get(p.id) : p.slot) === BENCH).length;
-    if (benchAfter > (counts[BENCH] || 0)) { out.moves = []; out.note = "板凳會超過名額，不換"; return out; }
+  const newSlot = new Map();
+  if (best) {
+    const before = slots.reduce((s, x) => s + (x.cur ? x.cur.value : 0), 0);
+    const after = best.reduce((s, p) => s + (p ? p.value : 0), 0);
+    out.gain = after - before;
+    if (out.gain >= 0.5) {
+      pool.forEach((p) => newSlot.set(p.id, BENCH));
+      best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
+    } else out.gain = 0;
   }
-  out.ins = out.moves.filter((m) => m.from === BENCH).map((m) => m.p);
-  out.outs = out.moves.filter((m) => m.to === BENCH).map((m) => m.p);
+  if (!newSlot.size && !irMoves.length) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
+  const fin = (p) => (newSlot.has(p.id) ? newSlot.get(p.id) : p.slot);
+  for (const p of players) if (fin(p) !== p.orig) out.moves.push({ p, from: p.orig, to: fin(p) });
+  // ESPN 的「板凳無上限」標記不可靠，一律照板凳和 IR 的格數檢查
+  const benchAfter = players.filter((p) => fin(p) === BENCH).length, irAfter = players.filter((p) => fin(p) === IR).length;
+  if (benchAfter > (counts[BENCH] || 0) || irAfter > (counts[IR] || 0)) { out.moves = []; out.note = "板凳或 IR 會超過名額，不換"; return out; }
+  out.ins = out.moves.filter((m) => (m.from === BENCH || m.from === IR) && active(m.to)).map((m) => m.p);
+  out.outs = out.moves.filter((m) => active(m.from) && m.to === BENCH).map((m) => m.p);
+  out.irIn = out.moves.filter((m) => m.from === IR).map((m) => m);
+  out.irOut = out.moves.filter((m) => m.to === IR).map((m) => m);
+  if (!out.moves.length) out.note = "已經是最佳陣容（或換了差不到 0.5 分）";
   return out;
 }
 
 const NEXT = process.env.AUTOLINEUP_NEXT !== "0";
+// 通知過的事記在這裡（GitHub Actions 用快取保留），同一件事一天只通知一次
+const STATE_FILE = process.env.AUTOLINEUP_STATE || "";
+const STATE = (() => { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch (e) { return { notified: {} }; } })();
+function saveState() {
+  if (!STATE_FILE) return;
+  const week = Date.now() - 7 * 864e5;
+  for (const [k, t] of Object.entries(STATE.notified)) if (t < week) delete STATE.notified[k];
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  fs.writeFileSync(STATE_FILE, JSON.stringify(STATE));
+}
 
 async function submit(res) {
   const body = {
@@ -230,8 +266,10 @@ function describe(res) {
     L.push(`⬆️ ${p.name} 上場（${SLOT[m.to]}，預估 ${p.proj.toFixed(1)}），${TPE(p.game)} 開打`);
   }
   const f1 = (x) => x.toFixed(1);
+  for (const m of res.irIn) L.push(`🩹 ${m.p.name} 傷癒移出 IR（到${SLOT[m.to]}）`);
+  for (const m of res.irOut) L.push(`🏥 ${m.p.name} 移進 IR（ESPN 列為 OUT）`);
   for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.why || `預估 ${f1(p.proj)}，比換上的人低`}）`);
-  L.push(`${res.future ? "明天" : "今天"}預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
+  if (res.gain) L.push(`${res.future ? "明天" : "今天"}預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
   return L.join("\n");
 }
 
@@ -265,11 +303,19 @@ async function checkLogin() {
     try {
       // 明天：官方傷病報告是今天比賽的，不拿來用，只看 ESPN 的傷病標記
       const res = await team(league, tid, future ? null : rep, future);
-      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}${future ? "（明天，先排）" : ""}（預估來源：${res.src}）`);
+      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}${future ? "（明天，先排）" : ""}（預估來源：${res.src}；${res.size}）`);
       res.bad.forEach((p) => log.push(`  先發 ${p.name}（${SLOT[p.slot]}）：${p.why || "不能上場"}`));
+      for (const p of res.irBlocked || []) {
+        log.push(`  ⚠️ ${p.name} 在 IR 但已經沒被列 OUT，名單滿了要丟人才能移出來（只通知）`);
+        const key = `${league}:${tid}:${p.id}:${res.period}`;
+        if (LIVE && !STATE.notified[key]) {
+          STATE.notified[key] = Date.now();
+          msgs.push(`⚠️ **${res.teamName}**（${res.leagueName}）：${p.name} 已經沒被 ESPN 列為 OUT，可以從 IR 回來，但名單滿了、也沒有被列 OUT 的人可以對調。要丟一個人才能把他移出來，這個要你自己決定。`);
+        }
+      }
       if (!res.moves.length) { log.push("  " + (res.note || "不用換")); continue; }
       res.moves.forEach((m) => log.push(`  ${m.p.name}（預估 ${m.p.proj.toFixed(1)}）：${SLOT[m.from]} → ${SLOT[m.to]}`));
-      log.push(`  ${future ? "明天" : "今天"}預估多拿 ${res.gain.toFixed(1)} fpts`);
+      if (res.gain) log.push(`  ${future ? "明天" : "今天"}預估多拿 ${res.gain.toFixed(1)} fpts`);
       if (LIVE) { await submit(res); log.push("  ✅ 已送出"); msgs.push("🔄 **自動換人**\n" + describe(res)); }
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
@@ -281,4 +327,5 @@ async function checkLogin() {
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "```\n" + text + "\n```\n");
   if (msgs.length) await discord(msgs.join("\n\n"));
+  saveState();
 })().catch((e) => { console.error(e.message); process.exit(1); });
