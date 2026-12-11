@@ -20,9 +20,6 @@ on:
       check:
         description: "設成 1：檢查 ESPN cookie 並發 Discord 測試通知"
         required: false
-      future_test:
-        description: "設成 1：實驗提早排明天的陣容（只試 Podcast P）"
-        required: false
 permissions:
   contents: read
 concurrency:
@@ -53,7 +50,6 @@ jobs:
           AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1' }}
           AUTOLINEUP_PERIOD: ${{ inputs.period }}
           AUTOLINEUP_CHECK: ${{ inputs.check }}
-          AUTOLINEUP_FUTURE_TEST: ${{ inputs.future_test }}
           PW_CHANNEL: chrome
           NBAINJ_FILE: ${{ runner.temp }}/nbainj.json
           ESPN_S2: ${{ secrets.ESPN_S2 }}
