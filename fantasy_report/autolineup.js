@@ -14,6 +14,7 @@
 //   NBAINJ_FILE         NBA 官方傷病報告（fetch_nbainj.js 產生的 JSON），有的話「Out」也算缺陣。預設 docs/nbainj.json
 //   DISCORD_WEBHOOK_URL 有換人（或送出失敗）時發通知到這個 Discord webhook；沒設就只印出來
 //   AUTOLINEUP_PERIOD   測試用：指定某個比賽日（只能試跑，ESPN 只接受今天的換人）
+//   AUTOLINEUP_CHECK    設成 1：檢查 ESPN cookie 能不能用（讀需要登入的私人聯盟），並發一則 Discord 測試通知
 //   PW_CHANNEL          用哪個瀏覽器打開網站（GitHub Actions 用內建的 chrome），沒設就用 playwright 自己的 chromium
 //   GITHUB_STEP_SUMMARY GitHub Actions 自動提供，結果也寫進執行紀錄的摘要
 const fs = require("fs"), path = require("path");
@@ -235,7 +236,21 @@ async function discord(text) {
   if (!r.ok) console.error(`Discord 通知送不出去（${r.status}）`);
 }
 
+// cookie 檢查：私人聯盟（三分菌）沒有登入讀不到，讀得到就代表 cookie 有效。只讀，不改任何東西
+async function checkLogin() {
+  if (!S2) return "沒有設定 ESPN_S2，沒辦法檢查";
+  if (!/^\{[0-9A-Fa-f-]{36}\}$/.test(SWID.trim())) return "❌ ESPN_SWID 格式不對（應該像 {XXXXXXXX-XXXX-...}，要含大括號）";
+  const r = await fetch(`${READ}/segments/0/leagues/1965893654?view=mSettings`, { headers: { Cookie: cookie(), Accept: "application/json" } });
+  return r.ok ? "✅ ESPN 登入 cookie 有效" : `❌ ESPN 登入 cookie 無效（${r.status}），請重新複製 espn_s2 和 SWID`;
+}
+
 (async () => {
+  if (process.env.AUTOLINEUP_CHECK === "1") {
+    const msg = await checkLogin();
+    console.log(msg);
+    if (process.env.DISCORD_WEBHOOK_URL) { await discord(`🧪 自動排陣容測試通知：${msg}`); console.log("已發 Discord 測試通知"); }
+    else console.log("沒有設定 DISCORD_WEBHOOK_URL");
+  }
   if (LIVE && process.env.AUTOLINEUP_PERIOD) throw new Error("AUTOLINEUP_PERIOD 只能用在試跑");
   if (LIVE && !S2) throw new Error("要真的送出，需要設定 ESPN_S2 和 ESPN_SWID");
   const rep = officialReport();
