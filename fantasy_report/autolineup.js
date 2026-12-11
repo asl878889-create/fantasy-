@@ -15,6 +15,7 @@
 //   DISCORD_WEBHOOK_URL 有換人（或送出失敗）時發通知到這個 Discord webhook；沒設就只印出來
 //   AUTOLINEUP_PERIOD   測試用：指定某個比賽日（只能試跑，ESPN 只接受今天的換人）
 //   AUTOLINEUP_CHECK    設成 1：檢查 ESPN cookie 能不能用（讀需要登入的私人聯盟），並發一則 Discord 測試通知
+//   AUTOLINEUP_FUTURE_TEST 設成 1：實驗能不能提早排「明天」的陣容（只試 Podcast P，試幾種送出格式，成功就停）
 //   PW_CHANNEL          用哪個瀏覽器打開網站（GitHub Actions 用內建的 chrome），沒設就用 playwright 自己的 chromium
 //   GITHUB_STEP_SUMMARY GitHub Actions 自動提供，結果也寫進執行紀錄的摘要
 const fs = require("fs"), path = require("path");
@@ -138,7 +139,7 @@ function plan(slots, pool) {
 async function team(league, teamId, rep) {
   const L = `${READ}/segments/0/leagues/${league}`;
   const st = await get(`${L}?view=mSettings&view=mStatus&view=mTeam`);
-  const period = Number(process.env.AUTOLINEUP_PERIOD) || st.scoringPeriodId;
+  const period = FUTURE ? st.scoringPeriodId + 1 : (Number(process.env.AUTOLINEUP_PERIOD) || st.scoringPeriodId);
   const rs = st.settings.rosterSettings, counts = rs.lineupSlotCounts;
   const teamName = ((st.teams || []).find((t) => t.id === teamId) || {}).name || `隊伍 ${teamId}`;
   const leagueName = st.settings.name || league;
@@ -146,7 +147,7 @@ async function team(league, teamId, rep) {
   const t = r.teams.find((x) => x.id === teamId);
   if (!t) throw new Error(`聯盟 ${league} 找不到隊伍 ${teamId}`);
   const { start } = await gameTimes(period);
-  const site = await siteProj(league, teamId);
+  const site = FUTURE ? null : await siteProj(league, teamId);
   const now = Date.now();
   const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
 
@@ -197,6 +198,34 @@ async function team(league, teamId, rep) {
   out.ins = out.moves.filter((m) => m.from === BENCH).map((m) => m.p);
   out.outs = out.moves.filter((m) => m.to === BENCH).map((m) => m.p);
   return out;
+}
+
+const FUTURE = process.env.AUTOLINEUP_FUTURE_TEST === "1";
+
+// 實驗：ESPN 網站能排未來幾天，試幾種格式，看哪一種能提早排明天。每種失敗都不會改到陣容
+async function futureTry(res, current) {
+  const tries = [
+    { type: "FUTURE_ROSTER", scoringPeriodId: res.period },
+    { type: "ROSTER", scoringPeriodId: res.period },
+    { type: "FUTURE_ROSTER", scoringPeriodId: current },
+  ];
+  for (const t of tries) {
+    const body = {
+      isLeagueManager: false, teamId: res.teamId, type: t.type, memberId: SWID || undefined,
+      scoringPeriodId: t.scoringPeriodId, executionType: "EXECUTE",
+      items: res.moves.map((m) => ({ playerId: m.p.id, type: "LINEUP", fromLineupSlotId: m.from, toLineupSlotId: m.to })),
+    };
+    const r = await fetch(`${WRITE}/segments/0/leagues/${res.league}/transactions/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Cookie": cookie(), "x-fantasy-source": "kona", "x-fantasy-platform": "kona-PROD" },
+      body: JSON.stringify(body),
+    });
+    let j = null; try { j = await r.json(); } catch (e) { /* 沒有內容 */ }
+    const why = j && j.details ? j.details.map((d) => d.type || d.message).join("、") : (j && j.messages ? j.messages.join("、") : "");
+    console.log(`  試 ${t.type} 比賽日 ${t.scoringPeriodId}：${r.status} ${j && j.status ? j.status : ""} ${why}`);
+    if (r.ok && j && j.status === "EXECUTED") return t;
+  }
+  return null;
 }
 
 async function submit(res) {
@@ -251,6 +280,7 @@ async function checkLogin() {
     if (process.env.DISCORD_WEBHOOK_URL) { await discord(`🧪 自動排陣容測試通知：${msg}`); console.log("已發 Discord 測試通知"); }
     else console.log("沒有設定 DISCORD_WEBHOOK_URL");
   }
+  if (FUTURE && !S2) throw new Error("實驗需要 ESPN_S2");
   if (LIVE && process.env.AUTOLINEUP_PERIOD) throw new Error("AUTOLINEUP_PERIOD 只能用在試跑");
   if (LIVE && !S2) throw new Error("要真的送出，需要設定 ESPN_S2 和 ESPN_SWID");
   const rep = officialReport();
@@ -263,6 +293,17 @@ async function checkLogin() {
       if (!res.moves.length) { log.push("  " + (res.note || "不用換")); continue; }
       res.moves.forEach((m) => log.push(`  ${m.p.name}（預估 ${m.p.proj.toFixed(1)}）：${SLOT[m.from]} → ${SLOT[m.to]}`));
       log.push(`  今天預估多拿 ${res.gain.toFixed(1)} fpts`);
+      if (FUTURE) {
+        if (league !== "406470928" || tid !== 1) { log.push("  （實驗只試 Podcast P）"); continue; }
+        console.log(log.join("\n")); log.length = 0;
+        const ok = await futureTry(res, res.period - 1);
+        const after = await get(`${READ}/segments/0/leagues/${league}?view=mRoster&scoringPeriodId=${res.period}&forTeamId=${tid}`);
+        const ent = after.teams.find((x) => x.id === tid).roster.entries;
+        res.moves.forEach((m) => { const e = ent.find((x) => x.playerId === m.p.id); log.push(`  之後 ${m.p.name} 在 ${SLOT[e.lineupSlotId] || e.lineupSlotId}`); });
+        log.push(ok ? `  ✅ 提早排成功，用的是 ${ok.type} / 比賽日 ${ok.scoringPeriodId}` : "  ❌ 每種格式都被拒絕，陣容沒變");
+        if (ok) msgs.push("🧪 **提早排明天陣容（實驗成功）**\n" + describe(res));
+        continue;
+      }
       if (LIVE) { await submit(res); log.push("  ✅ 已送出"); msgs.push("🔄 **自動換人**\n" + describe(res)); }
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
