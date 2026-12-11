@@ -149,6 +149,9 @@ async function team(league, teamId, rep, future = false) {
   const { start } = await gameTimes(period);
   const site = future ? null : await siteProj(league, teamId);
   const now = Date.now();
+  // 有些聯盟是「當天第一場開打就全部鎖住」，那種聯盟開打後整天都不能改
+  const first = Math.min(...start.values());
+  const dayLocked = rs.lineupLocktimeType && rs.lineupLocktimeType !== "INDIVIDUAL_GAME" && isFinite(first) && first <= now;
   const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
 
   const players = t.roster.entries.map((e) => {
@@ -160,7 +163,7 @@ async function team(league, teamId, rep, future = false) {
     if (off === "Doubtful") proj *= 0.6; // 官方報告「可能缺陣」，跟網站的 DOUBTFUL 同樣打折
     const x = {
       id: p.id, name: p.fullName, slot: e.lineupSlotId, elig: p.eligibleSlots, proj,
-      locked: !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
+      locked: dayLocked || !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
       out: espnOut || off === "Out",
       why: !game ? "這天沒比賽" : espnOut ? "ESPN 列為缺陣" : off === "Out" ? "官方傷病報告 Out" : "",
     };
