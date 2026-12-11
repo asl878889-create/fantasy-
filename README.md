@@ -57,3 +57,5 @@ python -m fantasy_report.build
 - 試跑（只印出會怎麼換）：`node fantasy_report/autolineup.js`；測別天加 `AUTOLINEUP_PERIOD=54`，測別隊加 `AUTOLINEUP_LEAGUES=406470928:9`
 - 真的送出需要 `ESPN_S2`、`ESPN_SWID`（存在 GitHub 的 Actions secrets），並把 workflow 裡的 `AUTOLINEUP_LIVE` 改成 `1`
 - 換人用的是 ESPN 網頁自己用的接口（不是公開 API），ESPN 改版時可能失效；失敗會發 Discord 通知
+
+- 每次檢查也會先把**明天**的陣容排好（用 ESPN 的 `FUTURE_ROSTER` 格式，預估用今年平均、只看 ESPN 傷病標記），當天再照最新消息修一次。`AUTOLINEUP_NEXT=0` 可以關掉。
