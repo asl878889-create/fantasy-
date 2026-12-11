@@ -49,7 +49,7 @@ python -m fantasy_report.build
 
 ## 開賽前自動排陣容
 
-`fantasy_report/autolineup.js` 在美國比賽時間每 30 分鐘檢查一次（GitHub Actions，`.github/workflows/autolineup.yml`）：
+`fantasy_report/autolineup.js` 在美國比賽時間每 10 分鐘檢查一次（GitHub Actions，`.github/workflows/autolineup.yml`）：
 先發有人今天沒比賽、ESPN 列為缺陣或 NBA 官方傷病報告 Out，而板凳有人今天有比賽、還沒開打，就把板凳的人換上去，必要時順便挪動其他先發的位置。
 只動陣容位置，不撿人、不丟人、不交易、不碰 IR；已經開打鎖住的人不動。換了誰會發到 Discord。
 
