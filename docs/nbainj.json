@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-11T11:11:48.303Z",
- "file": "Injury-Report_2026-12-11_06_00AM.pdf",
- "report": "12/11/26 06:00 AM",
+ "updated": "2026-12-11T19:11:41.168Z",
+ "file": "Injury-Report_2026-12-11_02_00PM.pdf",
+ "report": "12/11/26 02:00 PM",
  "items": {
   "dylan harper": [
    {
@@ -61,6 +61,66 @@
     "gd": "2026-12-11",
     "mu": "SAS@BOS",
     "tm": "San Antonio Spurs"
+   }
+  ],
+  "charles bassey": [
+   {
+    "n": "Charles Bassey",
+    "st": "Questionable",
+    "why": "Left Quadriceps Soreness",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "jimmy butler": [
+   {
+    "n": "Jimmy Butler III",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "draymond green": [
+   {
+    "n": "Draymond Green",
+    "st": "Questionable",
+    "why": "Right Neck Stiffness / Soreness",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "de anthony melton": [
+   {
+    "n": "De'Anthony Melton",
+    "st": "Questionable",
+    "why": "Right Low Back Tightness",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "moses moody": [
+   {
+    "n": "Moses Moody",
+    "st": "Out",
+    "why": "Left Patellar Tendon Repair / Surgery",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "kristaps porzingis": [
+   {
+    "n": "Kristaps Porzingis",
+    "st": "Out",
+    "why": "Not With Team",
+    "gd": "2026-12-12",
+    "mu": "GSW@CLE",
+    "tm": "Golden State Warriors"
    }
   ]
  }
