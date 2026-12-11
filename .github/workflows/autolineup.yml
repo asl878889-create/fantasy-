@@ -46,7 +46,7 @@ jobs:
           NBAINJ_OUT="$RUNNER_TEMP/nbainj.json" node fantasy_report/fetch_nbainj.js || cp docs/nbainj.json "$RUNNER_TEMP/nbainj.json"
       - name: 檢查並換人
         env:
-          AUTOLINEUP_LIVE: "0"            # 0 = 只試跑不送出；確認沒問題後改成 1
+          AUTOLINEUP_LIVE: "1"            # 0 = 只試跑不送出；確認沒問題後改成 1
           AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1' }}
           AUTOLINEUP_PERIOD: ${{ inputs.period }}
           AUTOLINEUP_CHECK: ${{ inputs.check }}
