@@ -10,6 +10,13 @@ on:
     - cron: "3-59/10 16-23 * * *"   # UTC，台灣時間 00:03–07:53
     - cron: "3-59/10 0-4 * * *"     # UTC，台灣時間 08:03–12:53
   workflow_dispatch:
+    inputs:
+      period:
+        description: "測試用：指定比賽日（只會試跑）"
+        required: false
+      leagues:
+        description: "測試用：聯盟ID:隊伍ID，多個用逗號分開"
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -26,6 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 安裝無頭瀏覽器工具（用內建的 Chrome 打開網站拿每場預估）
+        run: npm install --no-save --no-audit --no-fund playwright@1
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - name: 抓最新的 NBA 官方傷病報告
         run: |
           sudo apt-get install -y -qq poppler-utils >/dev/null
@@ -33,7 +44,9 @@ jobs:
       - name: 檢查並換人
         env:
           AUTOLINEUP_LIVE: "0"            # 0 = 只試跑不送出；確認沒問題後改成 1
-          AUTOLINEUP_LEAGUES: "406470928:1"
+          AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1' }}
+          AUTOLINEUP_PERIOD: ${{ inputs.period }}
+          PW_CHANNEL: chrome
           NBAINJ_FILE: ${{ runner.temp }}/nbainj.json
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           ESPN_SWID: ${{ secrets.ESPN_SWID }}
