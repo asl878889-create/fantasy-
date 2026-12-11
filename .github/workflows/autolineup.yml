@@ -50,7 +50,7 @@ jobs:
       - name: 檢查並換人
         env:
           AUTOLINEUP_LIVE: ${{ inputs.dry == '1' && '0' || '1' }}            # 0 = 只試跑不送出；確認沒問題後改成 1
-          AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1' }}
+          AUTOLINEUP_LEAGUES: ${{ inputs.leagues || '406470928:1,728299163:4,1965893654:1' }}
           AUTOLINEUP_PERIOD: ${{ inputs.period }}
           AUTOLINEUP_CHECK: ${{ inputs.check }}
           PW_CHANNEL: chrome
