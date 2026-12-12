@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-12T11:11:59.462Z",
- "file": "Injury-Report_2026-12-12_06_00AM.pdf",
- "report": "12/12/26 06:00 AM",
+ "updated": "2026-12-12T19:11:45.274Z",
+ "file": "Injury-Report_2026-12-12_02_00PM.pdf",
+ "report": "12/12/26 02:00 PM",
  "items": {
   "kasparas jakucionis": [
    {
@@ -173,6 +173,16 @@
     "tm": "Charlotte Hornets"
    }
   ],
+  "deandre ayton": [
+   {
+    "n": "Deandre Ayton",
+    "st": "Questionable",
+    "why": "Illness",
+    "gd": "2026-12-12",
+    "mu": "CHA@WAS",
+    "tm": "Washington Wizards"
+   }
+  ],
   "justin champagnie": [
    {
     "n": "Justin Champagnie",
@@ -297,7 +307,7 @@
    {
     "n": "Dean Wade",
     "st": "Out",
-    "why": "Left Hamstring Injury",
+    "why": "Left Hamstring Injury Management; Illness",
     "gd": "2026-12-12",
     "mu": "ORL@PHI",
     "tm": "Philadelphia 76ers"
@@ -326,8 +336,8 @@
   "draymond green": [
    {
     "n": "Draymond Green",
-    "st": "Questionable",
-    "why": "Right Neck Stiffness / Soreness",
+    "st": "Out",
+    "why": "Right Shoulder Impingement",
     "gd": "2026-12-12",
     "mu": "GSW@CLE",
     "tm": "Golden State Warriors"
@@ -336,7 +346,7 @@
   "de anthony melton": [
    {
     "n": "De'Anthony Melton",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Low Back Tightness",
     "gd": "2026-12-12",
     "mu": "GSW@CLE",
@@ -456,7 +466,7 @@
   "pelle larsson": [
    {
     "n": "Pelle Larsson",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Left Ankle Sprain",
     "gd": "2026-12-12",
     "mu": "NYK@MIA",
@@ -518,6 +528,16 @@
     "n": "Anthony Edwards",
     "st": "Out",
     "why": "Right Knee Arthroscopy",
+    "gd": "2026-12-12",
+    "mu": "MIN@PHX",
+    "tm": "Minnesota Timberwolves"
+   }
+  ],
+  "terrence shannon": [
+   {
+    "n": "Terrence Shannon Jr",
+    "st": "Questionable",
+    "why": "Left Wrist Contusion",
     "gd": "2026-12-12",
     "mu": "MIN@PHX",
     "tm": "Minnesota Timberwolves"
