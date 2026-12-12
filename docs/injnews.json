@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-12T01:11:01.022Z",
+  "updated": "2026-12-12T13:11:06.096Z",
   "items": {
     "3995": {
       "n": "Jrue Holiday",
-      "when": "2026-12-11T04:17Z",
-      "head": "Holiday (shoulder) is out for Thursday's game in Dallas.",
-      "story": "This will be Holiday's second straight game on the sidelines, and it's not a great sign that he's getting ruled out a full day in advance of tipoff. His minutes will likely be divvied up between Scoot Henderson and Sidy Cissoko. For now, Holiday should be considered questionable for Saturday's meeting with the Hawks.",
-      "zh": "Holiday 肩傷，週四對獨行俠確定缺陣，已連兩場沒打，週六對老鷹出賽成疑。"
+      "when": "2026-12-12T01:18Z",
+      "head": "Holiday (shoulder) won't play in Saturday's game against the Hawks.",
+      "story": "Holiday will now miss a third consecutive game after appearing in the first 22 outings of the season. Scoot Henderson and Sidy Cissoko should continue getting extra burn, especially with Damian Lillard (calf) doubtful to play Saturday.",
+      "zh": "左肩傷勢，週六對老鷹確定缺陣，已連續缺陣第三場"
     },
     "6430": {
       "n": "Jimmy Butler III",
@@ -45,10 +45,10 @@
     },
     "6606": {
       "n": "Damian Lillard",
-      "when": "2026-12-09T22:58Z",
-      "head": "Lillard (calf) is out for Thursday's game against Dallas.",
-      "story": "The Trail Blazers appear to be playing the long game with the 36-year-old point guard, who's missing a sixth consecutive game after sitting out all of last season due to Achilles recovery. Portland's offense should run through Ja Morant on Thursday, while Scoot Henderson and Sidy Cissoko are worthy of streaming consideration in most fantasy settings.",
-      "zh": "Lillard 小腿傷，週四對獨行俠確定缺陣，已連續缺陣六場，Morant 會是進攻核心。"
+      "when": "2026-12-12T01:16Z",
+      "head": "Lillard (calf) is doubtful for Saturday's game against the Hawks.",
+      "story": "Lillard is on track to miss his seventh straight game Saturday, but it's worth noting that this is the first time he's received the doubtful tag since going down, which indicates progress. Ja Morant should continue to start at point guard while Lillard is out, and there will be more minutes available for Scoot Henderson and Sidy Cissoko.",
+      "zh": "小腿傷勢，週六對老鷹出賽成疑（Doubtful），已連續缺陣六場、傷勢有進展，下一場可能就是第七場缺陣"
     },
     "2490149": {
       "n": "CJ McCollum",
@@ -150,7 +150,7 @@
     },
     "3913174": {
       "n": "Luke Kennard",
-      "when": "2026-12-12T01:01Z",
+      "when": "2026-12-12T13:01Z",
       "head": "Kennard (back) is listed as doubtful for Saturday's game against Minnesota.",
       "story": "Kennard is in danger of missing a second consecutive game due to cervical thoracic soreness. If he's unable to suit up, Jordan Goodwin and Collin Gillespie would likely divvy up the vacated minutes off the bench.",
       "zh": "灰熊甘迺迪背部（頸胸椎）痠痛，週六對灰狼大概不會出賽，已是連續第二場可能缺陣。"
@@ -196,6 +196,13 @@
       "head": "Jerome will miss at least three weeks due to a moderate right hamstring strain, NBA reporter Marc Stein reports.",
       "story": "The upstart point guard was sidelined by the issue earlier this week, but Memphis now has a clearer timeline for his absence. A multi-week layoff leaves the Grizzlies, who are also still waiting for Cameron Boozer (ankle) to return, without one of their key backcourt options for the foreseeable future. Jerome's absence should keep Cam Spencer in must-roster fantasy territory, while Jaylen Wells could see an uptick in usage as well.",
       "zh": "Jerome 右腿後肌中度拉傷，至少缺陣三週。"
+    },
+    "4066259": {
+      "n": "De'Aaron Fox",
+      "when": "2026-12-12T06:43Z",
+      "head": "Fox won't return to Friday's NBA Cup game against the Celtics due to a right hamstring injury, NBA reporter Matthew Tynan reports.",
+      "story": "Fox came up lame on a layup attempt, retreated to the locker room, and was ruled out shortly after. For now, he should be considered questionable for Sunday's game against the Clippers. If he needs to miss time, Stephon Castle and Dylan Harper would see an uptick in usage and there will be more minutes available for Julian Champagnie and Carter Bryant.",
+      "zh": "右大腿後肌拉傷，週五對塞爾提克的 NBA Cup 中途退場，週日對快艇出賽成疑，視傷勢可能缺陣"
     },
     "4066436": {
       "n": "De'Anthony Melton",
