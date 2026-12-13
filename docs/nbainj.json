@@ -1,13 +1,23 @@
 {
- "updated": "2026-12-13T11:12:01.033Z",
- "file": "Injury-Report_2026-12-13_06_00AM.pdf",
- "report": "12/13/26 06:00 AM",
+ "updated": "2026-12-13T19:11:36.982Z",
+ "file": "Injury-Report_2026-12-13_02_00PM.pdf",
+ "report": "12/13/26 02:00 PM",
  "items": {
   "paul george": [
    {
     "n": "Paul George",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Rest",
+    "gd": "2026-12-13",
+    "mu": "BOS@BKN",
+    "tm": "Boston Celtics"
+   }
+  ],
+  "payton pritchard": [
+   {
+    "n": "Payton Pritchard",
+    "st": "Out",
+    "why": "Personal Reasons",
     "gd": "2026-12-13",
     "mu": "BOS@BKN",
     "tm": "Boston Celtics"
@@ -16,7 +26,7 @@
   "neemias queta": [
    {
     "n": "Neemias Queta",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Rest",
     "gd": "2026-12-13",
     "mu": "BOS@BKN",
@@ -168,6 +178,16 @@
     "n": "Josh Dix",
     "st": "Out",
     "why": "G League - Two-Way",
+    "gd": "2026-12-13",
+    "mu": "TOR@OKC",
+    "tm": "Oklahoma City Thunder"
+   }
+  ],
+  "isaiah hartenstein": [
+   {
+    "n": "Isaiah Hartenstein",
+    "st": "Out",
+    "why": "Low Back Spasms",
     "gd": "2026-12-13",
     "mu": "TOR@OKC",
     "tm": "Oklahoma City Thunder"
@@ -336,7 +356,7 @@
   "leonard miller": [
    {
     "n": "Leonard Miller",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Illness",
     "gd": "2026-12-13",
     "mu": "HOU@CHI",
