@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T01:10:55.472Z",
+  "updated": "2026-12-14T13:11:08.386Z",
   "items": {
     "3995": {
       "n": "Jrue Holiday",
@@ -136,7 +136,7 @@
     },
     "3913174": {
       "n": "Luke Kennard",
-      "when": "2026-12-14T00:37Z",
+      "when": "2026-12-14T12:01Z",
       "head": "Kennard (back) has been ruled out for Monday's game against the Hawks, Duane Rankin of The Arizona Republic reports.",
       "story": "Kennard is set to miss his third consecutive game due to a cervical thoracic sprain, and it's not a great sign for the Suns to rule him out a full day in advance. Jordan Goodwin and Collin Gillespie should continue earning additional opportunities with Kennard sidelined.",
       "zh": "頸胸椎扭傷，週一對老鷹確定缺陣（連缺三場）"
@@ -147,6 +147,13 @@
       "head": "Brown (hamstring) is listed as out for Monday's game versus Orlando.",
       "story": "Brown will miss his eighth consecutive contest because of a hamstring injury. His next opportunity to get back on the floor will come Thursday against Dallas. While Brown remains out of commission, Dominick Barlow (knee), who is probable for Monday, is expected to stay in the starting lineup.",
       "zh": "大腿後側傷勢，週一對魔術確定缺陣（連缺八場），最快週四對獨行俠復出"
+    },
+    "3934672": {
+      "n": "Jalen Brunson",
+      "when": "2026-12-14T02:54Z",
+      "head": "Brunson is questionable for Monday's game against the Rockets due to left wrist soreness.",
+      "story": "Brunson was a late addition to the injury report, and a final call on his status should be made closer to Monday's 8:30 p.m. ET tipoff. If the star floor general doesn't suit up, the Knicks would be down one of their most dominant offensive players. Names such as Tyler Kolek, Jose Alvarado and Landry Shamet would be in line for bigger roles in the backcourt if Brunson is ruled out.",
+      "zh": "左手腕痠痛，週一對火箭出賽成疑，賽前才會決定，若不打尼克會少一名主力後衛"
     },
     "3934673": {
       "n": "Donte DiVincenzo",
@@ -409,10 +416,10 @@
     },
     "4683634": {
       "n": "Bennedict Mathurin",
-      "when": "2026-12-13T00:35Z",
-      "head": "Mathurin (foot) is questionable for Sunday's game in Sacramento.",
-      "story": "Mathurin is in danger of missing his fourth consecutive game Sunday. He's been a negligible part of the Pelicans' rotation this season.",
-      "zh": "腳傷，週日對國王出賽成疑，可能連續第四場缺陣"
+      "when": "2026-12-14T01:08Z",
+      "head": "Mathurin (foot) is out for Sunday's game against the Kings.",
+      "story": "Mathurin was initially listed as questionable for Sunday's game, but the forward will miss a fourth consecutive game while dealing with a nagging foot injury. His next chance to play will come on the second leg of a back-to-back set against the Lakers on Monday.",
+      "zh": "腳傷，週日對國王確定缺陣，已連續缺陣第四場，週一與湖人的背靠背次戰才有機會復出"
     },
     "4683688": {
       "n": "Dereck Lively II",
@@ -507,10 +514,10 @@
     },
     "4997538": {
       "n": "Karlo Matkovic",
-      "when": "2026-12-13T20:22Z",
-      "head": "Matkovic (Achilles) is listed as probable for Sunday's game against Sacramento.",
-      "story": "Matkovic has missed the last three games, but it appears he's trending toward returning Sunday versus the Kings. The 25-year-old isn't having a productive 2026-27 campaign, averaging 5.6 points and 3.5 rebounds, both career lows, over 16.0 minutes per outing in 20 regular-season appearances.",
-      "zh": "跟腱傷勢，週日對國王大概可以出賽，已缺三場後有望復出"
+      "when": "2026-12-14T01:07Z",
+      "head": "Matkovic (Achilles) has been ruled out for Sunday's game against the Kings.",
+      "story": "Matkovic was listed as probable heading into the matchup versus Sacramento, but he'll now miss his fourth consecutive game due to left Achilles tendinitis. Derik Queen will handle the majority of the backup minutes at center. It's worth noting this is the first leg of a back-to-back set for the Pelicans, so Matkovic may have a better shot at suiting up Monday in Los Angeles.",
+      "zh": "左跟腱發炎，週日對國王確定缺陣，已連續缺陣第四場，週一在洛杉磯的背靠背次戰有機會復出"
     },
     "5037871": {
       "n": "Dylan Harper",
@@ -623,13 +630,6 @@
       "head": "Biberovic (heel) will remain on the inactive list for Wednesday's game against the Magic.",
       "story": "Biberovic continues to get ruled out 24 hours in advance of tipoff, suggesting he's made little progress in his recovery from right heel bursitis. He should continue to be viewed as week-to-week.",
       "zh": "右腳跟滑囊炎，週三對魔術確定缺陣，視為以週計的缺陣"
-    },
-    "5157066": {
-      "n": "Johnny Furphy",
-      "when": "2026-12-13T16:16Z",
-      "head": "Furphy (knee) is out for Sunday's game against the Pistons.",
-      "story": "Furphy has yet to suit up for the Pacers this season. His next chance to do so will come Wednesday versus the Warriors.",
-      "zh": "膝傷，週日對溜馬確定缺陣，本季尚未出賽，最快週三對勇士"
     },
     "5174563": {
       "n": "Kyshawn George",
