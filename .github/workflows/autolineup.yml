@@ -60,6 +60,7 @@ jobs:
           AUTOLINEUP_PERIOD: ${{ inputs.period }}
           AUTOLINEUP_STATE: .autolineup-state/state.json
           AUTOLINEUP_CHECK: ${{ inputs.check }}
+          AUTOLINEUP_PICKUP: "1"        # 1 = OUT 的人開打前 30 分鐘內移進 IR 後，名單有空位就真的撿自由球員（不丟人）；0 = 只通知會撿誰
           PW_CHANNEL: chrome
           NBAINJ_FILE: ${{ runner.temp }}/nbainj.json
           ESPN_S2: ${{ secrets.ESPN_S2 }}
