@@ -9,7 +9,12 @@ const fs = require("fs");
 const { authUrl, tokenRequest, saveRefresh, api } = require("./yahoo_lib");
 
 (async () => {
-  const code = (process.env.YAHOO_AUTH_CODE || "").trim();
+  // GitHub 上授權碼從 workflow 的輸入讀（不放進環境變數，免得印在公開的記錄裡），讀到就先遮掉
+  let code = (process.env.YAHOO_AUTH_CODE || "").trim();
+  if (!code && process.env.GITHUB_EVENT_PATH) {
+    try { code = String(JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")).inputs?.code || "").trim(); } catch (e) {}
+  }
+  if (code && process.env.GITHUB_ACTIONS) console.log("::add-mask::" + code);
   if (!code) {
     const url = authUrl();
     console.log("還沒授權。打開這個網址，登入 Yahoo 按同意，把頁面上的授權碼貼回來：\n" + url);
@@ -21,6 +26,7 @@ const { authUrl, tokenRequest, saveRefresh, api } = require("./yahoo_lib");
   if (!j.refresh_token) throw new Error("Yahoo 沒給 refresh token");
   saveRefresh(j.refresh_token);
   console.log("授權成功，refresh token 已加密存好");
+  if (j.scope) console.log("Yahoo 給的權限：" + j.scope);
   const u = await api("users;use_login=1/games;game_keys=nba/leagues");
   const g = (Array.isArray(u.users) ? u.users[0] : u.users)?.games;
   const game = (Array.isArray(g) ? g[0] : g) || {};
