@@ -1,6 +1,9 @@
 // 開賽前自動排陣容：照網站（docs/index.html）的每場預估排出當天最佳先發，跟 ESPN 上現在的先發不一樣就換。
 // 先發「確定缺陣」或「這天沒比賽」算 0 分，所以一定會被換下來；兩個人都有比賽時，預估高的人上場（跟網站「要做」的判斷一樣）。
-// 只動陣容位置：不撿人、不丟人、不交易。已經開打（鎖住）的人一律不動。
+// 只動陣容位置，不丟人、不交易。已經開打（鎖住）的人一律不動。
+// 被 ESPN 列 OUT 的人：在他那場比賽開打前 30 分鐘內，IR 有空位就移進 IR；名單因此空出位置、撿人次數也還有，
+// 就撿一個當天有比賽、還沒開打、預估最高的自由球員（只撿 FREEAGENT，不撿 waiver，絕不丟人）。
+// 撿人要 AUTOLINEUP_PICKUP=1 才真的送出；沒開的話只發「會撿誰」的通知（每隊每天一次）。
 // IR：傷癒（ESPN 不再列 OUT）的人，只有「名單有空位」或「能跟另一個被列 OUT 的人對調」時才移出來；要丟人才能移的話只發通知。
 // 網站打不開（或不是 TPBL）時，改用 ESPN 的今年平均當預估。
 //
@@ -17,6 +20,9 @@
 //   AUTOLINEUP_PERIOD   測試用：指定某個比賽日（只能試跑，ESPN 只接受今天的換人）
 //   AUTOLINEUP_CHECK    設成 1：檢查 ESPN cookie 能不能用（讀需要登入的私人聯盟），並發一則 Discord 測試通知
 //   AUTOLINEUP_NEXT     設成 0：不要提早排明天（預設會排：當天照最新消息排，明天先用今年平均排好）
+//   AUTOLINEUP_PICKUP   設成 1：IR 移完有空位時真的去撿自由球員（預設關，只通知會撿誰）
+//   AUTOLINEUP_IR_WINDOW  OUT 的人開打前幾分鐘內才移 IR、撿人，預設 30
+//   AUTOLINEUP_NOW      測試用：假裝現在是這個時間（ISO 字串），只能試跑
 //   PW_CHANNEL          用哪個瀏覽器打開網站（GitHub Actions 用內建的 chrome），沒設就用 playwright 自己的 chromium
 //   GITHUB_STEP_SUMMARY GitHub Actions 自動提供，結果也寫進執行紀錄的摘要
 const fs = require("fs"), path = require("path");
@@ -25,6 +31,9 @@ const SEASON = process.env.ESPN_SEASON || "2027";
 const LEAGUES = (process.env.AUTOLINEUP_LEAGUES || "406470928:1").split(",").map((s) => s.trim()).filter(Boolean)
   .map((s) => { const [league, team] = s.split(":"); return { league, team: Number(team) }; });
 const LIVE = process.env.AUTOLINEUP_LIVE === "1";
+const PICKUP = process.env.AUTOLINEUP_PICKUP === "1";
+const IR_WINDOW = (Number(process.env.AUTOLINEUP_IR_WINDOW) || 30) * 60000;
+const NOW = () => (!LIVE && process.env.AUTOLINEUP_NOW ? Date.parse(process.env.AUTOLINEUP_NOW) : Date.now());
 const S2 = process.env.ESPN_S2 || "", SWID = process.env.ESPN_SWID || "";
 const READ = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/" + SEASON;
 const WRITE = "https://lm-api-writes.fantasy.espn.com/apis/v3/games/fba/seasons/" + SEASON;
@@ -36,8 +45,8 @@ const TPE = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", 
 const normName = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv"].includes(w)).join(" ");
 
 const cookie = () => (S2 ? `espn_s2=${S2}; SWID=${SWID}` : "");
-async function get(url) {
-  const headers = { "Accept": "application/json" };
+async function get(url, extra = {}) {
+  const headers = { "Accept": "application/json", ...extra };
   if (cookie()) headers.Cookie = cookie();
   const r = await fetch(url, { headers });
   if (!r.ok) throw new Error(`讀取 ESPN 失敗（${r.status}）：${url.replace(/\?.*/, "")}`);
@@ -89,7 +98,12 @@ async function siteProj(league, teamId) {
     await page.addInitScript((a) => { window.__NOAUTH = true; if (a) window.__ADV = a; }, adv);
     await page.goto("file://" + path.resolve(__dirname, "../docs/index.html") + `?team=${teamId}`);
     await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && document.querySelector(".tabs"), null, { timeout: 120000 });
-    const r = await page.evaluate(() => ({ period: CUR.period, proj: CUR.myRoster.map((x) => [x.id, dayProj(x, CUR.period, CUR).proj]) }));
+    const r = await page.evaluate(() => {
+      const proj = CUR.myRoster.map((x) => [x.id, dayProj(x, CUR.period, CUR).proj]);
+      // 自由球員的每場預估（撿人用）；算不出來就不給，撿人改用今年平均，不影響原本的排陣容
+      for (const x of CUR.fas || []) { try { const v = dayProj(x, CUR.period, CUR).proj; if (isFinite(v)) proj.push([x.id, v]); } catch (e) { /* 略過 */ } }
+      return { period: CUR.period, proj };
+    });
     return { period: r.period, proj: new Map(r.proj) };
   } catch (e) {
     console.error(`打不開網站拿每場預估，改用今年平均：${e.message.split("\n")[0]}`);
@@ -137,6 +151,58 @@ function plan(slots, pool) {
   return res.map((j) => (j < pool.length ? pool[j] : null));
 }
 
+// 還能撿幾個人：照聯盟的撿人上限（整季、每個對戰週，或「每個比賽日」）算。不知道就當 0（不撿）
+async function addsLeft(L, st, teamId, period) {
+  const a = st.settings.acquisitionSettings || {}, me = (st.teams || []).find((t) => t.id === teamId) || {};
+  const tc = me.transactionCounter || {};
+  let n = Infinity, why = "沒有上限";
+  if (a.acquisitionLimit != null && a.acquisitionLimit >= 0) {
+    const used = tc.acquisitions || 0;
+    if (a.acquisitionLimit - used < n) { n = a.acquisitionLimit - used; why = `整季上限 ${a.acquisitionLimit}，已用 ${used}`; }
+  }
+  const lim = a.matchupAcquisitionLimit;
+  if (lim != null && lim >= 0) {
+    let used;
+    if (a.matchupLimitPerScoringPeriod) {
+      // 每個比賽日的上限：數今天已經成功的撿人（自由球員或 waiver）
+      const tx = await get(`${L}?view=mTransactions2&scoringPeriodId=${period}`);
+      used = (tx.transactions || []).filter((t) => t.status === "EXECUTED" && t.scoringPeriodId === period && ["FREEAGENT", "WAIVER"].includes(t.type)
+        && (t.items || []).some((i) => i.type === "ADD" && i.toTeamId === teamId)).length;
+      if (lim - used < n) { n = lim - used; why = `每天上限 ${lim}，今天已用 ${used}`; }
+    } else {
+      used = ((tc.matchupAcquisitionTotals || {})[(st.status || {}).currentMatchupPeriod]) || 0;
+      if (lim - used < n) { n = lim - used; why = `這週上限 ${lim}，已用 ${used}`; }
+    }
+  }
+  return { n: Math.max(0, n), why };
+}
+
+// 今天最值得撿的自由球員：只看 FREEAGENT（不含 waiver），今天有比賽、還沒開打、沒被列缺陣，位置人數上限也要過
+async function bestFreeAgent(L, period, start, now, rep, site, roster, posLimits) {
+  const filter = { players: { filterStatus: { value: ["FREEAGENT"] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 250 } };
+  const d = await get(`${L}?scoringPeriodId=${period}&view=kona_player_info`, { "X-Fantasy-Filter": JSON.stringify(filter) });
+  const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 };
+  const posCount = (pos) => roster.filter((x) => x.pos === pos).length;
+  const c = [];
+  for (const e of d.players || []) {
+    if (e.status !== "FREEAGENT") continue;
+    const p = e.player, game = start.get(p.proTeamId) || null;
+    if (!game || game <= now || e.lineupLocked) continue;
+    if (["OUT", "SUSPENSION", "INJURY_RESERVE"].includes(p.injuryStatus)) continue;
+    const off = officialStatus(rep, p.fullName, game);
+    if (off === "Out") continue;
+    const lim = posLimits[p.defaultPositionId];
+    if (lim != null && lim > 0 && posCount(p.defaultPositionId) >= lim) continue;
+    let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
+    if (off === "Doubtful") proj *= 0.6;
+    if (!(proj > 0)) continue;
+    c.push({ id: p.id, name: p.fullName, pos: p.defaultPositionId, slot: BENCH, orig: BENCH, elig: p.eligibleSlots, proj, value: proj,
+      locked: false, game, injury: p.injuryStatus, official: off, out: false, why: "", fa: true, src: site && site.proj.has(p.id) ? "網站每場預估" : "ESPN 今年平均" });
+  }
+  c.sort((a, b) => b.proj - a.proj);
+  return c[0] || null;
+}
+
 async function team(league, teamId, rep, future = false) {
   const L = `${READ}/segments/0/leagues/${league}`;
   const st = await get(`${L}?view=mSettings&view=mStatus&view=mTeam`);
@@ -149,7 +215,7 @@ async function team(league, teamId, rep, future = false) {
   if (!t) throw new Error(`聯盟 ${league} 找不到隊伍 ${teamId}`);
   const { start } = await gameTimes(period);
   const site = future ? null : await siteProj(league, teamId);
-  const now = Date.now();
+  const now = NOW();
   // 有些聯盟是「當天第一場開打就全部鎖住」，那種聯盟開打後整天都不能改
   const first = Math.min(...start.values());
   const dayLocked = rs.lineupLocktimeType && rs.lineupLocktimeType !== "INDIVIDUAL_GAME" && isFinite(first) && first <= now;
@@ -158,15 +224,15 @@ async function team(league, teamId, rep, future = false) {
   const players = t.roster.entries.map((e) => {
     const pe = e.playerPoolEntry, p = pe.player;
     const game = start.get(p.proTeamId) || null;
+    // 測試用：假裝某些人傷癒（AUTOLINEUP_TEST_HEAL=球員ID）或缺陣（AUTOLINEUP_TEST_OUT=球員ID），只能試跑
+    if (!LIVE && (process.env.AUTOLINEUP_TEST_HEAL || "").split(",").includes(String(p.id))) p.injuryStatus = "ACTIVE";
+    if (!LIVE && (process.env.AUTOLINEUP_TEST_OUT || "").split(",").includes(String(p.id))) p.injuryStatus = "OUT";
     const off = officialStatus(rep, p.fullName, game);
     const espnOut = ["OUT", "SUSPENSION"].includes(p.injuryStatus);
     let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
     if (off === "Doubtful") proj *= 0.6; // 官方報告「可能缺陣」，跟網站的 DOUBTFUL 同樣打折
-    // 測試用：假裝某些人傷癒（AUTOLINEUP_TEST_HEAL=球員ID）或缺陣（AUTOLINEUP_TEST_OUT=球員ID），只能試跑
-    if (!LIVE && (process.env.AUTOLINEUP_TEST_HEAL || "").split(",").includes(String(p.id))) p.injuryStatus = "ACTIVE";
-    if (!LIVE && (process.env.AUTOLINEUP_TEST_OUT || "").split(",").includes(String(p.id))) p.injuryStatus = "OUT";
     const x = {
-      id: p.id, name: p.fullName, slot: e.lineupSlotId, orig: e.lineupSlotId, elig: p.eligibleSlots, proj,
+      id: p.id, name: p.fullName, pos: p.defaultPositionId, slot: e.lineupSlotId, orig: e.lineupSlotId, elig: p.eligibleSlots, proj,
       locked: dayLocked || !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
       out: espnOut || off === "Out",
       why: !game ? "這天沒比賽" : espnOut ? "ESPN 列為缺陣" : off === "Out" ? "官方傷病報告 Out" : "",
@@ -191,6 +257,33 @@ async function team(league, teamId, rep, future = false) {
       irBlocked.push(r);
     }
   }
+  // ESPN 列 OUT 的人：開打前 IR_WINDOW 內、IR 有空位就移進 IR，空出名單位置後撿一個自由球員
+  const soon = (p) => p.game && p.game > now && p.game - now <= IR_WINDOW;
+  const irNew = [];
+  let pickup = null, fa = null;
+  if (!future) {
+    let irOpen = (counts[IR] || 0) - players.filter((p) => p.slot === IR).length;
+    for (const p of players.filter((x) => x.slot !== IR && !x.locked && x.injury === "OUT" && soon(x))) {
+      if (irOpen <= 0) break;
+      irOpen--; p.slot = IR; irMoves.push(p); irNew.push(p);
+    }
+    // 撿人：IR 裡有開打前 IR_WINDOW 內被列 OUT 的人（這次剛移或之前就在），而且名單有空位
+    const trigger = players.filter((p) => p.slot === IR && p.injury === "OUT" && soon(p));
+    const cap = Object.entries(counts).filter(([k]) => Number(k) !== IR).reduce((a, [, n]) => a + n, 0);
+    const openSpots = cap - players.filter((p) => p.slot !== IR).length;
+    if (trigger.length && openSpots > 0) {
+      pickup = { for: trigger, open: openSpots };
+      try {
+        const left = await addsLeft(L, st, teamId, period);
+        pickup.left = left;
+        if (left.n > 0) {
+          fa = await bestFreeAgent(L, period, start, now, rep, site, players, rs.positionLimits || {});
+          pickup.fa = fa;
+          if (!fa) pickup.skip = "找不到今天有比賽、還沒開打、沒受傷的自由球員";
+        } else pickup.skip = `撿人次數用完了（${left.why}）`;
+      } catch (e) { pickup.skip = `查不到撿人次數或自由球員：${e.message}`; }
+    }
+  }
   // 先發格子（展開成一格一格），標上目前的人；鎖住的格子不能動
   const slots = [], occupants = {};
   for (const p of players) if (active(p.slot)) (occupants[p.slot] = occupants[p.slot] || []).push(p);
@@ -201,9 +294,11 @@ async function team(league, teamId, rep, future = false) {
     for (let k = 0; k < n; k++) { const cur = occ[k] || null; if (!(cur && cur.locked)) slots.push({ slot: id, cur }); }
   }
   const pool = players.filter((p) => !p.locked && p.slot !== IR && (p.slot === BENCH || slots.some((s) => s.cur === p)));
-  const out = { league, leagueName, teamId, teamName, period, future, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
+  if (fa && PICKUP) pool.push(fa); // 撿人有開：撿來的人一起排；沒開就照原本的人排，只通知
+
+  const out = { league, leagueName, teamId, teamName, period, future, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, irNew, pickup, add: null, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
   const best = slots.length ? plan(slots, pool) : null;
-  if (!best && !irMoves.length) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
+  if (!best && !irMoves.length && !(fa && PICKUP)) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
 
   const newSlot = new Map();
   if (best) {
@@ -215,12 +310,18 @@ async function team(league, teamId, rep, future = false) {
       best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
     } else out.gain = 0;
   }
-  if (!newSlot.size && !irMoves.length) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
+  if (!newSlot.size && !irMoves.length && !(fa && PICKUP)) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
   const fin = (p) => (newSlot.has(p.id) ? newSlot.get(p.id) : p.slot);
   for (const p of players) if (fin(p) !== p.orig) out.moves.push({ p, from: p.orig, to: fin(p) });
+  if (fa && PICKUP) out.add = { p: fa, to: fin(fa) }; // 撿來的人先進板凳，要上場的話再換位置
   // ESPN 的「板凳無上限」標記不可靠，一律照板凳和 IR 的格數檢查
   const benchAfter = players.filter((p) => fin(p) === BENCH).length, irAfter = players.filter((p) => fin(p) === IR).length;
-  if (benchAfter > (counts[BENCH] || 0) || irAfter > (counts[IR] || 0)) { out.moves = []; out.note = "板凳或 IR 會超過名額，不換"; return out; }
+  // 有撿人時：撿來的人 ESPN 一定先放板凳，OUT 的人空出的先發格可能沒人能補，板凳會暫時多一個人，所以改成檢查整個名單人數
+  const rosterCap = Object.entries(counts).filter(([k]) => Number(k) !== IR).reduce((a, [, n]) => a + n, 0);
+  const tooMany = out.add
+    ? players.filter((p) => fin(p) !== IR).length + 1 > rosterCap || irAfter > (counts[IR] || 0)
+    : benchAfter > (counts[BENCH] || 0) || irAfter > (counts[IR] || 0);
+  if (tooMany) { out.moves = []; out.add = null; out.note = "板凳或 IR 會超過名額，不換"; return out; }
   out.ins = out.moves.filter((m) => (m.from === BENCH || m.from === IR) && active(m.to)).map((m) => m.p);
   out.outs = out.moves.filter((m) => active(m.from) && m.to === BENCH).map((m) => m.p);
   out.irIn = out.moves.filter((m) => m.from === IR).map((m) => m);
@@ -259,6 +360,21 @@ async function submit(res) {
   }
 }
 
+async function post(league, body, what) {
+  const r = await fetch(`${WRITE}/segments/0/leagues/${league}/transactions/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json", "Cookie": cookie(), "x-fantasy-source": "kona", "x-fantasy-platform": "kona-PROD" },
+    body: JSON.stringify(body),
+  });
+  let j = null; try { j = await r.json(); } catch (e) { /* 沒有內容 */ }
+  if (!r.ok || !j || j.status !== "EXECUTED") {
+    const why = j && j.details ? j.details.map((d) => d.type || d.message).join("、") : "";
+    throw new Error(`ESPN 拒絕${what}（${r.status}${why ? "：" + why : ""}）` + (r.status === 401 || r.status === 403 ? "，ESPN 登入 cookie 可能過期了" : ""));
+  }
+}
+
+const faLine = (p) => `${p.name}（預估 ${p.proj.toFixed(1)}，${p.src}，${TPE(p.game)} 開打）`;
+
 function describe(res) {
   const L = [`**${res.teamName}**（${res.leagueName}）${res.future ? "：先排好明天" : ""}`];
   for (const p of res.ins) {
@@ -267,7 +383,8 @@ function describe(res) {
   }
   const f1 = (x) => x.toFixed(1);
   for (const m of res.irIn) L.push(`🩹 ${m.p.name} 傷癒移出 IR（到${SLOT[m.to]}）`);
-  for (const m of res.irOut) L.push(`🏥 ${m.p.name} 移進 IR（ESPN 列為 OUT）`);
+  for (const m of res.irOut) L.push(`🏥 ${m.p.name} 移進 IR（ESPN 列為 OUT${m.p.game ? `，${TPE(m.p.game)} 開打` : ""}）`);
+  if (res.add) L.push(`➕ 撿 ${faLine(res.add.p)}，${res.add.to === BENCH ? "先放板凳" : `排上場（${SLOT[res.add.to]}）`}`);
   for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.why || `預估 ${f1(p.proj)}，比換上的人低`}）`);
   if (res.gain) L.push(`${res.future ? "明天" : "今天"}預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
   return L.join("\n");
@@ -313,10 +430,43 @@ async function checkLogin() {
           msgs.push(`⚠️ **${res.teamName}**（${res.leagueName}）：${p.name} 已經沒被 ESPN 列為 OUT，可以從 IR 回來，但名單滿了、也沒有被列 OUT 的人可以對調。要丟一個人才能把他移出來，這個要你自己決定。`);
         }
       }
-      if (!res.moves.length) { log.push("  " + (res.note || "不用換")); continue; }
+      const pk = res.pickup;
+      if (pk) {
+        const who = pk.for.map((p) => p.name).join("、");
+        log.push(`  撿人：${who} 在 IR、名單空 ${pk.open} 格；${pk.left ? `還能撿 ${pk.left.n === Infinity ? "不限" : pk.left.n} 個（${pk.left.why}）` : ""}`);
+        if (pk.fa) log.push(`  ${PICKUP ? "要撿" : "會撿（撿人功能沒開，不會真的撿）"}：${faLine(pk.fa)}`);
+        if (pk.skip) log.push(`  不撿：${pk.skip}`);
+        // 撿人功能沒開、或不能撿：同一隊一天只通知一次
+        const key = `pickup:${league}:${tid}:${res.period}`;
+        if (LIVE && !STATE.notified[key] && (pk.skip || (pk.fa && !PICKUP))) {
+          STATE.notified[key] = Date.now();
+          msgs.push(pk.skip
+            ? `⚠️ **${res.teamName}**（${res.leagueName}）：${who} 移進 IR 後名單有空位，但沒有撿人：${pk.skip}。`
+            : `👀 **${res.teamName}**（${res.leagueName}）：${who} 移進 IR 後名單有空位，會撿 ${faLine(pk.fa)}。撿人功能還沒打開，所以沒有真的撿。`);
+        }
+      }
+      if (!res.moves.length && !res.add) { log.push("  " + (res.note || "不用換")); continue; }
       res.moves.forEach((m) => log.push(`  ${m.p.name}（預估 ${m.p.proj.toFixed(1)}）：${SLOT[m.from]} → ${SLOT[m.to]}`));
+      if (res.add) log.push(`  撿 ${res.add.p.name}（預估 ${res.add.p.proj.toFixed(1)}）：自由球員 → ${SLOT[res.add.to]}`);
       if (res.gain) log.push(`  ${future ? "明天" : "今天"}預估多拿 ${res.gain.toFixed(1)} fpts`);
-      if (LIVE) { await submit(res); log.push("  ✅ 已送出"); msgs.push("🔄 **自動換人**\n" + describe(res)); }
+      if (LIVE) {
+        if (!res.add) { await submit(res); log.push("  ✅ 已送出"); }
+        else {
+          // 有撿人：先把 OUT 的人移進 IR（空出名單位置）→ 撿人 → 其他換位置連同撿來的人一起送。撿失敗就不動其他位置，10 分鐘後重排
+          const all = res.moves, toIR = all.filter((m) => m.to === IR && m.from !== IR), rest = all.filter((m) => !toIR.includes(m));
+          if (toIR.length) { await submit({ ...res, moves: toIR }); log.push("  ✅ 已移進 IR"); }
+          try {
+            await post(res.league, { isLeagueManager: false, teamId: res.teamId, memberId: SWID || undefined, scoringPeriodId: res.period, executionType: "EXECUTE", type: "FREEAGENT", items: [{ playerId: res.add.p.id, type: "ADD", toTeamId: res.teamId }] }, `撿 ${res.add.p.name}`);
+            log.push("  ✅ 已撿人");
+            const fin = rest.concat(res.add.to !== BENCH ? [{ p: res.add.p, from: BENCH, to: res.add.to }] : []);
+            if (fin.length) { await submit({ ...res, moves: fin }); log.push("  ✅ 已排好陣容"); }
+          } catch (e) {
+            log.push(`  ❌ ${e.message}`); msgs.push(`❌ **撿人或排陣容失敗**（${res.teamName}）：${e.message}`);
+            res.moves = toIR; res.add = null; res.ins = []; res.outs = []; res.irIn = []; res.gain = 0;
+          }
+        }
+        if (res.moves.length || res.add) msgs.push("🔄 **自動換人**\n" + describe(res));
+      }
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
       log.push(`[${league}:${tid}${future ? " 明天" : ""}] ❌ ${e.message}`);
