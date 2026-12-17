@@ -61,3 +61,14 @@ IR：傷癒（ESPN 不再列 OUT）的人，只在「名單有空位」或「能
 - 換人用的是 ESPN 網頁自己用的接口（不是公開 API），ESPN 改版時可能失效；失敗會發 Discord 通知
 
 - 每次檢查也會先把**明天**的陣容排好（用 ESPN 的 `FUTURE_ROSTER` 格式，預估用今年平均、只看 ESPN 傷病標記），當天再照最新消息修一次。`AUTOLINEUP_NEXT=0` 可以關掉。
+
+## 讀取 Yahoo 聯盟（只讀）
+
+`fantasy_report/yahoo_read.js` 用 Yahoo 官方 Fantasy API 讀自己帳號的 NBA 聯盟（私人盟也可以），存成 JSON 給 SZ Fantasy 管理模式測試用。只讀，不改陣容、不撿人。
+排程檔在 main 分支的 `.github/workflows/yahoo.yml`（每天台灣時間 13:17 跑一次，也可以手動跑），結果在執行紀錄的 Artifacts「yahoo-data」。
+
+- 設定：Yahoo Developer 開一個 app（Fantasy Sports 只勾 Read），Client ID 存成 Actions **Variable** `YAHOO_CLIENT_ID`，Client Secret 存成 Actions **Secret** `YAHOO_CLIENT_SECRET`
+- 第一次授權：跑一次 workflow → 摘要裡的連結按同意 → 拿到授權碼 → 再跑一次，填「授權碼」（`fantasy_report/yahoo_auth.js`）
+- refresh token 用 client secret 加密後放在 Actions 快取；快取 7 天沒用到會被刪，被刪了就重新授權一次
+- 輸出 `output/yahoo/<league_key>/`：`league.json`、`teams.json`、`rosters.json`、`matchups.json`、`free_agents.json`、`players.json`，另有全部合在一起的 `output/yahoo/all.json`；欄位說明在 `yahoo_read.js` 開頭。不含其他經理的暱稱、email、帳號
+- 在自己電腦跑：設好 `YAHOO_CLIENT_ID`、`YAHOO_CLIENT_SECRET`，`node fantasy_report/yahoo_auth.js` 拿網址、`YAHOO_AUTH_CODE=授權碼 node fantasy_report/yahoo_auth.js`，之後 `node fantasy_report/yahoo_read.js`

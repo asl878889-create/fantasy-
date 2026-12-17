@@ -3,3 +3,4 @@ __pycache__/
 shorts/out/
 shorts/assets/fonts/*.ttf
 shorts/assets/tts/
+.yahoo-state/
