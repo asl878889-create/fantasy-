@@ -39,7 +39,7 @@ jobs:
         with:
           ref: claude/espn-fantasy-program-5xkd16
       - name: 讀取加密的 Yahoo 授權
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .yahoo-state
           key: yahoo-token-${{ github.run_id }}
@@ -49,8 +49,7 @@ jobs:
           node-version: 22
       - name: Yahoo 授權
         if: ${{ inputs.code != '' || hashFiles('.yahoo-state/token.enc') == '' }}
-        env:
-          YAHOO_AUTH_CODE: ${{ inputs.code }}
+        # 授權碼由程式從 workflow 輸入讀，不放 env，免得印在公開記錄裡
         run: node fantasy_report/yahoo_auth.js
       - name: 讀聯盟資料
         if: ${{ hashFiles('.yahoo-state/token.enc') != '' }}
@@ -66,3 +65,10 @@ jobs:
           name: yahoo-data
           path: output/yahoo
           retention-days: 7
+      # 就算後面失敗，新拿到的授權也要存起來，免得要重新授權
+      - name: 存加密的 Yahoo 授權
+        if: ${{ always() && hashFiles('.yahoo-state/token.enc') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .yahoo-state
+          key: yahoo-token-${{ github.run_id }}-${{ github.run_attempt }}
