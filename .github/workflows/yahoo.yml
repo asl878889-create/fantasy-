@@ -1,0 +1,68 @@
+# 讀取 Yahoo Fantasy 聯盟（fantasy_report/yahoo_read.js）：只讀資料，存成 JSON 給 SZ Fantasy 管理模式測試，不改陣容、不撿人。
+# 需要的 GitHub 設定（Settings → Secrets and variables → Actions）：
+#   Variables 分頁：YAHOO_CLIENT_ID（Yahoo app 的 Client ID）
+#   Secrets 分頁：YAHOO_CLIENT_SECRET（Yahoo app 的 Client Secret）
+# 第一次：直接按 Run workflow → 執行結果的摘要會有 Yahoo 授權連結 → 按同意拿到授權碼 → 再 Run 一次，把授權碼貼進「授權碼」。
+# refresh token 用 client secret 加密後存在 Actions 快取（GitHub 會刪掉 7 天沒用到的快取，所以每天自動跑一次保持有效）。
+# 結果在每次執行的 Artifacts「yahoo-data」（保留 7 天）。
+name: 讀取 Yahoo 聯盟
+on:
+  schedule:
+    - cron: "17 5 * * *"   # UTC，台灣時間每天 13:17
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "授權碼（第一次授權或要重新授權時才填）"
+        required: false
+      league:
+        description: "只讀某個聯盟：league_key 或聯盟 ID（空白 = 全部）"
+        required: false
+      weeks:
+        description: "對戰要讀哪幾週：all、current 或例如 5-8"
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: yahoo-read
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YAHOO_CLIENT_ID: ${{ vars.YAHOO_CLIENT_ID || secrets.YAHOO_CLIENT_ID }}
+      YAHOO_CLIENT_SECRET: ${{ secrets.YAHOO_CLIENT_SECRET }}
+      YAHOO_REDIRECT_URI: ${{ vars.YAHOO_REDIRECT_URI || 'oob' }}
+      YAHOO_TOKEN_FILE: .yahoo-state/token.enc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/espn-fantasy-program-5xkd16
+      - name: 讀取加密的 Yahoo 授權
+        uses: actions/cache@v4
+        with:
+          path: .yahoo-state
+          key: yahoo-token-${{ github.run_id }}
+          restore-keys: yahoo-token-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Yahoo 授權
+        if: ${{ inputs.code != '' || hashFiles('.yahoo-state/token.enc') == '' }}
+        env:
+          YAHOO_AUTH_CODE: ${{ inputs.code }}
+        run: node fantasy_report/yahoo_auth.js
+      - name: 讀聯盟資料
+        if: ${{ hashFiles('.yahoo-state/token.enc') != '' }}
+        env:
+          YAHOO_LEAGUE: ${{ inputs.league }}
+          YAHOO_WEEKS: ${{ inputs.weeks || 'all' }}
+          YAHOO_OUT: output/yahoo
+        run: node fantasy_report/yahoo_read.js
+      - name: 存成 Artifact（yahoo-data）
+        if: ${{ hashFiles('output/yahoo/all.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: yahoo-data
+          path: output/yahoo
+          retention-days: 7
