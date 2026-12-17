@@ -48,9 +48,15 @@ const cookie = () => (S2 ? `espn_s2=${S2}; SWID=${SWID}` : "");
 async function get(url, extra = {}) {
   const headers = { "Accept": "application/json", ...extra };
   if (cookie()) headers.Cookie = cookie();
-  const r = await fetch(url, { headers });
-  if (!r.ok) throw new Error(`讀取 ESPN 失敗（${r.status}）：${url.replace(/\?.*/, "")}`);
-  return r.json();
+  // ESPN 偶爾會擋一下（403／429／5xx），等幾秒重試，最多試 4 次
+  for (let i = 0; ; i++) {
+    let r;
+    try { r = await fetch(url, { headers }); } catch (e) { r = { ok: false, status: "連不上" }; }
+    if (r.ok) return r.json();
+    const retry = r.status === "連不上" || r.status === 403 || r.status === 429 || r.status >= 500;
+    if (!retry || i >= 3) throw new Error(`讀取 ESPN 失敗（${r.status}）：${url.replace(/\?.*/, "")}`);
+    await new Promise((ok) => setTimeout(ok, [3000, 8000, 15000][i]));
+  }
 }
 
 // 每個隊伍今天（scoringPeriod）比賽的開打時間
@@ -420,6 +426,7 @@ async function checkLogin() {
     try {
       // 明天：官方傷病報告是今天比賽的，不拿來用，只看 ESPN 的傷病標記
       const res = await team(league, tid, future ? null : rep, future);
+      if (STATE.fails) delete STATE.fails[`readfail:${league}:${tid}:${future ? 1 : 0}`];
       log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}${future ? "（明天，先排）" : ""}（預估來源：${res.src}；${res.size}）`);
       res.bad.forEach((p) => log.push(`  先發 ${p.name}（${SLOT[p.slot]}）：${p.why || "不能上場"}`));
       for (const p of res.irBlocked || []) {
@@ -470,7 +477,11 @@ async function checkLogin() {
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
       log.push(`[${league}:${tid}${future ? " 明天" : ""}] ❌ ${e.message}`);
-      if (LIVE) msgs.push(`❌ **自動換人失敗**（聯盟 ${league}${future ? "，先排明天" : ""}）：${e.message}`);
+      // 只是讀資料被 ESPN 擋（重試後還是不行）：10 分鐘後會再跑，連續兩次都讀不到才通知；送出換人失敗一定通知
+      const fk = `readfail:${league}:${tid}:${future ? 1 : 0}`, readFail = e.message.startsWith("讀取 ESPN 失敗");
+      if (LIVE && readFail) { STATE.fails = STATE.fails || {}; STATE.fails[fk] = (STATE.fails[fk] || 0) + 1; }
+      if (LIVE && (!readFail || STATE.fails[fk] >= 2)) msgs.push(`❌ **自動換人失敗**（聯盟 ${league}${future ? "，先排明天" : ""}）：${e.message}`);
+      continue;
     }
   }
   const text = log.join("\n");
