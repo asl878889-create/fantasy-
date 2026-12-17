@@ -65,7 +65,7 @@ IR：傷癒（ESPN 不再列 OUT）的人，只在「名單有空位」或「能
 ## 讀取 Yahoo 聯盟（只讀）
 
 `fantasy_report/yahoo_read.js` 用 Yahoo 官方 Fantasy API 讀自己帳號的 NBA 聯盟（私人盟也可以），存成 JSON 給 SZ Fantasy 管理模式測試用。只讀，不改陣容、不撿人。
-排程檔在 main 分支的 `.github/workflows/yahoo.yml`（每天台灣時間 13:17 跑一次，也可以手動跑），結果在執行紀錄的 Artifacts「yahoo-data」。
+排程檔在 main 分支的 `.github/workflows/yahoo.yml`（每天台灣時間 13:17 跑一次，也可以手動跑），結果在執行紀錄的 Artifacts「yahoo-data」。統計的 key 都是 Yahoo 的 stat_id，名稱在 `league.json` 的 `stat_names`。
 
 - 設定：Yahoo Developer 開一個 app（Fantasy Sports 只勾 Read），Client ID 存成 Actions **Variable** `YAHOO_CLIENT_ID`，Client Secret 存成 Actions **Secret** `YAHOO_CLIENT_SECRET`
 - 第一次授權：跑一次 workflow → 摘要裡的連結按同意 → 拿到授權碼 → 再跑一次，填「授權碼」（`fantasy_report/yahoo_auth.js`）
