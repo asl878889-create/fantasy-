@@ -128,7 +128,7 @@ async function api(resource) {
     if ((r.status === 999 || r.status === 429 || r.status >= 500) && i < 3) { await new Promise((s) => setTimeout(s, 2000 * (i + 1))); continue; }
     const text = await r.text();
     if (!r.ok) throw new Error(`讀取 Yahoo 失敗（${r.status}）：${resource.split("?")[0]} ${text.replace(/\s+/g, " ").slice(0, 200)}`
-      + (r.status === 403 ? "\n→ Yahoo 說這個 app 沒有讀 Fantasy 的權限：到 developer.yahoo.com/apps 打開這個 app，確認 API Permissions 有勾 Fantasy Sports（Read），再重新授權一次" : ""));
+      + (r.status === 403 ? "\n→ Yahoo 說這個 app 還沒開通 Fantasy API：確認 developer.yahoo.com/apps 裡這個 app 有勾 Fantasy Sports（Read），並填 Yahoo 的開通確認表 sports.yahoo.com/developer/application-confirmation/，開通後再重新授權" : ""));
     return simplify(JSON.parse(text).fantasy_content);
   }
 }
