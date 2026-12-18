@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-18T11:11:53.844Z",
- "file": "Injury-Report_2026-12-18_06_00AM.pdf",
- "report": "12/18/26 06:00 AM",
+ "updated": "2026-12-18T19:11:51.630Z",
+ "file": "Injury-Report_2026-12-18_02_00PM.pdf",
+ "report": "12/18/26 02:00 PM",
  "items": {
   "jimmy butler": [
    {
@@ -26,7 +26,7 @@
   "draymond green": [
    {
     "n": "Draymond Green",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Abdominal Injury Management",
     "gd": "2026-12-18",
     "mu": "GSW@TOR",
@@ -178,6 +178,16 @@
     "n": "Felix Okpara",
     "st": "Out",
     "why": "G League - Two-Way",
+    "gd": "2026-12-18",
+    "mu": "NYK@WAS",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "alex sarr": [
+   {
+    "n": "Alex Sarr",
+    "st": "Questionable",
+    "why": "Illness",
     "gd": "2026-12-18",
     "mu": "NYK@WAS",
     "tm": "Washington Wizards"
@@ -386,7 +396,7 @@
   "javonte green": [
    {
     "n": "Javonte Green",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Left Adductor Strain",
     "gd": "2026-12-18",
     "mu": "CLE@DET",
@@ -398,6 +408,16 @@
     "n": "Isaiah Joe",
     "st": "Questionable",
     "why": "Illness",
+    "gd": "2026-12-18",
+    "mu": "CLE@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "isaac jones": [
+   {
+    "n": "Isaac Jones",
+    "st": "Out",
+    "why": "G League - Two-Way",
     "gd": "2026-12-18",
     "mu": "CLE@DET",
     "tm": "Detroit Pistons"
@@ -426,7 +446,7 @@
   "paul reed": [
    {
     "n": "Paul Reed",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Right Ankle Sprain",
     "gd": "2026-12-18",
     "mu": "CLE@DET",
@@ -448,6 +468,16 @@
     "n": "Goga Bitadze",
     "st": "Available",
     "why": "Face mask",
+    "gd": "2026-12-18",
+    "mu": "ORL@BKN",
+    "tm": "Orlando Magic"
+   }
+  ],
+  "wendell carter": [
+   {
+    "n": "Wendell Carter Jr.",
+    "st": "Questionable",
+    "why": "Left Ankle Sprain",
     "gd": "2026-12-18",
     "mu": "ORL@BKN",
     "tm": "Orlando Magic"
@@ -491,6 +521,16 @@
     "gd": "2026-12-18",
     "mu": "ORL@BKN",
     "tm": "Orlando Magic"
+   }
+  ],
+  "egor demin": [
+   {
+    "n": "Egor Demin",
+    "st": "Questionable",
+    "why": "Illness",
+    "gd": "2026-12-18",
+    "mu": "ORL@BKN",
+    "tm": "Brooklyn Nets"
    }
   ],
   "joshua jefferson": [
@@ -546,7 +586,7 @@
   "moritz wagner": [
    {
     "n": "Moritz Wagner",
-    "st": "Probable",
+    "st": "Available",
     "why": "Left Knee Injury Management",
     "gd": "2026-12-18",
     "mu": "ORL@BKN",
@@ -903,11 +943,51 @@
     "tm": "LA Clippers"
    }
   ],
+  "vladislav goldin": [
+   {
+    "n": "Vladislav Goldin",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-18",
+    "mu": "LAC@MIA",
+    "tm": "Miami Heat"
+   }
+  ],
+  "keshad johnson": [
+   {
+    "n": "Keshad Johnson",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-18",
+    "mu": "LAC@MIA",
+    "tm": "Miami Heat"
+   }
+  ],
   "pelle larsson": [
    {
     "n": "Pelle Larsson",
     "st": "Available",
     "why": "Left Ankle Sprain",
+    "gd": "2026-12-18",
+    "mu": "LAC@MIA",
+    "tm": "Miami Heat"
+   }
+  ],
+  "davion mitchell": [
+   {
+    "n": "Davion Mitchell",
+    "st": "Doubtful",
+    "why": "Bilateral Hamstring Soreness",
+    "gd": "2026-12-18",
+    "mu": "LAC@MIA",
+    "tm": "Miami Heat"
+   }
+  ],
+  "andrew wiggins": [
+   {
+    "n": "Andrew Wiggins",
+    "st": "Out",
+    "why": "Personal Reasons",
     "gd": "2026-12-18",
     "mu": "LAC@MIA",
     "tm": "Miami Heat"
@@ -986,7 +1066,7 @@
   "bones hyland": [
    {
     "n": "Bones Hyland",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Ankle Sprain",
     "gd": "2026-12-18",
     "mu": "LAL@MIN",
@@ -996,7 +1076,7 @@
   "jonathan kuminga": [
    {
     "n": "Jonathan Kuminga",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Foot Inflammation / Soreness",
     "gd": "2026-12-18",
     "mu": "LAL@MIN",
@@ -1006,7 +1086,7 @@
   "terrence shannon": [
    {
     "n": "Terrence Shannon Jr",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Wrist Contusion",
     "gd": "2026-12-18",
     "mu": "LAL@MIN",
@@ -1056,7 +1136,7 @@
   "nate ament": [
    {
     "n": "Nate Ament",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Lumbar Spine Spasm",
     "gd": "2026-12-18",
     "mu": "PHX@MIL",
@@ -1096,8 +1176,18 @@
   "kyle kuzma": [
    {
     "n": "Kyle Kuzma",
-    "st": "Probable",
+    "st": "Available",
     "why": "Right Adductor Injury Management",
+    "gd": "2026-12-18",
+    "mu": "PHX@MIL",
+    "tm": "Milwaukee Bucks"
+   }
+  ],
+  "caris levert": [
+   {
+    "n": "Caris LeVert",
+    "st": "Questionable",
+    "why": "Left Knee Soreness",
     "gd": "2026-12-18",
     "mu": "PHX@MIL",
     "tm": "Milwaukee Bucks"
@@ -1226,7 +1316,7 @@
   "bryce mcgowens": [
    {
     "n": "Bryce McGowens",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Flu-Like Symptoms",
     "gd": "2026-12-18",
     "mu": "SAC@NOP",
