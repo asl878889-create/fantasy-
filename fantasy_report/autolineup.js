@@ -147,7 +147,7 @@ function hungarian(w) {
 function plan(slots, pool) {
   const cols = [...pool, ...slots.map(() => null)]; // 每格各一個「空著」
   const w = slots.map((s, i) => cols.map((p, j) => {
-    if (!p) return j - pool.length === i ? 0 : -Infinity;
+    if (!p) return j - pool.length === i ? -0.01 : -Infinity; // 空著比放一個人（就算今天 0 分）差一點點，先發格盡量不留空
     if (!p.elig.includes(s.slot)) return -Infinity;
     // 動的人越少越好：留在原格 +0.02、換到別格 -0.005（遠小於預估分數的差）
     return p.value + (s.cur && s.cur.id === p.id ? 0.02 : -0.005);
@@ -259,7 +259,8 @@ async function team(league, teamId, rep, future = false) {
       if (open > 0) { open--; r.slot = BENCH; irMoves.push(r); continue; }
       const sw = players.filter((p) => p.slot !== IR && !p.locked && OUTS.includes(p.injury))
         .sort((a, b) => (a.slot === BENCH ? 0 : 1) - (b.slot === BENCH ? 0 : 1))[0];
-      if (sw) { r.slot = sw.slot; sw.slot = IR; irMoves.push(r, sw); continue; }
+      // 傷癒的人接手 OUT 那個人的位置；位置不合（例如 PG 去不了 SF）就先放板凳，空出來的先發格由下面排陣容補
+      if (sw) { r.slot = r.elig.includes(sw.slot) ? sw.slot : BENCH; sw.slot = IR; irMoves.push(r, sw); continue; }
       irBlocked.push(r);
     }
   }
@@ -311,10 +312,11 @@ async function team(league, teamId, rep, future = false) {
     const before = slots.reduce((s, x) => s + (x.cur ? x.cur.value : 0), 0);
     const after = best.reduce((s, p) => s + (p ? p.value : 0), 0);
     out.gain = after - before;
-    if (out.gain >= 0.5) {
+    if (out.gain >= 0.5 || irMoves.length || (fa && PICKUP)) {
       pool.forEach((p) => newSlot.set(p.id, BENCH));
       best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
     } else out.gain = 0;
+    if (out.gain < 0.5) out.gain = 0;
   }
   if (!newSlot.size && !irMoves.length && !(fa && PICKUP)) { out.note = "已經是最佳陣容（或換了差不到 0.5 分）"; return out; }
   const fin = (p) => (newSlot.has(p.id) ? newSlot.get(p.id) : p.slot);
@@ -480,6 +482,9 @@ async function checkLogin() {
       // 只是讀資料被 ESPN 擋（重試後還是不行）：10 分鐘後會再跑，連續兩次都讀不到才通知；送出換人失敗一定通知
       const fk = `readfail:${league}:${tid}:${future ? 1 : 0}`, readFail = e.message.startsWith("讀取 ESPN 失敗");
       if (LIVE && readFail) { STATE.fails = STATE.fails || {}; STATE.fails[fk] = (STATE.fails[fk] || 0) + 1; }
+      const ek = `err:${league}:${tid}:${future ? 1 : 0}:${new Date().toISOString().slice(0, 10)}:${e.message.slice(0, 80)}`;
+      if (LIVE && !readFail && STATE.notified[ek]) continue; // 同一隊同一個錯誤一天只通知一次
+      if (LIVE && !readFail) STATE.notified[ek] = Date.now();
       if (LIVE && (!readFail || STATE.fails[fk] >= 2)) msgs.push(`❌ **自動換人失敗**（聯盟 ${league}${future ? "，先排明天" : ""}）：${e.message}`);
       continue;
     }
