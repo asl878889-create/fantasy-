@@ -11,7 +11,8 @@ function sideOf(gs) {
   const g = (z, k) => Number(z.stats[k]) || 0, sum = (k) => gs.reduce((s, z) => s + g(z, k), 0), mins = sum("40");
   const tsDen = 2 * (sum("14") + 0.44 * sum("16"));
   return { n: gs.length, v: mean(gs.map((z) => z.appliedTotal || 0)), min: mins / gs.length, gs: gs.filter((z) => g(z, "41") > 0).length / gs.length,
-    use: mins ? ((sum("14") + 0.44 * sum("16") + sum("11")) / mins) * 36 : 0, stab: mins ? ((sum("6") + sum("3") + sum("2") + sum("1")) / mins) * 36 : 0, ts: tsDen ? sum("0") / tsDen : null };
+    use: mins ? ((sum("14") + 0.44 * sum("16") + sum("11")) / mins) * 36 : 0, stab: mins ? ((sum("6") + sum("3") + sum("2") + sum("1")) / mins) * 36 : 0,
+    p: { reb: mins ? (sum("6") / mins) * 36 : 0, ast: mins ? (sum("3") / mins) * 36 : 0, stl: mins ? (sum("2") / mins) * 36 : 0, blk: mins ? (sum("1") / mins) * 36 : 0 }, ts: tsDen ? sum("0") / tsDen : null };
 }
 (async () => {
   const ros = await curl(`${LEAGUE}?view=mRoster`), ids = new Map();
@@ -35,7 +36,8 @@ function sideOf(gs) {
       const luck = r.ts != null && p.ts != null && r.ts - p.ts >= 0.08 && !sig.includes("min") && !sig.includes("start");
       if (!sig.length) continue; // 至少要有一項會持續的原因
       const rd = (x, k = 1) => (x == null ? null : Math.round(x * 10 ** k) / 10 ** k);
-      players[pl.id] = { n: pl.fullName, z: rd(z, 2), sig, luck, rec: { n: r.n, v: rd(r.v), min: rd(r.min), gs: rd(r.gs, 2), use: rd(r.use), stab: rd(r.stab), ts: rd(r.ts, 3) }, pri: { n: p.n, v: rd(p.v), min: rd(p.min), gs: rd(p.gs, 2), use: rd(p.use), stab: rd(p.stab), ts: rd(p.ts, 3) } };
+      const pr = (o) => ({ reb: rd(o.reb), ast: rd(o.ast), stl: rd(o.stl), blk: rd(o.blk) }); // 網站「誰在變好」要顯示是哪一項變多
+      players[pl.id] = { n: pl.fullName, z: rd(z, 2), sig, luck, rec: { n: r.n, v: rd(r.v), min: rd(r.min), gs: rd(r.gs, 2), use: rd(r.use), stab: rd(r.stab), p: pr(r.p), ts: rd(r.ts, 3) }, pri: { n: p.n, v: rd(p.v), min: rd(p.min), gs: rd(p.gs, 2), use: rd(p.use), stab: rd(p.stab), p: pr(p.p), ts: rd(p.ts, 3) } };
     }
   }
   const file = path.resolve(__dirname, "../docs/breakout.json");
