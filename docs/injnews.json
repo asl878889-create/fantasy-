@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T01:11:06.768Z",
+ "updated": "2026-12-20T13:11:03.470Z",
  "items": {
   "3975": {
    "n": "Stephen Curry",
@@ -122,10 +122,10 @@
   },
   "3064290": {
    "n": "Aaron Gordon",
-   "when": "2026-12-19T05:11Z",
-   "head": "Gordon, who will not suit up for Friday's game in Miami, is planning to make his Los Angeles debut Sunday against the Pacers, Tomer Azarly of ClutchPoints.com reports.",
-   "story": "The 31-year-old veteran was having a down year in Denver, but perhaps with a change of scenery and some increased offensive opportunity, he'll be able to turn things around a bit in Los Angeles. With Gordon unavailable for Friday's game, expect more minutes for Kobe Sanders and Gradey Dick.",
-   "zh": "週五對熱火不會上場，預計週日對溜馬完成湖人處子秀（據報導）。"
+   "when": "2026-12-20T01:25Z",
+   "head": "Gordon (reconditioning) is out for Sunday's game against the Pacers.",
+   "story": "Gordon had been planning to make his L.A. debut Sunday, but with that game being the first of a back-to-back set, the Clippers will opt to hold him out. His next chance to play will come Monday against his former team, the Nuggets.",
+   "zh": "體能恢復中，週日（美東）對溜馬確定缺陣（背靠背第一戰），週一對金塊才可能首度登場"
   },
   "3102531": {
    "n": "Kristaps Porzingis",
@@ -171,17 +171,17 @@
   },
   "3913174": {
    "n": "Luke Kennard",
-   "when": "2026-12-20T00:38Z",
+   "when": "2026-12-20T12:00Z",
    "head": "Kennard (back) is questionable to play Sunday against the Grizzlies.",
    "story": "Kennard has missed the past five games due to a back issue, but the Suns could use him Sunday with Dillon Brooks (knee) doubtful and Collin Gillespie (ankle) out. If he's cleared to play, he might be stepping into a starting role.",
    "zh": "背部傷勢已缺 5 場，週日（美東）對灰熊出賽成疑，若能打可能先發。"
   },
   "3913176": {
    "n": "Brandon Ingram",
-   "when": "2026-12-19T03:00Z",
-   "head": "Ingram won't return to Friday's game against the Heat after suffering a head contusion, Tomer Azarly of ClutchPoints.com reports.",
-   "story": "Ingram entered the locker room after taking a ball to the face in the first half, and he officially won't be able to make it back onto the court. His next opportunity to play will come Sunday against the Pacers, though Keaton Wagler, Kobe Sanders and Gradey Dick may see increased opportunities if Ingram isn't ready to go by then.",
-   "zh": "Ingram 頭部挫傷（臉部被球打到），週五對熱火中途退場，週日對溜馬能否出賽待觀察"
+   "when": "2026-12-20T01:29Z",
+   "head": "Ingram (head) is questionable for Sunday's game against the Pacers.",
+   "story": "We'll have a better idea on Ingram's status based on his activity level at Sunday's shootaround, but if he's not able to give it a go, Max Strus could get the start. There would also be more minutes available for Keaton Wagler.",
+   "zh": "頭部傷勢，週日對溜馬出賽成疑，視賽前熱身狀況決定，若缺陣由 Strus 先發"
   },
   "3914044": {
    "n": "Landry Shamet",
@@ -260,6 +260,13 @@
    "story": "Gillespie is set to miss his third consecutive game due to a right ankle sprain. Dejounte Murray will continue to start alongside Devin Booker in Phoenix's backcourt, while Jordan Goodwin, Jamaree Bouyea and Ryan Dunn could all see an uptick in minutes, especially if Dillon Brooks (knee), who's listed as doubtful for the contest, is sidelined as well.",
    "zh": "右腳踝扭傷，週日（美東）對灰熊確定缺陣，連缺第 3 場。"
   },
+  "4348700": {
+   "n": "Goga Bitadze",
+   "when": "2026-12-20T02:47Z",
+   "head": "Bitadze exited Saturday's 99-91 loss to the Hawks with a left shoulder strain and did not return, finishing with four points (2-2 FG), 12 rebounds, one assist and two turnovers in 23 minutes.",
+   "story": "According to Jason Beede of the Orlando Sentinel, Bitadze will be re-evaluated when the team returns to Orlando. For now, he should be considered questionable for Monday's meeting with the Kings, and if he is forced to the sidelines, Nikola Vucevic could get another start.",
+   "zh": "左肩拉傷，週六輸老鷹時提前退場，週一對國王出賽成疑，回奧蘭多後再評估"
+  },
   "4395723": {
    "n": "Keldon Johnson",
    "when": "2026-12-10T16:22Z",
@@ -323,13 +330,6 @@
    "story": "Jackson-Davis suffered a sprained left ankle in Wednesday's loss to the Spurs and will hit the inactive list for at least the next two weeks. Collin Murray-Boyles could see a slight bump in minutes in Jackson-Davis' stead.",
    "zh": "左腳踝扭傷，至少缺陣兩週"
   },
-  "4431690": {
-   "n": "Zeke Nnaji",
-   "when": "2026-12-19T05:11Z",
-   "head": "Nnaji is out for Friday's game against the Heat, per Tomer Azarly of ClutchPoints.com.",
-   "story": "With Nnaji recently acquired by the Clippers in a trade from Denver, his absence means he won't be available for a potential team debut Friday. He hadn't been part of a regular rotation role before the move, so his short-term fantasy impact remains limited.",
-   "zh": "剛被交易到快艇，週五對熱火確定缺陣，首秀延後；原本就不在固定輪值內"
-  },
   "4431823": {
    "n": "Miles McBride",
    "when": "2026-12-18T15:22Z",
@@ -353,10 +353,10 @@
   },
   "4432170": {
    "n": "Isaiah Jackson",
-   "when": "2026-12-19T02:03Z",
-   "head": "Jackson won't return to Friday's game against the Heat due to a head contusion, Tomer Azarly of ClutchPoints.com reports.",
-   "story": "A Giannis Antetokounmpo elbow to the head will end Jackson's evening, and he'll finish with two points on 1-for-2 shooting over three minutes. For now, Jackson should be considered questionable for Sunday's game against the Pacers.",
-   "zh": "Jackson 頭部挫傷（被字母哥手肘擊中），週五對熱火中途退場，週日對溜馬出賽成疑"
+   "when": "2026-12-20T01:36Z",
+   "head": "Jackson (head) is listed as questionable for Sunday's game against the Pacers.",
+   "story": "Jackson took an elbow from Giannis Antetokounmpo during Friday's loss to Miami, and he's now questionable to suit up versus Indiana due to a head contusion. If Jackson is unable to play, Baba Miller and Nick Martinelli could see their roles increased for the 5-21 Clippers.",
+   "zh": "頭部挫傷（被字母哥手肘撞到），週日對溜馬出賽成疑"
   },
   "4432171": {
    "n": "Moses Moody",
@@ -708,6 +708,13 @@
    "story": "Howard will miss a third consecutive contest at the NBA level due to a sprained right knee. His next chance to play will come Tuesday at Golden State.",
    "zh": "右膝扭傷，週六對公牛確定缺陣，已連缺三場，下一個回歸機會是週二對勇士。"
   },
+  "5105854": {
+   "n": "Braden Smith",
+   "when": "2026-12-20T01:08Z",
+   "head": "Smith (shoulder) is listed as questionable for Sunday's game against the Clippers.",
+   "story": "Smith is dealing with a right shoulder strain, putting his status for Sunday's road tilt against the Clippers in jeopardy. If he's unable to play, Andrew Nembhard and T.J. McConnell would be tasked with handling the playmaking duties for Indiana.",
+   "zh": "右肩拉傷，週日對快艇出賽成疑"
+  },
   "5106268": {
    "n": "Nae'Qwan Tomlin",
    "when": "2026-12-14T22:05Z",
@@ -722,6 +729,13 @@
    "story": "Nelson went under the knife during the offseason due to a fractured left ankle, and this second procedure will only push his timeline for a return further into the future. The team has yet to reveal additional information on when the big man is expected to make his NBA debut.",
    "zh": "左腳踝二度手術，沒有復出時間表，距離NBA初登場還有一段時間"
   },
+  "5108024": {
+   "n": "Yanic Konan Niederhauser",
+   "when": "2026-12-20T01:43Z",
+   "head": "Niederhauser (toe) is listed as questionable for Sunday's game against the Pacers.",
+   "story": "Niederhauser is questionable due to right toe injury management, an issue that's sidelined him for a majority of the 2026-27 campaign thus far. However, if he's able to suit up, Niederhauser could earn a significantly larger role due to the potential absence of Isaiah Jackson, who's also listed as questionable after leaving Friday's loss to Miami due to a head contusion.",
+   "zh": "右腳趾傷勢管理，週日對溜馬出賽成疑，本季大部分時間缺陣"
+  },
   "5148538": {
    "n": "Tarik Biberovic",
    "when": "2026-12-19T19:25Z",
@@ -731,10 +745,10 @@
   },
   "5157066": {
    "n": "Johnny Furphy",
-   "when": "2026-12-17T18:23Z",
-   "head": "Furphy (reconditioning) has been ruled out for Thursday's game against Portland.",
-   "story": "Furphy continues to work his way back from a torn ACL suffered in February. The third-year wing played 24 minutes for the G League's Noblesville Boom on Tuesday, suggesting he's progressing toward his season debut.",
-   "zh": "前十字韌帶撕裂後復健（體能重建），週四對拓荒者確定缺陣，接近賽季首秀"
+   "when": "2026-12-20T01:05Z",
+   "head": "Furphy (reconditioning) is listed as questionable for Sunday's game against the Clippers.",
+   "story": "Furphy is questionable to make his season debut on Sunday as he continues to ramp up in his recovery from a torn ACL in February. If he's unable to suit up, his next chance to do so will come Monday against the Lakers.",
+   "zh": "前十字韌帶撕裂（2 月）復健中，週日對快艇出賽成疑，有機會首度登場，否則週一對湖人再看"
   },
   "5164559": {
    "n": "Nate Ament",
