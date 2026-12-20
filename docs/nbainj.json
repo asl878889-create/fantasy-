@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-20T11:11:40.499Z",
- "file": "Injury-Report_2026-12-20_06_00AM.pdf",
- "report": "12/20/26 06:00 AM",
+ "updated": "2026-12-20T19:11:51.386Z",
+ "file": "Injury-Report_2026-12-20_02_00PM.pdf",
+ "report": "12/20/26 02:00 PM",
  "items": {
   "justin champagnie": [
    {
@@ -16,7 +16,7 @@
   "anthony davis": [
    {
     "n": "Anthony Davis",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Mid / Upper Back Spasm",
     "gd": "2026-12-20",
     "mu": "WAS@BKN",
@@ -26,7 +26,7 @@
   "tre johnson": [
    {
     "n": "Tre Johnson",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Knee Contusion / Bone Bruise",
     "gd": "2026-12-20",
     "mu": "WAS@BKN",
@@ -176,7 +176,7 @@
   "jamison battle": [
    {
     "n": "Jamison Battle",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Low Back Tightness",
     "gd": "2026-12-20",
     "mu": "HOU@TOR",
@@ -216,7 +216,7 @@
   "jakob poeltl": [
    {
     "n": "Jakob Poeltl",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Oblique Strain",
     "gd": "2026-12-20",
     "mu": "HOU@TOR",
@@ -226,7 +226,7 @@
   "jamal shead": [
    {
     "n": "Jamal Shead",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Illness",
     "gd": "2026-12-20",
     "mu": "HOU@TOR",
@@ -286,7 +286,7 @@
   "cameron boozer": [
    {
     "n": "Cameron Boozer",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Right Medial Ankle Sprain",
     "gd": "2026-12-20",
     "mu": "PHX@MEM",
@@ -416,7 +416,7 @@
   "davion mitchell": [
    {
     "n": "Davion Mitchell",
-    "st": "Probable",
+    "st": "Available",
     "why": "Bilateral Hamstring Soreness",
     "gd": "2026-12-20",
     "mu": "SAC@MIA",
@@ -426,7 +426,7 @@
   "andrew wiggins": [
    {
     "n": "Andrew Wiggins",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Personal Reasons",
     "gd": "2026-12-20",
     "mu": "SAC@MIA",
@@ -593,6 +593,76 @@
     "tm": "Oklahoma City Thunder"
    }
   ],
+  "rafael castro": [
+   {
+    "n": "Rafael Castro",
+    "st": "Doubtful",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "mouhamed gueye": [
+   {
+    "n": "Mouhamed Gueye",
+    "st": "Out",
+    "why": "Left Foot Fracture",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "jalen johnson": [
+   {
+    "n": "Jalen Johnson",
+    "st": "Out",
+    "why": "Left Ankle Sprain",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "cj mccollum": [
+   {
+    "n": "CJ McCollum",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "asa newell": [
+   {
+    "n": "Asa Newell",
+    "st": "Out",
+    "why": "Left Great Toe Surgery",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "henri veesaar": [
+   {
+    "n": "Henri Veesaar",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
+  "aaron wiggins": [
+   {
+    "n": "Aaron Wiggins",
+    "st": "Out",
+    "why": "Left Achilles Tendinitis / Tendinopathy",
+    "gd": "2026-12-20",
+    "mu": "OKC@ATL",
+    "tm": "Atlanta Hawks"
+   }
+  ],
   "maliq brown": [
    {
     "n": "Maliq Brown",
@@ -736,7 +806,7 @@
   "jalen duren": [
    {
     "n": "Jalen Duren",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Hamstring Tightness / Soreness",
     "gd": "2026-12-20",
     "mu": "DET@BOS",
@@ -756,7 +826,7 @@
   "isaac jones": [
    {
     "n": "Isaac Jones",
-    "st": "Questionable",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-20",
     "mu": "DET@BOS",
@@ -777,7 +847,7 @@
    {
     "n": "Taurean Prince",
     "st": "Out",
-    "why": "Right Knee Arthroscopy",
+    "why": "Right Knee",
     "gd": "2026-12-20",
     "mu": "DET@BOS",
     "tm": "Detroit Pistons"
@@ -866,7 +936,7 @@
   "draymond green": [
    {
     "n": "Draymond Green",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Abdominal Injury Management",
     "gd": "2026-12-20",
     "mu": "GSW@MIL",
@@ -906,7 +976,7 @@
   "gui santos": [
    {
     "n": "Gui Santos",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Pelvic Contusion",
     "gd": "2026-12-20",
     "mu": "GSW@MIL",
@@ -916,7 +986,7 @@
   "nate ament": [
    {
     "n": "Nate Ament",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Lumbar Spine Spasm",
     "gd": "2026-12-20",
     "mu": "GSW@MIL",
@@ -946,7 +1016,7 @@
   "caris levert": [
    {
     "n": "Caris LeVert",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Patellar Tendinopathy",
     "gd": "2026-12-20",
     "mu": "GSW@MIL",
