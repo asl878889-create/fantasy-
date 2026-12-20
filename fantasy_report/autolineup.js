@@ -19,7 +19,10 @@
 //   DISCORD_WEBHOOK_URL 有換人（或送出失敗）時發通知到這個 Discord webhook；沒設就只印出來
 //   AUTOLINEUP_PERIOD   測試用：指定某個比賽日（只能試跑，ESPN 只接受今天的換人）
 //   AUTOLINEUP_CHECK    設成 1：檢查 ESPN cookie 能不能用（讀需要登入的私人聯盟），並發一則 Discord 測試通知
-//   AUTOLINEUP_NEXT     設成 0：不要提早排明天（預設會排：當天照最新消息排，明天先用今年平均排好）
+//   AUTOLINEUP_NEXT     設成 0：只排今天，不提早排之後的日子
+//   AUTOLINEUP_DAYS     提早排幾天：week（預設）＝這個對戰週剩下的每一天（至少排到明天）；數字＝今天之後排幾天（1 就是只排明天）
+//   LINEUP_LOCK_FILE    網站「整週出賽陣容」存的鎖定設定，預設 docs/lineup-lock.json：{"聯盟ID:隊伍ID": {"比賽日": {"球員ID": "start" 或 "bench"}}}
+//                       start＝那天一定排先發（有比賽、沒缺陣才算），bench＝那天一定坐板凳；沒寫的人照預估排
 //   AUTOLINEUP_PICKUP   設成 1：IR 移完有空位時真的去撿自由球員（預設關，只通知會撿誰）
 //   AUTOLINEUP_IR_WINDOW  OUT 的人開打前幾分鐘內才移 IR、撿人，預設 30
 //   AUTOLINEUP_NOW      測試用：假裝現在是這個時間（ISO 字串），只能試跑
@@ -33,6 +36,10 @@ const LEAGUES = (process.env.AUTOLINEUP_LEAGUES || "406470928:1").split(",").map
 const LIVE = process.env.AUTOLINEUP_LIVE === "1";
 const PICKUP = process.env.AUTOLINEUP_PICKUP === "1";
 const IR_WINDOW = (Number(process.env.AUTOLINEUP_IR_WINDOW) || 30) * 60000;
+const DAYS = process.env.AUTOLINEUP_DAYS || "week";
+// 網站「整週出賽陣容」的鎖定設定（網站用 GitHub 存進 repo；排程從網站分支拿最新版）
+const LOCKS = (() => { try { return JSON.parse(fs.readFileSync(process.env.LINEUP_LOCK_FILE || path.resolve(__dirname, "../docs/lineup-lock.json"), "utf8")); } catch (e) { return {}; } })();
+const lockOf = (league, teamId, period, id) => ((((LOCKS[`${league}:${teamId}`] || {})[period]) || {})[id]) || null;
 const NOW = () => (!LIVE && process.env.AUTOLINEUP_NOW ? Date.parse(process.env.AUTOLINEUP_NOW) : Date.now());
 const S2 = process.env.ESPN_S2 || "", SWID = process.env.ESPN_SWID || "";
 const READ = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/" + SEASON;
@@ -41,6 +48,14 @@ const WRITE = "https://lm-api-writes.fantasy.espn.com/apis/v3/games/fba/seasons/
 const BENCH = 12, IR = 13;
 const SLOT = { 0: "PG", 1: "SG", 2: "SF", 3: "PF", 4: "C", 5: "G", 6: "F", 7: "SG/SF", 8: "G/F", 9: "PF/C", 10: "F/C", 11: "UTIL", 12: "板凳", 13: "IR" };
 const TPE = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+// 比賽日的美東日期（例如「週一 12/21」），用那天第一場比賽的開打時間
+const WD = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+function dayLabel(start) {
+  const first = Math.min(...start.values());
+  if (!isFinite(first)) return "";
+  const part = (o) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ...o }).format(new Date(first));
+  return `${WD[["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(part({ weekday: "short" }))]} ${part({ month: "numeric" })}/${part({ day: "numeric" })}`;
+}
 // 名字規則跟 fetch_nbainj.js 一樣
 const normName = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv"].includes(w)).join(" ");
 
@@ -108,9 +123,11 @@ async function siteProj(league, teamId) {
       const proj = CUR.myRoster.map((x) => [x.id, dayProj(x, CUR.period, CUR).proj]);
       // 自由球員的每場預估（撿人用）；算不出來就不給，撿人改用今年平均，不影響原本的排陣容
       for (const x of CUR.fas || []) { try { const v = dayProj(x, CUR.period, CUR).proj; if (isFinite(v)) proj.push([x.id, v]); } catch (e) { /* 略過 */ } }
-      return { period: CUR.period, proj };
+      // 這週之後每一天的每場預估（跟網站「整週出賽陣容」同一套），提早排之後的日子用
+      const byDay = [...(CUR.remaining || []), ...(CUR.nextWeek || [])].filter((p) => p > CUR.period).map((p) => [p, CUR.myRoster.map((x) => [x.id, dayProj(x, p, CUR).proj])]);
+      return { period: CUR.period, proj, byDay };
     });
-    return { period: r.period, proj: new Map(r.proj) };
+    return { period: r.period, proj: new Map(r.proj), byDay: new Map(r.byDay.map(([p, l]) => [p, new Map(l)])) };
   } catch (e) {
     console.error(`打不開網站拿每場預估，改用今年平均：${e.message.split("\n")[0]}`);
     return null;
@@ -209,10 +226,12 @@ async function bestFreeAgent(L, period, start, now, rep, site, roster, posLimits
   return c[0] || null;
 }
 
-async function team(league, teamId, rep, future = false) {
+// ahead：今天之後第幾天（0＝今天）；site：網站的每場預估（整個執行只開一次網站）
+async function team(league, teamId, rep, ahead = 0, site0 = null) {
+  const future = ahead > 0;
   const L = `${READ}/segments/0/leagues/${league}`;
   const st = await get(`${L}?view=mSettings&view=mStatus&view=mTeam`);
-  const period = future ? st.scoringPeriodId + 1 : (Number(process.env.AUTOLINEUP_PERIOD) || st.scoringPeriodId);
+  const period = future ? st.scoringPeriodId + ahead : (Number(process.env.AUTOLINEUP_PERIOD) || st.scoringPeriodId);
   const rs = st.settings.rosterSettings, counts = rs.lineupSlotCounts;
   const teamName = ((st.teams || []).find((t) => t.id === teamId) || {}).name || `隊伍 ${teamId}`;
   const leagueName = st.settings.name || league;
@@ -220,7 +239,8 @@ async function team(league, teamId, rep, future = false) {
   const t = r.teams.find((x) => x.id === teamId);
   if (!t) throw new Error(`聯盟 ${league} 找不到隊伍 ${teamId}`);
   const { start } = await gameTimes(period);
-  const site = future ? null : await siteProj(league, teamId);
+  // 今天用網站今天的每場預估；之後的日子用網站那天的每場預估（DTD 只在今天、明天打折，網站已經算好），網站沒有那天就用今年平均
+  const site = !site0 ? null : !future ? (site0.period === period ? site0 : null) : site0.byDay.has(period) ? { proj: site0.byDay.get(period) } : null;
   const now = NOW();
   // 有些聯盟是「當天第一場開打就全部鎖住」，那種聯盟開打後整天都不能改
   const first = Math.min(...start.values());
@@ -244,6 +264,11 @@ async function team(league, teamId, rep, future = false) {
       why: !game ? "這天沒比賽" : espnOut ? "ESPN 列為缺陣" : off === "Out" ? "官方傷病報告 Out" : "",
     };
     x.value = x.game && !x.out ? Math.max(0, x.proj) : 0; // 今天能上場才有分數
+    x.base = x.value;
+    // 網站上鎖定的人：鎖先發（那天有比賽、沒缺陣才算）一定排上，鎖板凳一定不排
+    x.lock = lockOf(league, teamId, period, p.id);
+    if (x.lock === "start" && x.value > 0) x.value += 1000;
+    if (x.lock === "bench") x.value -= 1000;
     return x;
   });
 
@@ -303,7 +328,7 @@ async function team(league, teamId, rep, future = false) {
   const pool = players.filter((p) => !p.locked && p.slot !== IR && (p.slot === BENCH || slots.some((s) => s.cur === p)));
   if (fa && PICKUP) pool.push(fa); // 撿人有開：撿來的人一起排；沒開就照原本的人排，只通知
 
-  const out = { league, leagueName, teamId, teamName, period, future, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, irNew, pickup, add: null, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
+  const out = { league, leagueName, teamId, teamName, period, future, ahead, day: dayLabel(start) || `比賽日 ${period}`, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, irNew, pickup, add: null, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
   const best = slots.length ? plan(slots, pool) : null;
   if (!best && !irMoves.length && !(fa && PICKUP)) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
 
@@ -311,10 +336,12 @@ async function team(league, teamId, rep, future = false) {
   if (best) {
     const before = slots.reduce((s, x) => s + (x.cur ? x.cur.value : 0), 0);
     const after = best.reduce((s, p) => s + (p ? p.value : 0), 0);
-    out.gain = after - before;
+    out.gain = after - before; // 含鎖定的加減分，違反鎖定一定會換
     if (out.gain >= 0.5 || irMoves.length || (fa && PICKUP)) {
       pool.forEach((p) => newSlot.set(p.id, BENCH));
       best.forEach((p, i) => { if (p) newSlot.set(p.id, slots[i].slot); });
+      out.locks = out.gain >= 500;
+      out.gain = out.gain >= 0.5 ? best.reduce((s, p) => s + (p ? p.base : 0), 0) - slots.reduce((s, x) => s + (x.cur ? x.cur.base : 0), 0) : 0; // 通知寫的是真的預估差
     } else out.gain = 0;
     if (out.gain < 0.5) out.gain = 0;
   }
@@ -384,7 +411,7 @@ async function post(league, body, what) {
 const faLine = (p) => `${p.name}（預估 ${p.proj.toFixed(1)}，${p.src}，${TPE(p.game)} 開打）`;
 
 function describe(res) {
-  const L = [`**${res.teamName}**（${res.leagueName}）${res.future ? "：先排好明天" : ""}`];
+  const L = [`**${res.teamName}**（${res.leagueName}）${res.future ? `：先排好${res.ahead === 1 ? "明天" : ""}（美東 ${res.day}）` : ""}`];
   for (const p of res.ins) {
     const m = res.moves.find((x) => x.p.id === p.id);
     L.push(`⬆️ ${p.name} 上場（${SLOT[m.to]}，預估 ${p.proj.toFixed(1)}），${TPE(p.game)} 開打`);
@@ -393,9 +420,26 @@ function describe(res) {
   for (const m of res.irIn) L.push(`🩹 ${m.p.name} 傷癒移出 IR（到${SLOT[m.to]}）`);
   for (const m of res.irOut) L.push(`🏥 ${m.p.name} 移進 IR（ESPN 列為 OUT${m.p.game ? `，${TPE(m.p.game)} 開打` : ""}）`);
   if (res.add) L.push(`➕ 撿 ${faLine(res.add.p)}，${res.add.to === BENCH ? "先放板凳" : `排上場（${SLOT[res.add.to]}）`}`);
-  for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.why || `預估 ${f1(p.proj)}，比換上的人低`}）`);
-  if (res.gain) L.push(`${res.future ? "明天" : "今天"}預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
+  for (const p of res.outs) L.push(`⬇️ ${p.name} 下板凳（${p.lock === "bench" ? "你在網站鎖板凳" : p.why || `預估 ${f1(p.proj)}，比換上的人低`}）`);
+  if (res.locks) L.push("🔒 照你在網站鎖定的人排");
+  if (res.gain) L.push(`${res.future ? "那天" : "今天"}預估多拿 ${f1(res.gain)} fpts（${res.src}）`);
   return L.join("\n");
+}
+
+// 今天之後要先排的日子（幾天後）：這個對戰週剩下的每一天，至少排到明天；AUTOLINEUP_DAYS 是數字就排那麼多天
+async function futureDays(league) {
+  if (DAYS !== "week") return Array.from({ length: Math.max(0, Math.min(14, Number(DAYS) || 0)) }, (_, i) => i + 1);
+  const st = await get(`${READ}/segments/0/leagues/${league}?view=mStatus`);
+  const today = st.scoringPeriodId;
+  // 對戰週是美東週一到週日（ESPN 的 matchupPeriods 沒有列比賽日），用任一場比賽的日期推出今天是星期幾
+  const sch = await get(`${READ}?view=proTeamSchedules_wl`);
+  let anchor = null;
+  for (const t of sch.settings.proTeams) for (const [p, g] of Object.entries(t.proGamesByScoringPeriod || {})) if (g && g.length && !anchor) anchor = { p: Number(p), date: g[0].date };
+  if (!anchor) return [1];
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" }).format(new Date(anchor.date)));
+  const w = (((wd + today - anchor.p) % 7) + 7) % 7; // 今天星期幾（0＝週日）
+  const n = w === 0 ? 7 : 7 - w; // 排到這週日；今天就是週日的話排下一整週
+  return Array.from({ length: n }, (_, i) => i + 1);
 }
 
 async function discord(text) {
@@ -424,12 +468,20 @@ async function checkLogin() {
   if (LIVE && !S2) throw new Error("要真的送出，需要設定 ESPN_S2 和 ESPN_SWID");
   const rep = officialReport();
   const msgs = [], log = [];
-  for (const { league, team: tid } of LEAGUES) for (const future of NEXT && !process.env.AUTOLINEUP_PERIOD ? [false, true] : [false]) {
+  for (const { league, team: tid } of LEAGUES) {
+    // 要排哪幾天：今天，加上這個對戰週剩下的每一天（至少排到明天）
+    let aheads = [0];
+    if (NEXT && !process.env.AUTOLINEUP_PERIOD) {
+      try { aheads = aheads.concat(await futureDays(league)); } catch (e) { aheads.push(1); }
+    }
+    const site = await siteProj(league, tid); // 整個執行只開一次網站，每一天都用它的每場預估
+    for (const ahead of aheads) {
+    const future = ahead > 0;
     try {
-      // 明天：官方傷病報告是今天比賽的，不拿來用，只看 ESPN 的傷病標記
-      const res = await team(league, tid, future ? null : rep, future);
-      if (STATE.fails) delete STATE.fails[`readfail:${league}:${tid}:${future ? 1 : 0}`];
-      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}${future ? "（明天，先排）" : ""}（預估來源：${res.src}；${res.size}）`);
+      // 之後的日子：官方傷病報告是今天比賽的，不拿來用，只看 ESPN 的傷病標記
+      const res = await team(league, tid, future ? null : rep, ahead, site);
+      if (STATE.fails) delete STATE.fails[`readfail:${league}:${tid}:${ahead}`];
+      log.push(`[${res.leagueName} / ${res.teamName}] 比賽日 ${res.period}${future ? `（美東 ${res.day}，先排）` : ""}（預估來源：${res.src}；${res.size}）`);
       res.bad.forEach((p) => log.push(`  先發 ${p.name}（${SLOT[p.slot]}）：${p.why || "不能上場"}`));
       for (const p of res.irBlocked || []) {
         log.push(`  ⚠️ ${p.name} 在 IR 但已經沒被列 OUT，名單滿了要丟人才能移出來（只通知）`);
@@ -457,7 +509,8 @@ async function checkLogin() {
       if (!res.moves.length && !res.add) { log.push("  " + (res.note || "不用換")); continue; }
       res.moves.forEach((m) => log.push(`  ${m.p.name}（預估 ${m.p.proj.toFixed(1)}）：${SLOT[m.from]} → ${SLOT[m.to]}`));
       if (res.add) log.push(`  撿 ${res.add.p.name}（預估 ${res.add.p.proj.toFixed(1)}）：自由球員 → ${SLOT[res.add.to]}`);
-      if (res.gain) log.push(`  ${future ? "明天" : "今天"}預估多拿 ${res.gain.toFixed(1)} fpts`);
+      if (res.locks) log.push("  照網站鎖定的人排");
+      if (res.gain) log.push(`  ${future ? "那天" : "今天"}預估多拿 ${res.gain.toFixed(1)} fpts`);
       if (LIVE) {
         if (!res.add) { await submit(res); log.push("  ✅ 已送出"); }
         else {
@@ -478,15 +531,16 @@ async function checkLogin() {
       }
       else log.push("  （試跑，沒有送出）");
     } catch (e) {
-      log.push(`[${league}:${tid}${future ? " 明天" : ""}] ❌ ${e.message}`);
+      log.push(`[${league}:${tid}${future ? ` 第 ${ahead} 天後` : ""}] ❌ ${e.message}`);
       // 只是讀資料被 ESPN 擋（重試後還是不行）：10 分鐘後會再跑，連續兩次都讀不到才通知；送出換人失敗一定通知
-      const fk = `readfail:${league}:${tid}:${future ? 1 : 0}`, readFail = e.message.startsWith("讀取 ESPN 失敗");
+      const fk = `readfail:${league}:${tid}:${ahead}`, readFail = e.message.startsWith("讀取 ESPN 失敗");
       if (LIVE && readFail) { STATE.fails = STATE.fails || {}; STATE.fails[fk] = (STATE.fails[fk] || 0) + 1; }
-      const ek = `err:${league}:${tid}:${future ? 1 : 0}:${new Date().toISOString().slice(0, 10)}:${e.message.slice(0, 80)}`;
+      const ek = `err:${league}:${tid}:${ahead}:${new Date().toISOString().slice(0, 10)}:${e.message.slice(0, 80)}`;
       if (LIVE && !readFail && STATE.notified[ek]) continue; // 同一隊同一個錯誤一天只通知一次
       if (LIVE && !readFail) STATE.notified[ek] = Date.now();
-      if (LIVE && (!readFail || STATE.fails[fk] >= 2)) msgs.push(`❌ **自動換人失敗**（聯盟 ${league}${future ? "，先排明天" : ""}）：${e.message}`);
+      if (LIVE && (!readFail || STATE.fails[fk] >= 2)) msgs.push(`❌ **自動換人失敗**（聯盟 ${league}${future ? `，先排 ${ahead} 天後` : ""}）：${e.message}`);
       continue;
+    }
     }
   }
   const text = log.join("\n");
