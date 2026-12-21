@@ -17,7 +17,7 @@ async function page(p) {
       const r = await fetch(HOST + p, { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "accept-language": "en-US,en;q=0.9" } });
       const t = await r.text();
       if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, p.replace(/[^a-z0-9]+/gi, "_").slice(0, 120) + ".html"), t); }
-      if (r.ok) return (LAST = t);
+      if (r.ok) return (LAST = t.replace(/&#x2F;|&#47;/gi, "/").replace(/&amp;/g, "&"));
       if (r.status < 500 && r.status !== 429) throw new Error(`${p} 回應 ${r.status}`);
     } catch (e) { if (i === 2) throw e; }
     await sleep(3000 * (i + 1));
