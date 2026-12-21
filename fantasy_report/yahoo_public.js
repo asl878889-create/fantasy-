@@ -9,7 +9,7 @@ const MY = process.env.YAHOO_MY_TEAM || "";
 const HOST = "https://basketball.fantasysports.yahoo.com";
 const LK = `y.l.${LID}`, tkey = (n) => `${LK}.t.${n}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let nGet = 0;
+let nGet = 0, LAST = "";
 async function page(p) {
   await sleep(nGet++ ? 800 : 0);
   for (let i = 0; i < 3; i++) {
@@ -17,7 +17,7 @@ async function page(p) {
       const r = await fetch(HOST + p, { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "accept-language": "en-US,en;q=0.9" } });
       const t = await r.text();
       if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, p.replace(/[^a-z0-9]+/gi, "_").slice(0, 120) + ".html"), t); }
-      if (r.ok) return t;
+      if (r.ok) return (LAST = t);
       if (r.status < 500 && r.status !== 429) throw new Error(`${p} 回應 ${r.status}`);
     } catch (e) { if (i === 2) throw e; }
     await sleep(3000 * (i + 1));
@@ -26,7 +26,7 @@ async function page(p) {
 const txt = (h) => String(h || "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/\s+/g, " ").trim();
 const rows = (h) => (h.match(/<tr[\s>][\s\S]*?<\/tr>/gi) || []);
 const cells = (r) => (r.match(/<t[dh][\s>][\s\S]*?<\/t[dh]>/gi) || []).map(txt);
-const fail = (m) => { throw new Error(m + (DUMP ? `（原始網頁存在 ${DUMP}）` : "（設 YAHOO_DUMP 可以存原始網頁）")); };
+const fail = (m) => { if (process.env.YAHOO_DEBUG !== "0") console.log("---- 最後一頁的文字（除錯用）----\n" + txt(LAST).slice(0, Number(process.env.YAHOO_DEBUG_LEN || 8000))); throw new Error(m + (DUMP ? `（原始網頁存在 ${DUMP}）` : "（設 YAHOO_DUMP 可以存原始網頁）")); };
 
 // 類別名稱 → Yahoo stat_id（跟官方 API 一樣，網站的 YSTAT 認得）
 const CAT = { "FG%": "5", "FT%": "8", "3PTM": "10", "PTS": "12", "REB": "15", "AST": "16", "ST": "17", "STL": "17", "BLK": "18", "TO": "19", "3PT%": "11", "OREB": "13", "DREB": "14", "FGM": "4", "FTM": "7", "A/T": "20", "DD": "27", "TD": "28" };
