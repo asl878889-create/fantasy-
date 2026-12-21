@@ -37,6 +37,32 @@ s = s.replace('["熱度", "ESPN 持有率",', '["熱度", "Yahoo 持有率",')
 s = re.sub(r"^const CHANGES = \[\[.*\]\];$", lambda m: 'const CHANGES = [["Yahoo 類別盟版\\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];', s, count=1, flags=re.M)
 # 插在最後一行啟動之前（同名函式後面的會蓋掉前面的）
 R("authInit().then(run);\n</script>", blk + "\nauthInit().then(run);\n</script>")
+# ===== 9cat：把 fpts 想法的卡片換成 9 類的（yahoo_cat9.js）=====
+def cut(a, b, new):
+    global s
+    i = s.index(a); j = s.index(b, i); s = s[:i] + new + s[j:]
+cut('<div class="pane" id="p11">', '\n\n  <div class="pane" id="p1">', '<div class="pane" id="p11">${strategyCard(D, A)}${weekLineupCard(D)}${c9AddCard(D, A)}${c9NextCard(D, A)}</div>')
+cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${c9RosterCard(D, A)}</div>')
+cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9FaCard(D, A)}</div>')
+R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
+R('<button type="button" data-k="pow">陣容實力</button><button type="button" data-k="hot">近 7 天</button><button type="button" data-k="pf">總得分</button>', "")
+i = s.index('<div class="lgp"><small>陣容實力 ${r0(l.power)}</small>'); j = s.index("</div>", i) + 6
+s = s[:i] + '<div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div>' + s[j:]
+R("<b>${f1(x.avg)}</b>${one", "<b>${esc(c9Top(x.id))}</b>${one")
+R("${keepAdvice(x, hit.team)}${bounceBox(x)}", "")
+R("  const ov = x ? `", "  const ov = x ? c9PlayerBlock(x) + `")
+R("formCard + barsCard + `", "c9Logs(logs, vs) + `")
+R("const volTag = (id) => {", 'const volTag = (id) => { if (Y) return "";')
+R("function teamReport(v, D, views) {", "function teamReportBase(v, D, views) {")
+for k in ["x.avg", "x.last7", "x.last15", "x.lastYear", "f.avg", "x.proj"]: s = s.replace("f1(" + k + ")", "zf(" + k + ")")
+s = re.sub(r"(?<![A-Za-z])(FPTS|Fpts)(?![A-Za-z(])", "9cat 值", s)
+s = s.replace("</style>", """.c9t{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.c9t th,.c9t td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}.c9t th{font-weight:600;color:var(--muted)}.c9t td i{display:block;font-style:normal;font-size:10px;opacity:.6}
+.c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
+.c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
+.c9tag{display:inline-block;font-size:12px;margin:2px 6px 0 0}.c9tag.up{color:#3ddc84}.c9tag.down{color:#ff6b57}.c9sum{margin:8px 0}.c9li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:4px 0}.c9li small{color:var(--muted)}.c9pc{margin-bottom:10px}#modal .pline,#modal .g6fold{display:none}
+</style>""", 1)
+blk9 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yahoo_cat9.js"), encoding="utf-8").read()
+R("authInit().then(run);\n</script>", blk9 + "\nauthInit().then(run);\n</script>")
 # 放在 docs/yahoo/：圖檔用上一層的；上面的「Yahoo」按鈕換成回 ESPN 的「ESPN」
 for a in ['href="favicon.png"', 'href="apple-touch-icon.png"']: s = s.replace(a, a.replace('="', '="../'))
 s = s.replace('src="pg-', 'src="../pg-')

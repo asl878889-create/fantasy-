@@ -1,0 +1,150 @@
+// =====================================================================
+// 9cat 專用卡片（由 tools/patch.py 插入 Yahoo 頁；ESPN 頁不受影響）
+// 球員看 9 類每場數字和強弱（z 分數，命中率看出手數），隊伍看 9 類全聯盟排名，
+// 換人看會多贏或少輸哪幾類，不再用 fpts 的想法。
+// 「9cat 值」＝9 類各自比聯盟有上場球員高多少（標準差）加總，0 是平均。
+// =====================================================================
+const zf = (v) => { if (v == null || !isFinite(v)) return "-"; const z = (v - 25) / 3.5; return (z >= 0 ? "+" : "−") + Math.abs(z).toFixed(1); };
+const c9zf = (z) => z == null || !isFinite(z) ? "-" : (z >= 0 ? "+" : "−") + Math.abs(z).toFixed(1);
+const c9Line = (id, w) => { const e = CUR_E[id] || {}; return w === 15 ? (e._cat15 || null) : (e._cat || null); };
+const c9ZOf = (id, w) => { const l = c9Line(id, w); return l && CATM ? catZ(l) : null; };
+const c9Sum = (z) => z ? Object.values(z).reduce((a, b) => a + b, 0) : null;
+const c9Val = (c, v) => Array.isArray(v) ? (v[1] > 0 ? (c.def.ratio ? (v[0] / v[1]).toFixed(2) : (v[0] / v[1]).toFixed(3).replace(/^0/, "")) : "-") : (Math.round(v * 10) / 10).toFixed(1);
+const c9Cls = (z) => z == null ? "" : z >= 0.8 ? "c9g2" : z >= 0.3 ? "c9g1" : z <= -0.8 ? "c9r2" : z <= -0.3 ? "c9r1" : "";
+const c9Head = () => CATM.cats.map((c) => `<th class="n">${esc(c.abbr)}</th>`).join("");
+function c9Cells(id, w) {
+  const l = c9Line(id, w); if (!l || !CATM) return CATM.cats.map(() => '<td class="n sub">-</td>').join("");
+  const z = catZ(l); return CATM.cats.map((c) => `<td class="n ${c9Cls(z[c.id])}">${c9Val(c, l[c.id])}${c.def.pct && !c.def.ratio ? `<i>${(l[c.id][1] || 0).toFixed(1)}</i>` : ""}</td>`).join("");
+}
+function c9Top(id, n = 2) { const z = c9ZOf(id); if (!z) return "-"; return CATM.cats.filter((c) => z[c.id] >= 0.5).sort((a, b) => z[b.id] - z[a.id]).slice(0, n).map((c) => c.abbr).join(" ") || "沒有特別強"; }
+function c9Tags(id, w) {
+  const z = c9ZOf(id, w); if (!z) return '<span class="sub">ESPN 沒有他的數據</span>';
+  const up = CATM.cats.filter((c) => z[c.id] >= 0.5).sort((a, b) => z[b.id] - z[a.id]).slice(0, 3), dn = CATM.cats.filter((c) => z[c.id] <= -0.5).sort((a, b) => z[a.id] - z[b.id]).slice(0, 2);
+  return `${up.map((c) => `<span class="c9tag up">${esc(c.abbr)}</span>`).join("")}${dn.map((c) => `<span class="c9tag down">${esc(c.abbr)}</span>`).join("")}` || '<span class="sub">各類都普通</span>';
+}
+const c9Seg = (k) => `<div class="c9seg" role="group"><button type="button" class="on" onclick="c9W(this,0)">今年</button><button type="button" onclick="c9W(this,15)">近 15 天</button></div>`;
+window.c9W = (b, w) => { const s = b.closest("section"); s.querySelectorAll(".c9seg button").forEach((x) => x.classList.toggle("on", x === b)); s.querySelectorAll("[data-c9w]").forEach((e) => { e.hidden = Number(e.dataset.c9w) !== w; }); };
+
+// 每隊 9 類：照 9cat 值挑能上場的人數（先發格數）相加的每場數字，算全聯盟排名
+let C9T = null, C9T_D = null;
+function c9Teams(D) {
+  if (C9T && C9T_D === D) return C9T;
+  const val = {}, rank = {};
+  for (const t of D.teams) {
+    const ros = (D.rosters[t.id] || []).filter((x) => !x.out && x.lineupSlot !== IR).map((x) => ({ x, z: c9Sum(c9ZOf(x.id)) })).filter((o) => o.z != null).sort((a, b) => b.z - a.z).slice(0, D.seats.length);
+    const s = {}; for (const c of CATM.cats) s[c.id] = c.def.pct ? [0, 0] : 0;
+    for (const { x } of ros) { const l = c9Line(x.id); for (const c of CATM.cats) { if (c.def.pct) { s[c.id][0] += l[c.id][0]; s[c.id][1] += l[c.id][1]; } else s[c.id] += l[c.id]; } }
+    val[t.id] = {}; for (const c of CATM.cats) val[t.id][c.id] = c.def.pct ? (s[c.id][1] ? s[c.id][0] / s[c.id][1] : 0) : s[c.id];
+    rank[t.id] = {};
+  }
+  for (const c of CATM.cats) [...D.teams].sort((a, b) => (val[b.id][c.id] - val[a.id][c.id]) * (c.hi ? 1 : -1)).forEach((t, i) => { rank[t.id][c.id] = i + 1; });
+  C9T = { val, rank }; C9T_D = D; return C9T;
+}
+const c9RkCls = (r, n) => r <= Math.ceil(n / 3) ? "c9g1" : r > n - Math.ceil(n / 3) ? "c9r1" : "";
+function c9StrongWeak(D, tid) {
+  const R = c9Teams(D).rank[tid], n = D.teams.length, cs = [...CATM.cats].sort((a, b) => R[a.id] - R[b.id]);
+  return { strong: cs.filter((c) => R[c.id] <= Math.ceil(n / 3)), weak: cs.filter((c) => R[c.id] > n - Math.ceil(n / 3)).reverse(), R, n };
+}
+// 你需要的類別：全聯盟排名後段，或本週拉鋸（贏的機率 25%～75%）
+function c9Needs(D, A) {
+  const { R, n } = c9StrongWeak(D, D.me.id), toss = new Set(((A.cat && A.cat.rows) || []).filter((r) => r.pw + r.pt / 2 >= 0.25 && r.pw + r.pt / 2 <= 0.75).map((r) => r.c.id));
+  // 拚得到的類別：本週拉鋸的，加上全聯盟排名中後段但不是墊底（墊底的可能是放棄的類別），最多 4 類
+  return CATM.cats.filter((c) => toss.has(c.id) || (R[c.id] > n / 3 && R[c.id] <= Math.ceil(n * 0.8))).sort((a, b) => (toss.has(b.id) - toss.has(a.id)) || R[b.id] - R[a.id]).slice(0, 4);
+}
+const c9Fit = (id, needs) => { const z = c9ZOf(id); if (!z) return null; const ns = new Set(needs.map((c) => c.id)); return CATM.cats.reduce((s, c) => s + z[c.id] * (ns.has(c.id) ? 1 : 0.3), 0); };
+const c9Name = (x) => `<span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(noDot(x.name).length > 16 ? noDot(x.name).replace(/^(\S)\S*\s+/, "$1. ") : noDot(x.name))}</span>`;
+const c9Inj = (x) => x.injury && x.injury !== "ACTIVE" && x.injury !== "NORMAL" ? ` <span class="pill">${esc(INJURY[x.injury] || x.injury)}</span>` : "";
+const c9Games = (D, x) => D.remaining.filter((p) => x.games && x.games.has(p)).length;
+
+// ---------- 陣容 9 類 ----------
+function c9RosterCard(D, A) {
+  const ORD = { 0: 0, 1: 1, 5: 2, 2: 3, 3: 4, 6: 5, 4: 6, 11: 7, 12: 8, 13: 9 };
+  const ros = [...D.myRoster].sort((a, b) => (ORD[a.lineupSlot] ?? 8) - (ORD[b.lineupSlot] ?? 8) || (b.avg || 0) - (a.avg || 0));
+  const { strong, weak, R, n } = c9StrongWeak(D, D.me.id);
+  const tbl = (w) => `<div class="scroll" data-c9w="${w}"${w ? " hidden" : ""}><table class="c9t"><tr><th>位置</th><th>球員</th><th class="n">9cat 值</th><th class="n">本週</th>${c9Head()}</tr>
+    ${ros.map((x) => `<tr${x.lineupSlot === IR ? ' class="c9ir"' : ""}><td class="slot">${esc(SLOT_LABEL[x.lineupSlot] || "")}</td><td class="c9nm">${c9Name(x)}${c9Inj(x)}</td><td class="n big">${c9zf(c9Sum(c9ZOf(x.id, w)))}</td><td class="n">${c9Games(D, x)} 場</td>${c9Cells(x.id, w)}</tr>`).join("")}
+    <tr class="c9rk"><td colspan="4">全隊排名（${n} 隊）</td>${CATM.cats.map((c) => `<td class="n ${c9RkCls(R[c.id], n)}">${R[c.id]}</td>`).join("")}</tr></table></div>`;
+  return `<section class="card"><h2>陣容 9 類 <small>每場平均</small></h2>${c9Seg()}${tbl(0)}${tbl(15)}
+    <p class="c9sum">強項 <b class="up">${strong.map((c) => c.abbr).join("、") || "沒有"}</b>　弱項 <b class="down">${weak.map((c) => c.abbr).join("、") || "沒有"}</b></p>
+    <details class="notefold"><summary>ⓘ 說明</summary><p class="note">綠＝這類比聯盟平均強、紅＝弱，命中率看出手數：投得多又準才算強，投得多又不準拖得最多（小字是每場出手）。9cat 值＝9 類各自比聯盟有上場球員高多少加總，0 是平均。全隊排名用能上場人數挑 9cat 值最高的人，相加每場數字和全聯盟比。</p></details></section>`;
+}
+
+// ---------- 自由球員 9 類 ----------
+function c9FaCard(D, A) {
+  const needs = c9Needs(D, A), lim = weeklyLimit(D);
+  const fas = D.fas.filter((x) => c9Line(x.id)).map((x) => ({ x, z: c9Sum(c9ZOf(x.id)), fit: c9Fit(x.id, needs) }));
+  const row = (o, w) => `<tr><td class="c9nm">${c9Name(o.x)}${wvTag(o.x)}${c9Inj(o.x)}<small>${esc(o.x.pos || "")} · ${esc(o.x.team || "")}</small></td><td class="n big">${c9zf(c9Sum(c9ZOf(o.x.id, w)))}</td><td class="n">${c9zf(o.fit)}</td><td class="n">${c9Games(D, o.x)} 場</td>${c9Cells(o.x.id, w)}</tr>`;
+  const tbl = (list, w) => `<div class="scroll" data-c9w="${w}"${w ? " hidden" : ""}><table class="c9t"><tr><th>球員</th><th class="n">9cat 值</th><th class="n">補需要</th><th class="n">本週</th>${c9Head()}</tr>${list.map((o) => row(o, w)).join("")}</table></div>`;
+  const byFit = [...fas].sort((a, b) => b.fit - a.fit).slice(0, 12), byZ = [...fas].sort((a, b) => b.z - a.z).slice(0, 20);
+  return `<section class="card"><h2>自由球員 9 類 <small>本週已加 ${A.adds} 人${lim ? ` / 上限 ${lim} 人` : ""}</small></h2>
+    <p class="c9sum">你需要 <b class="warn-t">${needs.map((c) => c.abbr).join("、") || "沒有特別缺"}</b><small>（本週拉鋸，或全聯盟排名中後段、還拚得上來的類別）</small></p>${c9Seg()}
+    <div class="tmsec">最補你需要的</div>${tbl(byFit, 0)}${tbl(byFit, 15)}
+    <div class="tmsec">9cat 值最高</div>${tbl(byZ, 0)}${tbl(byZ, 15)}
+    <details class="notefold"><summary>ⓘ 說明</summary><p class="note">補需要＝你需要的類別照他的強弱全算，其他類別只算三成：補你缺的類別又不太拖其他類的人排前面。名字旁的 W 是還在 waiver。顏色和 9cat 值的意思跟陣容 9 類一樣。</p></details></section>`;
+}
+
+// ---------- 長期換人（取代補強建議）----------
+function c9AddCard(D, A) {
+  const needs = c9Needs(D, A), drop = A.drop || A.worst; if (!drop || !c9Line(drop.id)) return "";
+  const zd = c9ZOf(drop.id), base = c9Fit(drop.id, needs);
+  const cand = D.fas.filter((x) => !x.out && c9Line(x.id) && posOk(x, drop, D.myRoster)).map((x) => ({ x, z: c9ZOf(x.id), g: c9Fit(x.id, needs) - base })).filter((o) => o.g > 0.5).sort((a, b) => b.g - a.g).slice(0, 4);
+  const diff = (z) => { const up = CATM.cats.filter((c) => z[c.id] - zd[c.id] >= 0.4), dn = CATM.cats.filter((c) => z[c.id] - zd[c.id] <= -0.4);
+    return `${up.map((c) => `<span class="c9tag up">+${esc(c.abbr)}</span>`).join("")}${dn.map((c) => `<span class="c9tag down">−${esc(c.abbr)}</span>`).join("")}`; };
+  return `<section class="card"><h2>長期換人 <small>換掉 9cat 值最低的 ${esc(drop.name)}</small></h2>
+    ${cand.length ? cand.map((o) => `<div class="todo"><span class="tag ok">撿人</span><div><b>撿 ${c9Name(o.x)}${wvTag(o.x)}${c9Inj(o.x)}、丟 ${c9Name(drop)}</b><div>${diff(o.z)}<small class="sub"> 補需要 ${c9zf(o.g)}・本週 ${c9Games(D, o.x)} 場</small></div></div></div>`).join("")
+      : `<p class="sub">目前沒有自由球員能明顯補你需要的類別（${needs.map((c) => c.abbr).join("、") || "-"}），${esc(drop.name)} 先留著。</p>`}
+    <details class="notefold"><summary>ⓘ 說明</summary><p class="note">綠色是換了之後每場明顯變強的類別、紅色是變弱的類別；補需要＝你需要的類別全算、其他算三成，比原本的人多多少。丟人是永久的，自己決定。</p></details></section>`;
+}
+
+// ---------- 下週準備（逐類別）----------
+function c9NextCard(D, A) {
+  if (!A.next || !A.next.cat) return "";
+  const r = A.next.cat;
+  const fas = (A.next.fas || []).slice(0, 5);
+  return `<section class="card"><h2>下週準備 <small>對手：${esc(A.next.opp.name)}</small></h2>
+    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，勝率 ${catPct(r.win)}</p>
+    <div class="scroll"><table class="c9t"><tr><th>類別</th><th class="n">你</th><th class="n">對手</th><th class="n">贏的機率</th></tr>
+    ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div>
+    ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
+}
+
+// ---------- 聯盟 9 類排名 ----------
+function c9LeagueCard(D, A) {
+  const T = c9Teams(D), n = D.teams.length, avg = (t) => CATM.cats.reduce((s, c) => s + T.rank[t.id][c.id], 0) / CATM.cats.length;
+  const ts = [...D.teams].sort((a, b) => avg(a) - avg(b));
+  return `<section class="card"><h2>9 類全聯盟排名 <small>能上場的人每場相加</small></h2><div class="scroll"><table class="c9t"><tr><th>隊伍</th><th class="n">平均</th>${c9Head()}</tr>
+    ${ts.map((t) => `<tr class="${t.id === D.me.id ? "c9me" : t.id === (D.opp && D.opp.id) ? "c9op" : ""}"><td class="c9nm">${esc(shortTeam(t.name))}</td><td class="n">${f1(avg(t))}</td>${CATM.cats.map((c) => `<td class="n ${c9RkCls(T.rank[t.id][c.id], n)}">${T.rank[t.id][c.id]}</td>`).join("")}</tr>`).join("")}</table></div>
+    <p class="note">數字是第幾名，綠＝前三分之一、紅＝後三分之一。拿來看誰跟你強弱互補，適合談交易。</p></section>`;
+}
+const c9TeamLine = (D, tid) => { const { strong, weak } = c9StrongWeak(D, tid); return `強 ${strong.slice(0, 3).map((c) => c.abbr).join(" ") || "-"}・弱 ${weak.slice(0, 3).map((c) => c.abbr).join(" ") || "-"}`; };
+
+// ---------- 球員卡：9 類區塊、逐場 9 類 ----------
+function c9PlayerBlock(x) {
+  if (!x || !CATM) return "";
+  const rows = [[0, "今年"], [15, "近 15 天"]].filter(([w]) => c9Line(x.id, w));
+  if (!rows.length) return "";
+  return `<div class="c9pc"><div class="scroll"><table class="c9t"><tr><th></th><th class="n">9cat 值</th>${c9Head()}</tr>${rows.map(([w, k]) => `<tr><td>${k}</td><td class="n big">${c9zf(c9Sum(c9ZOf(x.id, w)))}</td>${c9Cells(x.id, w)}</tr>`).join("")}</table></div><p class="c9sum">${c9Tags(x.id)}</p></div>`;
+}
+function c9Logs(logs, vs) {
+  if (!logs || !logs.length) return '<p class="sub">讀不到這位球員最近的比賽紀錄。</p>';
+  const S = (st, k) => Number(st.stats[k]) || 0;
+  return `<div class="tmsec">最近 ${logs.length} 場</div><div class="scroll"><table class="c9t"><tr><th>日期</th><th>對手</th><th class="n">9cat 值</th><th class="n">分鐘</th><th class="n">FG</th><th class="n">FT</th><th class="n">3PTM</th><th class="n">PTS</th><th class="n">REB</th><th class="n">AST</th><th class="n">ST</th><th class="n">BLK</th><th class="n">TO</th></tr>
+    ${logs.map((st) => { const [d, o] = vs(st), l = catLine(st.stats, 1), z = l ? c9Sum(catZ(l)) : null;
+      return `<tr><td>${d}</td><td>${esc(o)}</td><td class="n ${c9Cls(z / 3)}">${c9zf(z)}</td><td class="n">${Math.round(S(st, "40"))}</td><td class="n">${S(st, "13")}/${S(st, "14")}</td><td class="n">${S(st, "15")}/${S(st, "16")}</td><td class="n">${S(st, "17")}</td><td class="n">${S(st, "0")}</td><td class="n">${S(st, "6")}</td><td class="n">${S(st, "3")}</td><td class="n">${S(st, "2")}</td><td class="n">${S(st, "1")}</td><td class="n">${S(st, "11")}</td></tr>`; }).join("")}</table></div>`;
+}
+
+// ---------- 隊伍卡：改成 9 類 ----------
+function teamReport(v, D, views) {
+  const r = teamReportBase(v, D, views);
+  if (!CATM) return r;
+  const { strong, weak, R, n } = c9StrongWeak(D, v.t.id);
+  r.judge = `9 類全聯盟排名：強項 ${strong.map((c) => `${c.abbr} 第 ${R[c.id]}`).join("、") || "沒有"}；弱項 ${weak.map((c) => `${c.abbr} 第 ${R[c.id]}`).join("、") || "沒有"}。`;
+  r.cards = [...strong.slice(0, 2).map((c) => ({ c: "ok", h: "強項", b: `${c.abbr} 第 ${R[c.id]}`, s: `${n} 隊` })), ...weak.slice(0, 2).map((c) => ({ c: "bad", h: "弱項", b: `${c.abbr} 第 ${R[c.id]}`, s: `${n} 隊` }))];
+  if (v.t.id !== D.me.id) {
+    const M = c9Teams(D).rank[D.me.id], better = CATM.cats.filter((c) => M[c.id] < R[c.id]), worse = CATM.cats.filter((c) => M[c.id] > R[c.id]);
+    r.toYou = `跟你比，你在 ${better.map((c) => c.abbr).join("、") || "沒有一類"} 比較強，${worse.map((c) => c.abbr).join("、") || "沒有一類"} 比較弱（照全聯盟排名）。`;
+    r.tcards = [{ c: better.length >= 5 ? "ok" : better.length <= 4 ? "bad" : "", h: "9 類對比", b: `你強 ${better.length} 類`, s: `弱 ${worse.length} 類` }];
+  } else { r.toYou = ""; r.tcards = []; }
+  return r;
+}
+function trendCard() { return ""; }
