@@ -90,8 +90,8 @@ function parseMatchStats(h) {
       const tid = (r.match(new RegExp(`/nba/${LID}/(\\d+)"`)) || [])[1]; if (!tid) continue;
       const c = cells(r), off = c.length - head.length, s = {};
       head.forEach((k, i) => { const v = c[i + off]; if (v == null || v === "-" || v === "") return; k = k.replace(/\*$/, "");
-        if (/^(FG|FT)M\/A$/.test(k)) { const [m, a] = v.split("/").map(Number); if (k[1] === "G") { s["4"] = m; s["3"] = a; } else { s["7"] = m; s["6"] = a; } }
-        else if (CAT[k]) s[CAT[k]] = Number(v.replace(/^\./, "0.")); });
+        if (/^(FG|FT)M\/A$/.test(k)) { const [m, a] = v.split("/").map(Number); if (!isFinite(m) || !isFinite(a)) return; if (k[1] === "G") { s["4"] = m; s["3"] = a; } else { s["7"] = m; s["6"] = a; } }
+        else if (CAT[k] && isFinite(Number(v.replace(/^\./, "0.")))) s[CAT[k]] = Number(v.replace(/^\./, "0.")); });
       if (Object.keys(s).length) res[tkey(tid)] = s;
     }
     if (Object.keys(res).length) break;

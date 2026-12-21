@@ -5968,7 +5968,9 @@ async function yBuild() {
   // 名字對到 ESPN 球員
   const pl = await espnGet(`${BASE}/players?view=players_wl`, { filterActive: { value: true } });
   const byName = new Map(); for (const p of pl) { const k = yNorm(p.fullName); (byName.get(k) || byName.set(k, []).get(k)).push(p); }
-  const espnIdOf = (p) => { if (p.espn_id) return Number(p.espn_id); const c = byName.get(yNorm(yName(p))) || []; if (c.length === 1) return c[0].id; const pro = proOf(p); const m = c.find((x) => x.proTeamId === pro); return m ? m.id : null; };
+  const ik = (n) => { const w = yNorm(n).split(" "); return w.length > 1 ? w[0][0] + "|" + w.slice(1).join(" ") : ""; }; // Yahoo 把長名字縮成「N. Alexander-Walker」
+  const byInit = new Map(); for (const p of pl) { const k = ik(p.fullName); if (k) (byInit.get(k) || byInit.set(k, []).get(k)).push(p); }
+  const espnIdOf = (p) => { if (p.espn_id) return Number(p.espn_id); let c = byName.get(yNorm(yName(p))) || []; if (!c.length && /^[A-Z]\.\s/.test(yName(p))) c = byInit.get(ik(yName(p))) || []; if (c.length === 1) return c[0].id; const pro = proOf(p); const m = c.find((x) => x.proTeamId === pro); return m ? m.id : null; };
   const teams = (raw.teams || []).map((t) => ({ y: t, id: yTid(t) }));
   const rosterOf = (t) => (raw.rosters || {})[t.y.team_key] || t.y.roster || [];
   const fasRaw = raw.free_agents || [];
