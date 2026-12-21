@@ -35,21 +35,23 @@ const LOW = new Set(["19"]); // 越少越好
 function parseSettings(h) {
   const t = txt(h), L = { league_key: LK, name: "", scoring_type: "head" };
   const tt = (h.match(/<title>([^<]*)<\/title>/i) || [])[1]; if (tt) L.name = txt(tt).split(" - ")[0].replace(/\s*\|.*$/, "").trim();
-  const sc = (t.match(/Scoring Type\s+(Head-to-Head[^A-Z]*-\s*\w+|Rotisserie|Points)/i) || [])[1] || "";
+  const ln = t.match(/League Name:?\s+(.*?)\s+League Logo/); if (ln) L.name = ln[1].trim();
+  const sc = (t.match(/Scoring Type:?\s+(Head-to-Head[^A-Z]*-\s*\w+|Rotisserie|Points)/i) || [])[1] || "";
   L.scoring_label = sc; if (/points/i.test(sc)) L.scoring_type = "headpoint"; else if (/roto/i.test(sc)) L.scoring_type = "roto";
-  const cats = []; const cm = t.match(/Stat Categories\s+(.*?)(?:\s+(?:Roster Positions|Max Games|Trade|Waiver|Playoff|Weekly Deadline)\b)/i);
+  const cats = []; const cm = t.match(/Stat Categories:?\s+(.*?)(?:\s+(?:Yahoo Sports|Roster Positions|Max Games|Trade|Waiver|Playoff|Weekly Deadline)\b|$)/i);
   for (const m of ((cm && cm[1]) || "").matchAll(/\(([A-Z0-9%/]+)\)/g)) { const id = CAT[m[1]]; if (id && !cats.some((c) => c.stat_id === id)) cats.push({ stat_id: id, abbr: m[1], sort_order: LOW.has(id) ? 0 : 1, is_only_display_stat: 0 }); }
   if (!cats.length) fail("設定頁找不到 Stat Categories");
   L.stat_categories = cats;
-  const rp = (t.match(/Roster Positions\s+((?:[A-Z+]{1,4}(?:,\s*|\s+(?=[A-Z])))*[A-Z+]{1,4})/) || [])[1];
+  const rp = (t.match(/Roster Positions:?\s+((?:[A-Za-z+]{1,4},\s*)+[A-Za-z+]{1,4})/) || [])[1];
   if (!rp) fail("設定頁找不到 Roster Positions");
   const cnt = {}; for (const p of rp.split(/[,\s]+/).filter(Boolean)) cnt[p] = (cnt[p] || 0) + 1;
   L.roster_positions = Object.entries(cnt).map(([position, count]) => ({ position, count }));
-  const ma = t.match(/Max Acquisitions per Week\s+(\d+|No maximum)/i); L.max_weekly_adds = ma && /\d/.test(ma[1]) ? Number(ma[1]) : -1;
-  const po = t.match(/Playoffs\s+(\d+)\s+teams?\s*-\s*Week\s+(\d+)(?:[^()]*?(\d+))?/i);
+  const ma = t.match(/Max Acquisitions per Week:?\s+(\d+|No maximum)/i); L.max_weekly_adds = ma && /\d/.test(ma[1]) ? Number(ma[1]) : -1;
+  const po = t.match(/Playoffs:?\s+(\d+)\s+teams?\s*-\s*Week\s+(\d+)(?:[^()]*?(\d+))?/i);
   if (po) { L.num_playoff_teams = Number(po[1]); L.playoff_start_week = Number(po[2]); }
-  const mt = t.match(/Max Teams\s+(\d+)/i); if (mt) L.num_teams = Number(mt[1]);
-  L.uses_faab = /FAB|FAAB|Free Agent Budget/i.test((t.match(/Waiver Type\s+(.{0,40})/i) || [])[1] || "");
+  const mt = t.match(/Max Teams:?\s+(\d+)/i); if (mt) L.num_teams = Number(mt[1]);
+  L.uses_faab = /FAB|FAAB|Free Agent Budget/i.test((t.match(/Waiver Type:?\s+(.{0,40})/i) || [])[1] || "");
+  const ss = t.match(/Start Scoring on:?\s+Week\s+(\d+)/i); if (ss) L.start_week = Number(ss[1]);
   return L;
 }
 // 一列球員：Yahoo 球員 id、名字、NBA 隊、可打位置、傷病、% Ros、（陣容頁）位置格
@@ -110,7 +112,7 @@ function parseMatchStats(h) {
   L.num_teams = teams.length; L.playoff_start_week = L.playoff_start_week || 21; L.end_week = L.playoff_start_week + 2;
   // 對戰：這週（含類別數字）＋之前幾週的結果＋到例行賽結束的賽程
   const schedule = [], MS = {};
-  const first = Number(process.env.YAHOO_FIRST_WEEK || Math.max(1, wk - 3));
+  const first = Number(process.env.YAHOO_FIRST_WEEK || Math.max(L.start_week || 1, wk - 3));
   for (let w = first; w < L.playoff_start_week; w++) {
     const h = w === wk ? home : await page(`/nba/${LID}?matchup_week=${w}&module=matchups`);
     const pairs = parsePairs(h, w); if (!pairs.length) continue;
