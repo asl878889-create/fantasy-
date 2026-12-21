@@ -59,12 +59,12 @@ select.msel { --sel-pad: 12px; --sel-ind: url("data:image/svg+xml,%3Csvg xmlns='
   -webkit-appearance: none; appearance: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow .15s ease, background-color .15s ease, translate .15s ease; }
 @media (hover: hover) { select.msel:hover:not(:focus-visible, :disabled) { background-color: color-mix(in srgb, var(--bg) 84%, var(--ink)); } }
 select.msel:is(:focus-visible, :open):not(:disabled) { outline: none; background-color: var(--card); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); }
-select.msel.raised, .bar > #refresh, .bar > #uibtn { background: var(--sel-ind, none) no-repeat right calc(var(--sel-pad, 0px) - 2px) center / 14px, linear-gradient(180deg, color-mix(in srgb, var(--card) 84%, var(--ink)), var(--card)); border: 0; border-radius: 10px; min-height: 38px;
+select.msel.raised, .bar > #refresh, .bar > #uibtn, .bar > #lgsw { background: var(--sel-ind, none) no-repeat right calc(var(--sel-pad, 0px) - 2px) center / 14px, linear-gradient(180deg, color-mix(in srgb, var(--card) 84%, var(--ink)), var(--card)); border: 0; border-radius: 10px; min-height: 38px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.45); font-weight: 600; }
-.bar > #refresh, .bar > #uibtn { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 84%, var(--ink)), var(--card)); min-width: 38px; }
-@media (hover: hover) { select.msel.raised:hover:not(:focus-visible, :disabled), .bar > #refresh:hover, .bar > #uibtn:hover { translate: 0 -.5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 0 0 1px color-mix(in srgb, var(--line) 60%, var(--ink)), 0 4px 10px rgba(0,0,0,.45); } }
+.bar > #refresh, .bar > #uibtn, .bar > #lgsw { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 84%, var(--ink)), var(--card)); min-width: 38px; }
+@media (hover: hover) { select.msel.raised:hover:not(:focus-visible, :disabled), .bar > #refresh:hover, .bar > #uibtn:hover, .bar > #lgsw:hover { translate: 0 -.5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 0 0 1px color-mix(in srgb, var(--line) 60%, var(--ink)), 0 4px 10px rgba(0,0,0,.45); } }
 select.msel.raised:is(:focus-visible, :open):not(:disabled) { translate: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); }
-@media (prefers-reduced-motion: reduce) { select.msel, .bar > #refresh, .bar > #uibtn { translate: none !important; } }
+@media (prefers-reduced-motion: reduce) { select.msel, .bar > #refresh, .bar > #uibtn, .bar > #lgsw { translate: none !important; } }
 /* 支援自訂選單的瀏覽器（新版 Chrome、Edge）：展開的清單也換成圓角浮動面板，目前選的那隊打勾；其他瀏覽器維持手機原生清單 */
 @supports (appearance: base-select) {
   select.msel { appearance: base-select; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: var(--sel-pad) calc(var(--sel-pad) - 2px); background: var(--bg); overflow: hidden; }
@@ -941,6 +941,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
     <select id="team" class="msel raised" aria-label="選擇隊伍"></select>
     <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
     <button id="uibtn" type="button" aria-label="換配色" title="換配色">🎨</button>
+    <button id="lgsw" type="button" aria-label="切換到 Yahoo 聯盟" title="切換到 Yahoo 聯盟" onclick="location.href='yahoo/'">Yahoo</button>
     <button id="logout" hidden>登出</button>
   </div>
   <div id="uimenu" hidden></div>
