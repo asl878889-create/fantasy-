@@ -1,0 +1,52 @@
+# Yahoo 公開聯盟（9cat）：每 30 分鐘讀 Yahoo 公開網頁（不用登入、不用 Yahoo API），
+# 存成網站分支的 docs/yahoo/yahoo.json，並照最新的 ESPN 日報重做 docs/yahoo/index.html（只多一個切換按鈕和類別盟算法）。
+# 只讀，不改陣容、不撿人。讀不懂網頁時，執行結果的 Artifacts「yahoo-public-raw」會有原始網頁。
+name: 讀取 Yahoo 公開聯盟
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/yahoo-public.yml]
+permissions:
+  contents: write
+concurrency:
+  group: yahoo-public
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YAHOO_PUBLIC_LEAGUE: "293997"
+      YAHOO_MY_TEAM: ${{ vars.YAHOO_MY_TEAM }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/espn-fantasy-program-5xkd16
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 讀 Yahoo 公開網頁
+        env:
+          YAHOO_DUMP: raw
+        run: node fantasy_report/yahoo_public.js
+      - name: 原始網頁（失敗時看）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yahoo-public-raw
+          path: raw
+          retention-days: 3
+      - name: 照最新 ESPN 日報做 Yahoo 頁
+        run: python3 fantasy_report/yahoo_site/patch.py docs/index.html docs/yahoo
+      - name: 存到網站分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add docs/yahoo
+          git diff --cached --quiet && exit 0
+          git commit -q -m "更新 Yahoo 公開聯盟資料（自動）"
+          for i in 1 2 3; do git pull -q --rebase origin claude/espn-fantasy-program-5xkd16 && git push -q origin HEAD:claude/espn-fantasy-program-5xkd16 && exit 0; sleep 5; done
+          exit 1
