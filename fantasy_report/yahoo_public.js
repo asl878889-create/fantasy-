@@ -23,10 +23,10 @@ async function page(p) {
     await sleep(3000 * (i + 1));
   }
 }
-const txt = (h) => String(h || "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/\s+/g, " ").trim();
+const txt = (h) => String(h || "").replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/\s+/g, " ").trim();
 const rows = (h) => (h.match(/<tr[\s>][\s\S]*?<\/tr>/gi) || []);
 const cells = (r) => (r.match(/<t[dh][\s>][\s\S]*?<\/t[dh]>/gi) || []).map(txt);
-const fail = (m) => { if (process.env.YAHOO_DEBUG !== "0") console.log("---- 最後一頁的文字（除錯用）----\n" + txt(LAST).slice(0, Number(process.env.YAHOO_DEBUG_LEN || 8000))); throw new Error(m + (DUMP ? `（原始網頁存在 ${DUMP}）` : "（設 YAHOO_DUMP 可以存原始網頁）")); };
+const fail = (m) => { if (process.env.YAHOO_DEBUG !== "0") console.log("---- 最後一頁的文字（除錯用）----\n" + (() => { const t = txt(LAST), i = Math.max(0, t.search(/Scoring Type|Roster|Matchups|Week \d/)); return t.slice(i, i + Number(process.env.YAHOO_DEBUG_LEN || 6000)); })()); throw new Error(m + (DUMP ? `（原始網頁存在 ${DUMP}）` : "（設 YAHOO_DUMP 可以存原始網頁）")); };
 
 // 類別名稱 → Yahoo stat_id（跟官方 API 一樣，網站的 YSTAT 認得）
 const CAT = { "FG%": "5", "FT%": "8", "3PTM": "10", "PTS": "12", "REB": "15", "AST": "16", "ST": "17", "STL": "17", "BLK": "18", "TO": "19", "3PT%": "11", "OREB": "13", "DREB": "14", "FGM": "4", "FTM": "7", "A/T": "20", "DD": "27", "TD": "28" };
