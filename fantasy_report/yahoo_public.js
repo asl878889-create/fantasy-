@@ -119,7 +119,7 @@ function parseMatchStats(h) {
     schedule.push({ week: w, matchups: pairs.map(([, a, b]) => [tkey(a), tkey(b)]) });
     if (w <= wk) for (const [, a, b] of pairs) Object.assign(MS[w] = MS[w] || {}, parseMatchStats(await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`)));
   }
-  if (!schedule.some((s) => s.week === wk)) fail("讀不到這週的對戰");
+  if (!schedule.some((s) => s.week === wk)) { LAST = home; console.log("首頁裡有 matchup 的連結：", [...new Set(home.match(/[^"'\s<>]*matchup[^"'\s<>]*/gi) || [])].slice(0, 30)); fail("讀不到這週的對戰"); }
   // 自由球員（含 waiver），照 Yahoo 排名前 100
   const fas = [];
   for (let c = 0; c < 100; c += 25) { const h = await page(`/nba/${LID}/players?status=A&pos=P&stat1=S_S_${L.season - 1}&sort=AR&sdir=1&count=${c}`);
