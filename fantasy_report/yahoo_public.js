@@ -102,7 +102,7 @@ function parseMatchStats(h) {
 (async () => {
   const L = parseSettings(await page(`/nba/${LID}/settings`));
   const home = await page(`/nba/${LID}`);
-  const wk = Number((txt(home).match(/Week\s+(\d+)/) || [])[1]); if (!wk) fail("聯盟首頁找不到現在第幾週");
+  const wk = Number((txt(home).match(/Week\s+(\d+)\s+Matchups/) || txt(home).match(/Week\s+(\d+)/) || [])[1]); if (!wk) fail("聯盟首頁找不到現在第幾週");
   L.current_week = wk; L.season = Number(process.env.YAHOO_SEASON || new Date().getUTCFullYear() + (new Date().getUTCMonth() >= 8 ? 1 : 0));
   const tids = [...new Set([...home.matchAll(new RegExp(`/nba/${LID}/(\\d+)(?=["/?])`, "g"))].map((m) => Number(m[1])).filter((n) => n > 0 && n < 40))].sort((a, b) => a - b);
   if (tids.length < 2) fail("聯盟首頁找不到隊伍");
@@ -114,12 +114,12 @@ function parseMatchStats(h) {
   const schedule = [], MS = {};
   const first = Number(process.env.YAHOO_FIRST_WEEK || Math.max(L.start_week || 1, wk - 3));
   for (let w = first; w < L.playoff_start_week; w++) {
-    const h = w === wk ? home : await page(`/nba/${LID}?matchup_week=${w}&module=matchups`);
+    const h = w === wk ? home : await page(`/nba/${LID}?matchup_week=${w}&module=matchups&lhst=matchups`);
     const pairs = parsePairs(h, w); if (!pairs.length) continue;
     schedule.push({ week: w, matchups: pairs.map(([, a, b]) => [tkey(a), tkey(b)]) });
     if (w <= wk) for (const [, a, b] of pairs) Object.assign(MS[w] = MS[w] || {}, parseMatchStats(await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`)));
   }
-  if (!schedule.some((s) => s.week === wk)) { LAST = home; console.log("首頁裡有 matchup 的連結：", [...new Set(home.match(/[^"'\s<>]*matchup[^"'\s<>]*/gi) || [])].slice(0, 30)); fail("讀不到這週的對戰"); }
+  if (!schedule.some((s) => s.week === wk)) { LAST = home; console.log("第", wk, "週；讀到的週：", schedule.map((x) => x.week), "首頁對戰：", parsePairs(home, null).slice(0, 3)); fail("讀不到這週的對戰"); }
   // 自由球員（含 waiver），照 Yahoo 排名前 100
   const fas = [];
   for (let c = 0; c < 100; c += 25) { const h = await page(`/nba/${LID}/players?status=A&pos=P&stat1=S_S_${L.season - 1}&sort=AR&sdir=1&count=${c}`);
