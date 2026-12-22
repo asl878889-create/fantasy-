@@ -2,12 +2,17 @@
 //   node fantasy_report/playoff_plan.js          算一次並寫檔
 //   node fantasy_report/playoff_plan.js --dry    只印出，不寫檔
 // 算什麼（分數都是每週 fpts，兩種估法平均，跟網站的交易模擬、補強建議同一套算法）：
-//   交易：跟其他九隊所有一換一；季後賽要多 6 以上、例行賽不能少超過 3（還要守住第一），對方平均不能少超過 6
-//   撿人：前 40 名自由球員，換掉季後賽淨貢獻最低的 3 個人之一；季後賽多 5 以上
+//   交易：跟其他九隊所有一換一、二換一；季後賽要多 6 以上、例行賽不能少超過 3（還要守住第一）
+//     對方願不願意（過不了的不列）：對方眼中的身價 face＝今年平均和選秀順位（場數越多越看今年平均），打 8 場以上的不會比今年平均低超過 3，
+//       一換一：我給的身價不能比拿的低超過 1；二換一：給的最好的那個不能低超過 3。對方戰力（例行賽、季後賽平均）不能少超過 3
+//       標準來自本季到 12/22 的實際交易：成交 14 筆裡 8 筆，收提案那邊拿到的最好球員不比送出去的低 2.5 以上，幾乎都是二換一這類；
+//       52 筆沒成的裡面，多數是想用身價低一截的人換主力；單純一換一約 11 筆只成 1 筆，所以一換一門檻更嚴
+//     60 天內有人對同一位球員出過更好的價碼（最好的球員身價更高）還是沒成，也不列；過了交易截止日不列交易
+//   撿人：前 40 名自由球員；丟誰照網站的標準（陣容評估說可以換掉的人，或淨貢獻最低的人）；季後賽多 5 以上
 //   IR：季後賽前會回來的受傷自由球員；季後賽多 5 以上
-//   賭：同樣一換一，但對象正在受傷；例行賽可以少到 20，另外算他沒回來會少幾分
+//   賭：一換一，但對象正在受傷（身價打 85 折）；例行賽可以少到 20，另外算他沒回來會少幾分
 //   季末可能少打：年紀、去年和今年缺賽多寡估的，只看季後賽淨貢獻 8 以上的人；不看球隊戰績（三月才看得出來）
-// 已經提出的交易：手動寫進 docs/playoff-plan.json 的 offered（[{ give, get, at }]，球員 id），14 天內小工具會顯示「等對方回覆」
+// 我已經提出的交易（ESPN 不登入看不到等待中的提案，要手動加）：寫進 docs/playoff-plan.json 的 offered（[{ give, get, from, at }]，球員 id 和對方隊伍 id），14 天內小工具會顯示「等對方回覆」；存檔裡看到那一隊之後有按拒絕，就移到 refused，60 天內不再建議。沒讀到的話手動移
 // 街頭主題用的網點人像和名字圖存在 docs/widget/，沒有才畫；畫不出來小工具會改用一般照片，不影響資料
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
@@ -17,7 +22,7 @@ const readJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(DOCS, f
 const DATA = { __ADV: "adv.json", __EPM: "epm.json", __INJN: "injnews.json", __NBAINJ: "nbainj.json", __PBP: "pbp.json", __WOWY: "wowy.json", __PLOG: "pbplog.json", __ASSIST: "assist.json", __BRK: "breakout.json", __B2B: "b2b.json", __RKS: "rookies.json", __HIST: "history.json" };
 
 // ---------- 在網頁裡跑的計算 ----------
-async function compute(prev) {
+async function compute({ prev, picks0, failed }) {
   const D = CUR, me = D.me.id, W = simWindows(D), poStart = W.po[0], R = Math.round;
   const all = Object.values(D.rosters).flat(), mid = (d, k) => simMid(SIM_MODELS.map(([m]) => d[m][k]));
   // 名字只寫姓；同姓的人寫名字（Amen、Ausar），名字也撞的寫 J. Williams
@@ -25,33 +30,52 @@ async function compute(prev) {
   const cnt = [new Map(), new Map()]; for (const x of all.concat(D.fas.filter((f) => f.val >= 20))) parts(x).forEach((n, i) => cnt[i].set(n, (cnt[i].get(n) || 0) + 1));
   const mine = new Set(all.concat(D.fas).map((x) => x.id));
   const last = (x) => { const [a, b] = parts(x), other = mine.has(x.id) ? 1 : 0; return (cnt[1].get(b) || 0) <= other ? b : (cnt[0].get(a) || 0) <= other ? a : `${a[0]}. ${b}`; };
-  const face = (x) => (x.lastYear != null && x.gpLY >= 20 ? ((x.avg || x.lastYear) + x.lastYear) / 2 : x.avg || 0); // 別人眼中的身價：今年和去年平均各半
+const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒絕過的最高價碼
+  const face = (x) => { const pv = Math.max(16, 46 - 6.2 * Math.log(pickOf.get(x.id) || 150)), w = (x.gp || 0) / ((x.gp || 0) + 12); return Math.max(w * (x.avg || 0) + (1 - w) * pv, x.gp >= 8 ? x.avg - 3 : 0) * (x.out ? 0.85 : 1); }; // 別人眼中的身價
+  const P = new Map(all.concat(D.fas).map((x) => [x.id, x])); // 球員 id → 球員
   const ros = D.myRoster, rv = simRosterValue(D, ros), poVal = (x) => -mid(rv[x.id], "po");
   const prevIds = new Set((prev.steps || []).map((s) => s.id)), keep = (id) => (prevIds.has(id) ? 1.15 : 1); // 昨天就在名單上的加一點分，免得每天為了一兩分換來換去
   const backP = (x) => { const r = simReturn(x, D); return r ? D.period + r.days : D.period; };
   const dateOf = (x) => { const r = simReturn(x, D); if (!r || r.days > 300) return null; const t = addDays(D.today, r.days); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
 
+  for (const o of failed) { const g = o.give.map((i) => P.get(i)), top = g.some((y) => !y) ? null : Math.max(...g.map(face)); if (top != null) for (const i of o.get) if (D.rosters[o.from].some((y) => y.id === i)) floor.set(i, Math.max(floor.get(i) || 0, top)); }
+  const refused = new Set((prev.refused || []).map((o) => [].concat(o.give).sort().join() + ">" + o.get)), over = Date.now() > (((D.lg.settings || {}).tradeSettings || {}).deadlineDate || Infinity);
   // 交易和賭
-  const trades = [], bets = [];
+  const trades = [], bets = [], chips = ros.filter((g) => !g.out && poVal(g) < 40); // 核心不拿去換；自己受傷的人先不談
+  const packs = chips.map((g) => [g]), extra = chips.slice().sort((a, b) => poVal(a) - poVal(b)).slice(0, 5); // 二換一：多給的那個從貢獻最低的 5 個挑
+  for (const g of chips) for (const h of extra) if (g !== h && !packs.some((p) => p.length > 1 && p.includes(g) && p.includes(h))) packs.push([g, h]);
+  const limOk = (list) => Object.entries(POS_LIM).every(([k, n]) => { const c = (l) => l.filter((y) => isPos(y, Number(k))).length; return c(list) <= Math.max(n, c(ros)); }); // 聯盟的位置人數上限（例如中鋒）
+  const fa0 = simFA(D, "val"), base0 = simTeam(D, ros, "val", W.po, fa0).perWeek, quick = (l) => simTeam(D, l, "val", W.po, fa0).perWeek - base0;
   for (const t of D.teams) {
-    if (t.id === me) continue;
-    for (const g of ros) {
-      if (poVal(g) >= 40 || g.out) continue; // 核心不拿去換；自己受傷的人先不談
-      for (const x of D.rosters[t.id]) {
-        const hurt = !!x.out; if (hurt && backP(x) > poStart + 7) continue;
-        if (x.val - g.val < (hurt ? 0 : -6) || face(x) - face(g) > (hurt ? 14 : 7)) continue; // 身價差太多對方不會理，也省時間
-        const r = simTrade(D, me, t.id, [g.id], [x.id]), po = mid(r.me, "po"), reg = mid(r.me, "reg"), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
-        const c = { kind: "trade", id: x.id, name: last(x), full: x.name, give: g.id, giveName: last(g), from: t.id, team: t.name, gain: R(po), reg: R(reg), them: R(th) };
-        if (hurt) { if (po >= 10 && reg >= -20 && th >= -8) bets.push(c); }
-        else if (po >= 6 && reg >= -3 && th >= -6) trades.push(Object.assign(c, { score: (po + Math.min(10, reg) * 0.5 + Math.min(0, th) * 0.5) * keep(x.id) }));
+    if (t.id === me || over) continue;
+    for (const x of D.rosters[t.id]) {
+      const hurt = !!x.out, fx = face(x); if (hurt && backP(x) > poStart + 7) continue;
+      for (const g of packs) {
+        const two = g.length > 1, top = Math.max(...g.map(face)), gap = top - fx; if (gap < (two ? -3 : -1) || (two && hurt)) continue;
+        if (x.val <= Math.max(...g.map((y) => y.val)) - 6 || (two && g.reduce((n, y) => n + Math.max(0, poVal(y)), 0) > 45)) continue; // 明顯是降級、或兩個都是有用的人，不用算
+        if (top <= (floor.get(x.id) || 0) || refused.has(g.map((y) => y.id).sort().join() + ">" + x.id)) continue;
+        const aft = ros.filter((y) => !g.includes(y)).concat([x]); if (!limOk(aft)) continue;
+        if (quick(aft) < (hurt ? 8 : 4)) continue; // 先只算自己的季後賽（快很多），有機會的才完整算雙方
+        const r = simTrade(D, me, t.id, g.map((y) => y.id), [x.id]), po = mid(r.me, "po"), reg = mid(r.me, "reg"), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
+        const c = { kind: "trade", id: x.id, name: last(x), full: x.name, give: g.map((y) => y.id), giveName: g.map(last).join("＋"), from: t.id, team: t.name, gain: R(po), reg: R(reg), them: R(th), face: [R(top), R(fx)] };
+        if (th < -3) continue;
+        if (hurt) { if (po >= 10 && reg >= -20) bets.push(c); }
+        else if (po >= 6 && reg >= -3) trades.push(Object.assign(c, { score: (po + Math.min(10, reg) * 0.5 + Math.max(-3, Math.min(6, th)) + Math.min(3, gap) - (two ? 2 : 0)) * keep(x.id) }));
       }
     }
   }
-  // 撿人
-  const low = ros.filter((x) => !x.out).sort((a, b) => poVal(a) - poVal(b)).slice(0, 3), picks = [];
+  for (const o of prev.offered || []) { // 已經提出的那筆一定算，過不了上面的門檻也留著（等對方回覆）
+    const give = [].concat(o.give), t = D.teams.find((y) => y.id !== me && D.rosters[y.id].some((x) => x.id === o.get)), x = t && D.rosters[t.id].find((y) => y.id === o.get), g = give.map((i) => ros.find((y) => y.id === i));
+    if (!x || g.some((y) => !y) || trades.some((c) => c.id === x.id && c.give.join() === give.join())) continue;
+    const r = simTrade(D, me, t.id, give, [x.id]), po = mid(r.me, "po"), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
+    trades.push({ kind: "trade", id: x.id, name: last(x), full: x.name, give, giveName: g.map(last).join("＋"), from: t.id, team: t.name, gain: R(po), reg: R(mid(r.me, "reg")), them: R(th), score: po, face: [R(Math.max(...g.map(face))), R(face(x))] });
+  }
+  // 撿人：丟誰照網站的標準（陣容評估說「可以換掉」的，加上全站認定淨貢獻最低的那個），位置上限也一樣
+  const weakest = simWeakest(D, ros), low = ros.filter((x) => !x.out && (x === weakest || rosterJudge(x, ros, D).tag === "bad")), picks = [];
   for (const f of D.fas.slice().sort((a, b) => b.val - a.val).slice(0, 40)) for (const d of low) {
+    if (!posOk(f, d, ros)) continue;
     const po = simSwapGainIn(D, ros, d, f, W.po), reg = simSwapGain(D, ros, d, f);
-    if (po >= 5 && reg >= -3) picks.push({ kind: "pick", id: f.id, name: last(f), full: f.name, give: d.id, giveName: last(d), gain: R(po), reg: R(reg), score: (po + Math.min(10, reg) * 0.5) * keep(f.id) });
+    if (po >= 5 && reg >= -3) picks.push({ kind: "pick", id: f.id, name: last(f), full: f.name, give: [d.id], giveName: last(d), gain: R(po), reg: R(reg), score: (po + Math.min(10, reg) * 0.5) * keep(f.id) });
   }
   // 受傷的自由球員放 IR：網站的自由球員名單不含受傷的人，另外抓
   const stash = [];
@@ -71,26 +95,24 @@ async function compute(prev) {
 
   // 依序挑 4 步：每挑一步就把陣容換過去，下一步在新陣容上還要有六成效果才算
   const steps = [], used = new Set(); let cur = ros;
-  const P = new Map(all.concat(D.fas).map((x) => [x.id, x]));
-  const sent = (c) => c.kind === "trade" && (prev.offered || []).some((o) => o.give === c.give && o.get === c.id && Date.now() - Date.parse(o.at) < 14 * 864e5); // 已經提出、還在等回覆的一定留著
+  const sent = (c) => c.kind === "trade" && (prev.offered || []).some((o) => [].concat(o.give).sort().join() === c.give.slice().sort().join() && o.get === c.id); // 已經提出、還在等回覆的一定留著
   for (const c of trades) if (sent(c)) c.offered = true;
   for (const c of trades.concat(picks, stash).sort((a, b) => !!b.offered - !!a.offered || b.score - a.score)) {
     if (steps.length >= 4) break;
-    if (used.has(c.id) || used.has(c.give) || (c.kind === "trade" && steps.filter((s) => s.kind === "trade").length >= 3) || (c.kind === "ir" && steps.some((s) => s.kind === "ir"))) continue;
-    if (c.kind !== "ir") { const next = cur.filter((x) => x.id !== c.give).concat([P.get(c.id)]); if (mid(simDelta(D, cur, next), "po") < c.gain * 0.6) continue; cur = next; }
-    used.add(c.id); if (c.give) used.add(c.give); steps.push(c);
+    if (used.has(c.id) || (c.give || []).some((g) => used.has(g)) || (c.kind === "trade" && steps.filter((s) => s.kind === "trade").length >= 3) || (c.kind === "ir" && steps.some((s) => s.kind === "ir"))) continue;
+    if (c.kind !== "ir") { const next = cur.filter((x) => !c.give.includes(x.id)).concat([P.get(c.id)]); if (mid(simDelta(D, cur, next), "po") < c.gain * 0.6) continue; cur = next; }
+    used.add(c.id); for (const g of c.give || []) used.add(g); steps.push(c);
   }
   steps.sort((a, b) => b.score - a.score);
   // IR 滿了要等誰
   const hurt = ros.filter((x) => x.out).sort((a, b) => backP(a) - backP(b)), wait = hurt.length >= simIrCap(D) ? hurt[0] : null;
   for (const s of steps) if (s.kind === "ir" && wait) { s.wait = wait.id; s.waitName = last(wait); }
   // 賭：扣掉已經用到的人，挑賺最多的；沒回來＝送出去的人白送
-  const bet = bets.filter((b) => !used.has(b.give) && !used.has(b.id)).sort((a, b) => b.gain - a.gain)[0] || null;
-  if (bet) { bet.back = dateOf(P.get(bet.id)); bet.lose = R(poVal(P.get(bet.give))); }
+  const bet = bets.filter((b) => !b.give.some((g) => used.has(g)) && !used.has(b.id)).sort((a, b) => b.gain - a.gain)[0] || null;
+  if (bet) { bet.back = dateOf(P.get(bet.id)); bet.lose = R(poVal(P.get(bet.give[0]))); }
   // 季末可能少打
   const risk = ros.filter((x) => poVal(x) >= 8).map((x) => { const e = typeof epmOf === "function" ? epmOf(x) : null, age = e && e.age != null ? e.age : 27, tg = [...x.games].filter((g) => g < D.period).length || 1;
     return { id: x.id, name: last(x), s: Math.max(0, age - 29) / 4 + Math.max(0, 0.85 - (x.gpLY || 60) / 82) * 2 + Math.max(0, 0.85 - Math.min(1, x.gp / tg)) * 1.5, age, gpLY: x.gpLY, gp: x.gp }; }).filter((x) => x.s >= 0.4).sort((a, b) => b.s - a.s).slice(0, 3);
-  for (const c of trades) c.face = P.has(c.id) ? [R(face(P.get(c.give))), R(face(P.get(c.id)))] : null;
   return { steps, bet, risk, debug: { trades: trades.sort((a, b) => b.score - a.score).slice(0, 14), picks: picks.sort((a, b) => b.score - a.score).slice(0, 5), stash, bets: bets.sort((a, b) => b.gain - a.gain).slice(0, 5) } };
 }
 
@@ -140,12 +162,16 @@ async function art(browser, list) {
   await page.goto("file://" + path.join(DOCS, "index.html"));
   await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && CUR.A && window.pickFacts, null, { timeout: 180000 });
   await page.waitForTimeout(6000); // 等傷病、逐場數據進來
-  const r = await page.evaluate(compute, prev);
+  const arch = (f) => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, "../archive/2027/" + f), "utf8")); } catch (e) { return {}; } }; // 選秀順位和沒成的提案，讀整季存檔
+  const moves = arch("moves.json").items || [], at = Date.now();
+  const failed = moves.filter((m) => m.type === "TRADE_PROPOSAL" && at - m.at < 60 * 864e5).map((m) => { const o = m.items.filter((i) => i[0] === "TRADE"), get = o.filter((i) => i[3] === m.t); return { give: o.filter((i) => i[2] === m.t).map((i) => i[1]), get: get.map((i) => i[1]), from: get.length ? get[0][2] : 0 }; }).filter((o) => o.give.length && o.from);
+  prev.offered = (prev.offered || []).filter((o) => at - Date.parse(o.at) < 14 * 864e5); prev.refused = (prev.refused || []).filter((o) => at - Date.parse(o.at) < 60 * 864e5);
+  for (const o of prev.offered.slice()) if (o.from && moves.some((m) => m.type === "TRADE_DECLINE" && m.t === o.from && m.at > Date.parse(o.at))) { prev.offered.splice(prev.offered.indexOf(o), 1); prev.refused.push(Object.assign({}, o, { at: new Date().toISOString() })); console.log("對方拒絕了，移出等待中的提案"); }
+  const r = await page.evaluate(compute, { prev, failed, picks0: (arch("league.json").draft || []).map((d) => [d.id, d.n]) });
   if (DRY) { console.log(JSON.stringify(r, null, 1)); await browser.close(); return; }
-  const offered = (prev.offered || []).filter((o) => Date.now() - Date.parse(o.at) < 14 * 864e5);
   for (const s of r.steps.concat(r.bet || [])) { delete s.score; delete s.full; delete s.face; }
   await art(browser, r.steps).catch((e) => console.log("圖沒畫成：" + e.message));
   await browser.close();
-  fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), steps: r.steps, bet: r.bet, risk: r.risk.map((x) => ({ id: x.id, name: x.name })), offered }, null, 1) + "\n");
+  fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), steps: r.steps, bet: r.bet, risk: r.risk.map((x) => ({ id: x.id, name: x.name })), offered: prev.offered, refused: prev.refused }, null, 1) + "\n");
   console.log("季後賽佈局：" + (r.steps.map((s) => `${s.name} +${s.gain}`).join("、") || "沒有值得做的") + (r.bet ? `；可賭 ${r.bet.name} +${r.bet.gain}` : ""));
 })().catch((e) => { console.error(e); process.exit(1); });

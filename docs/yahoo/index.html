@@ -725,6 +725,8 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .nx2col.off > b, .nx2col.off > small { opacity: .45; } .nx2bars > span { font-size: 11px; color: var(--muted); opacity: .6; padding-bottom: 4px; }
 .nx2lg { font-size: 11.5px; color: var(--muted); text-align: right; margin-top: 4px; }
 .warn-t, .nx2c em.warn-t { color: var(--warn); }
+.keepn { color: var(--warn); font-size: 13px; line-height: 1.5; } .swr + .keepn { margin-bottom: 2px; } .ac2-sum li.pk > .keepn { grid-column: 2 / -1; font-size: 13px !important; }
+@media (max-width: 480px) { .ac2-sum li.pk { grid-template-columns: minmax(0, 1fr) auto; } .ac2-sum li.pk > b { grid-column: 1 / -1; justify-self: start; margin-bottom: 3px; } .ac2-sum li.pk > .keepn { grid-column: 1 / -1; } }
 .nxcard .nxfr { grid-template-columns: minmax(0, 1fr) 44px 64px; align-items: center; padding: 6px 0; } .nxcard .nxfr > b { text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; } .nxcard .nxfn small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); } .nxcard .nxfr > b.nxeq { font-size: 13px; font-weight: 600; color: var(--muted); } .nxcard .nxfr > b.nxno { grid-column: 2 / 4; font-size: 12px; white-space: normal; line-height: 1.35; } .nxcard .nxfn small { white-space: normal; }
 .nxfh > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nxfh { font-size: 11.5px !important; color: var(--muted); padding: 0 0 4px !important; } .nxfh > span:last-child { text-align: right; white-space: nowrap; }
@@ -1799,7 +1801,7 @@ function analyseBase(D) {
     const [s0, ...rest] = plan.steps;
     todos.push(["ok", "建議", `照撿人排程：${label(s0.p)} 撿 ${s0.f.name}、丟 ${s0.d.name}`,
       (rest.length ? `接著 ${rest.map((x) => `${label(x.p)} 撿 ${x.f.name}、丟 ${x.d.name}`).join("；")}。` : "") +
-      `本週還可以加 ${plan.left} 人，照排程預估多拿 ${r0(plan.total)} 分。詳細在「補強」分頁的「補強建議」。`]);
+      `本週還可以加 ${plan.left} 人，照排程預估多拿 ${r0(plan.total)} 分。${plan.steps.map((x) => [x.d, keepTxt(x.d, D)]).filter((k) => k[1]).map(([d, t]) => `${d.name} ${t}。`).join("")}詳細在「補強」分頁的「補強建議」。`]);
   }
   return { chase, days, todos, myRest, oppRest, final, adds, worst, drop, ideas, threats, remSet, faList: D.fas.slice(0, 20), vs, league, teamViews,
     plan, rot, label, next: nextWeekPreview(D), odds: playoffOdds(D, league), winProb };
@@ -2286,6 +2288,17 @@ function nbaInj(x, day) { // day：比賽日（美國日期 Date）；只回傳�
 }
 const nbaInjTxt = (it) => { if (!it) return ""; const [m, d] = it.gd ? it.gd.slice(5).split("-").map(Number) : []; return `官方：${NBA_ST[it.st][1]}${m ? `（${m}/${d}${it.mu ? " " + it.mu : ""}）` : ""}`; };
 async function loadInjN() { if (INJN !== null) return INJN; try { INJN = window.__INJN || (await fetch(ESPN_PAGES + "injnews.json").then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { INJN = false; } return INJN; }
+let PPLAN = null; // 季後賽佈局（排程每天重算，iPhone 小工具也讀這份）：想拿去交易的人，日報叫你丟他時提醒「先別丟」
+async function loadPPlan() { if (PPLAN !== null) return PPLAN; try { PPLAN = window.__PPLAN || (await fetch("playoff-plan.json?nc=" + Math.floor(Date.now() / 600000)).then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { PPLAN = false; } return PPLAN; }
+// 只標「對方有機會點頭」的交易（佈局裡的交易步驟，高風險那筆不算）；對方拒絕或不划算了，隔天重算就不在名單上；換完、過交易截止日、資料超過 3 天沒更新也不標
+function keepTxt(x, D) {
+  const P = PPLAN; if (!x || !P || !P.steps || !D || D.me.id !== 1 || Date.now() - Date.parse(P.updated) > 3 * 864e5) return "";
+  const end = ((D.lg.settings || {}).tradeSettings || {}).deadlineDate; if (end && Date.now() > end) return "";
+  const has = (tid, id) => (D.rosters[tid] || []).some((y) => y.id === id);
+  const t = P.steps.find((k) => k.kind === "trade" && [].concat(k.give).includes(x.id) && [].concat(k.give).every((id) => has(1, id)) && has(k.from, k.id));
+  return t ? `先別丟，${t.offered ? "已經提出要換" : "可以拿去換"} ${t.name}` : "";
+}
+const keepHtml = (x, D) => { const t = keepTxt(x, D); return t ? `<div class="keepn">${esc(t)}</div>` : ""; };
 async function loadPickN() { if (PICKN !== null) return PICKN; try { PICKN = window.__PICKN || (await fetch("pick-notes.json?nc=" + Math.floor(Date.now() / 600000)).then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { PICKN = false; } return PICKN; }
 const pickKey = (tid, f, d) => `${tid}:${f.id}:${d ? d.id : 0}`;
 function pickNoteHtml(D, f, d, g) { // 卡片上的評語：撿 f、丟 d；g = 卡片上現在算的每週差幾 分
@@ -4145,7 +4158,7 @@ function todoNw(t) {
 }
 function todoPlan(A, LK) { // 撿人排程：跟補強建議「本週先撿」同一個排法（日期／撿 丟／本週 +幾分）
   const P = A.plan;
-  return `<div><b>照撿人排程</b><div class="sub todo-sub">預估多拿 ${r0(P.total)} 分 · 還可以加 ${P.left} 人</div></div><ul class="todo-pk">${P.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${LK(esc(x.f.name))}</span><span class="nw" style="margin-left:10px">丟 ${LK(esc(x.d.name))}</span></div><div class="up">本週 +${r0(x.gain)}</div></li>`).join("")}</ul><div class="sub todo-sub todo-wide">${LK(esc("詳細在「補強」分頁的「補強建議」"))}</div>`;
+  return `<div><b>照撿人排程</b><div class="sub todo-sub">預估多拿 ${r0(P.total)} 分 · 還可以加 ${P.left} 人</div></div><ul class="todo-pk">${P.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${LK(esc(x.f.name))}</span><span class="nw" style="margin-left:10px">丟 ${LK(esc(x.d.name))}</span>${keepHtml(x.d, CUR)}</div><div class="up">本週 +${r0(x.gain)}</div></li>`).join("")}</ul><div class="sub todo-sub todo-wide">${LK(esc("詳細在「補強」分頁的「補強建議」"))}</div>`;
 }
 function todoHead(t, LK = (h) => h) { // 好幾個人用頓號串在一起的標題，改成標題＋一人一行
   const pk = String(t).match(/^(.*?)撿 (.+?)、丟 (.+)$/);
@@ -4799,13 +4812,13 @@ function addCards(D, A) {
   const P = used ? A.plan.ref : A.plan;
   const CH = !used && A.chase && A.chase.me && A.plan.left && A.winProb != null && A.winProb < 0.7 && A.chase.me.total >= 3 ? A.chase.me : null;
   const week = P && P.steps.length
-    ? `<div class="ac2-sum t-ok">${SUMICO.plus}<div><b class="ttl">本週先撿<small>${used ? "額度已用完，下面是參考" : `還可以加 ${A.plan.left} 人`}</small></b><ul>${P.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${esc(x.f.name)}</span><span class="nw" style="margin-left:14px">丟 ${esc(x.d.name)}</span></div><div class="up">本週 +${r0(x.gain)}</div></li>`).join("")}</ul></div></div>`
+    ? `<div class="ac2-sum t-ok">${SUMICO.plus}<div><b class="ttl">本週先撿<small>${used ? "額度已用完，下面是參考" : `還可以加 ${A.plan.left} 人`}</small></b><ul>${P.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${esc(x.f.name)}</span><span class="nw" style="margin-left:14px">丟 ${esc(x.d.name)}</span></div><div class="up">本週 +${r0(x.gain)}</div>${keepHtml(x.d, D)}</li>`).join("")}</ul></div></div>`
     : CH && CH.steps.length // 一般排程沒有可丟的人，但這週可能會輸：改列「應對策略」的撿滿算法（丟的是可以換掉、持有率低的人，長期有代價）
-    ? `<div class="ac2-sum t-warn">${SUMICO.plus}<div><b class="ttl">本週先撿<small>想拚這週 · 還可以加 ${A.plan.left} 人</small></b><ul>${CH.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${esc(x.f.name)}</span><span class="nw" style="margin-left:14px">丟 ${esc(x.d.name)}</span></div><div class="up">本週 +${r0(x.gain)}</div></li>`).join("")}</ul><p class="sub">丟的人今年平均比較高，長期可能少拿分；這週落後才建議這樣撿（跟「應對策略」的撿滿 +${r0(CH.total)} 同一套）。</p></div></div>`
+    ? `<div class="ac2-sum t-warn">${SUMICO.plus}<div><b class="ttl">本週先撿<small>想拚這週 · 還可以加 ${A.plan.left} 人</small></b><ul>${CH.steps.map((x) => `<li class="pk"><b>${A.label(x.p)}</b><div><span class="nw">撿 ${esc(x.f.name)}</span><span class="nw" style="margin-left:14px">丟 ${esc(x.d.name)}</span></div><div class="up">本週 +${r0(x.gain)}</div>${keepHtml(x.d, D)}</li>`).join("")}</ul><p class="sub">丟的人今年平均比較高，長期可能少拿分；這週落後才建議這樣撿（跟「應對策略」的撿滿 +${r0(CH.total)} 同一套）。</p></div></div>`
     : `<div class="ac2-sum">${SUMICO.ok}<div><b class="ttl">本週先撿</b><p>目前撿人對本週得分沒有明顯幫助，先不用動。</p></div></div>`;
   const alts = drop ? upgrades(drop, D).filter((f) => f.id !== top.id).slice(0, 2) : [];
   const banner = !worst ? "" : better
-    ? `<div class="ac2-sum t-info">${SUMICO.swap}<div><b class="ttl">長期換人<small class="gain">${gain2(fit.get(top.id).gain, simSwapPo(D, rosAll, drop, top))}</small></b><div class="sw"><div class="swr"><span class="k out">放掉</span><span class="nm">${esc(drop.name)}</span><span class="v">${f1(drop.val)}<small>/場</small></span><span class="sub">${val2Txt(D, rosAll, drop)}</span></div><div class="swr"><span class="k in">加入</span><span class="nm">${esc(top.name)}</span><span class="v">${f1(top.val)}<small>/場</small></span>${top.status === "WAIVERS" ? `<span class="sub">waiver 要等處理</span>` : ""}</div></div>${alts.length ? `<p class="alt">備選${alts.map((f) => `<span class="altc">${esc(f.name)}</span>`).join("")}</p>` : ""}</div></div>`
+    ? `<div class="ac2-sum t-info">${SUMICO.swap}<div><b class="ttl">長期換人<small class="gain">${gain2(fit.get(top.id).gain, simSwapPo(D, rosAll, drop, top))}</small></b><div class="sw"><div class="swr"><span class="k out">放掉</span><span class="nm">${esc(drop.name)}</span><span class="v">${f1(drop.val)}<small>/場</small></span><span class="sub">${val2Txt(D, rosAll, drop)}</span></div>${keepHtml(drop, D)}<div class="swr"><span class="k in">加入</span><span class="nm">${esc(top.name)}</span><span class="v">${f1(top.val)}<small>/場</small></span>${top.status === "WAIVERS" ? `<span class="sub">waiver 要等處理</span>` : ""}</div></div>${alts.length ? `<p class="alt">備選${alts.map((f) => `<span class="altc">${esc(f.name)}</span>`).join("")}</p>` : ""}</div></div>`
     : `<div class="ac2-sum">${SUMICO.info}<div><b class="ttl">長期換人</b><p>陣容目前沒有該換的人${worst ? `（淨貢獻最低的是 ${esc(worst.name)}，${val2Txt(D, rosAll, worst)}，建議先留）` : ""}，下面是觀察名單${worst ? `，依「換掉 ${esc(worst.name)} 之後每週多拿或少拿幾 分」排序，例行賽和季後賽各算一半` : ""}。${worst && wgain.size && [...wgain.values()].every((g) => g < 3) ? "例行賽換誰都差不多（每週最多多拿約 3 分）。" : ""}</p></div></div>`;
   return `<section class="card${nw("addc")}">
     <h2>補強建議 <small>依陣容評估：可以換掉的人，換成誰最好</small></h2>
@@ -5771,7 +5784,7 @@ async function run() {
     const pick = AUTHED.role === "team" ? String(AUTHED.id) : (new URLSearchParams(location.search).get("team") || store("team"));
     if (!CUR) setLoadStep(1);
     // 後台資料檔互相不依賴，同時讀（以前一個一個讀）；全部讀完才開始算，陣容評估才用得到
-    await Promise.all([loadAdv(), loadInjN(), loadNbaInj(), loadInjFeed(), loadB2B(), loadBreak(), loadHist(), loadRookies(), loadPbp(), loadPredLog(), loadTNotes(), loadPickN()]);
+    await Promise.all([loadAdv(), loadInjN(), loadNbaInj(), loadInjFeed(), loadB2B(), loadBreak(), loadHist(), loadRookies(), loadPbp(), loadPredLog(), loadTNotes(), loadPickN(), loadPPlan()]);
     if (!CUR) setLoadStep(2);
     const D = await load(pick);
     await Promise.all([

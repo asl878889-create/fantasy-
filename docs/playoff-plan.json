@@ -1,35 +1,43 @@
 {
- "updated": "2026-12-22T10:49:28.404Z",
+ "updated": "2026-12-22T11:01:54.097Z",
  "steps": [
   {
    "kind": "trade",
    "id": 4066320,
    "name": "Bane",
-   "give": 2595516,
-   "giveName": "Powell",
+   "give": [
+    3934719,
+    2595516
+   ],
+   "giveName": "Anunoby＋Powell",
    "from": 10,
    "team": "17*3PTS's Pointed Team",
    "gain": 26,
-   "reg": 8,
-   "them": -3
+   "reg": 6,
+   "them": 4
   },
   {
    "kind": "trade",
    "id": 4432816,
    "name": "Ball",
-   "give": 3934719,
-   "giveName": "Anunoby",
+   "give": [
+    4251,
+    3907497
+   ],
+   "giveName": "P. George＋Dejounte",
    "from": 7,
    "team": "村BA省隊",
-   "gain": 22,
-   "reg": 21,
-   "them": -3
+   "gain": 14,
+   "reg": 4,
+   "them": 10
   },
   {
    "kind": "trade",
    "id": 3136193,
    "name": "Booker",
-   "give": 4684740,
+   "give": [
+    4684740
+   ],
    "giveName": "Amen",
    "from": 5,
    "team": "6布朗大急拔",
@@ -53,15 +61,17 @@
   "kind": "trade",
   "id": 6450,
   "name": "Leonard",
-  "give": 4251,
-  "giveName": "P. George",
+  "give": [
+   5124612
+  ],
+  "giveName": "Edgecombe",
   "from": 11,
   "team": "aespa",
-  "gain": 28,
-  "reg": -10,
-  "them": -5,
+  "gain": 24,
+  "reg": -17,
+  "them": 2,
   "back": "2/26",
-  "lose": 12
+  "lose": 15
  },
  "risk": [
   {
@@ -81,7 +91,9 @@
   {
    "give": 4684740,
    "get": 3136193,
-   "at": "2026-12-22T09:00:00Z"
+   "at": "2026-12-22T09:00:00Z",
+   "from": 5
   }
- ]
+ ],
+ "refused": []
 }
