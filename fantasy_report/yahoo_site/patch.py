@@ -34,7 +34,7 @@ s = s.replace("fpts", "分")
 s = s.replace("<footer>資料來源：ESPN Fantasy Basketball · 每次打開都即時讀取 · 預估僅供參考</footer>", "<footer>資料來源：Yahoo Fantasy（聯盟、陣容、對戰）・ESPN（球員數據、傷兵）· 預估僅供參考</footer>")
 s = s.replace('["熱度", "ESPN 持有率",', '["熱度", "Yahoo 持有率",')
 # 更新紀錄換成這個版本自己的（原本那些是 ESPN 版的改版紀錄）
-s = re.sub(r"^const CHANGES = \[\[.*\]\];$", lambda m: 'const CHANGES = [["Yahoo 類別盟版\\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];', s, count=1, flags=re.M)
+s = re.sub(r"^const CHANGES = \[\[.*\]\];$", lambda m: 'const CHANGES = [["勝率算進傷兵回來的日子\\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];', s, count=1, flags=re.M)
 # 插在最後一行啟動之前（同名函式後面的會蓋掉前面的）
 R("authInit().then(run);\n</script>", blk + "\nauthInit().then(run);\n</script>")
 # ===== 9cat：把 fpts 想法的卡片換成 9 類的（yahoo_cat9.js）=====
