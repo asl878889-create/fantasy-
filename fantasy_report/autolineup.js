@@ -2,6 +2,8 @@
 // 先發「確定缺陣」或「這天沒比賽」算 0 分，所以一定會被換下來；兩個人都有比賽時，預估高的人上場（跟網站「要做」的判斷一樣）。
 // 只動陣容位置，不丟人、不交易。已經開打（鎖住）的人一律不動。
 // 被 ESPN 列 OUT 的人：在他那場比賽開打前 30 分鐘內，IR 有空位就移進 IR；名單因此空出位置、撿人次數也還有，
+// （聯盟規定「當天第一場開打後名單變動算隔天」（rosterLocktimeType=FIRSTGAME_SCORINGPERIOD）的話，改成當天第一場開打前 30 分鐘內；
+//   第一場開打後才被列 OUT 的人不移 IR、不撿人，只照平常換下先發，並發一次通知）
 // 就撿一個當天有比賽、還沒開打、預估最高的自由球員（只撿 FREEAGENT，不撿 waiver，絕不丟人）。
 // 撿人要 AUTOLINEUP_PICKUP=1 才真的送出；沒開的話只發「會撿誰」的通知（每隊每天一次）。
 // IR：傷癒（ESPN 不再列 OUT）的人，只有「名單有空位」或「能跟另一個被列 OUT 的人對調」時才移出來；要丟人才能移的話只發通知。
@@ -245,6 +247,9 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
   // 有些聯盟是「當天第一場開打就全部鎖住」，那種聯盟開打後整天都不能改
   const first = Math.min(...start.values());
   const dayLocked = rs.lineupLocktimeType && rs.lineupLocktimeType !== "INDIVIDUAL_GAME" && isFinite(first) && first <= now;
+  // 名單變動（移進/移出 IR、撿人）的鎖定：FIRSTGAME_SCORINGPERIOD 的聯盟，當天第一場開打後送出的都會算到隔天
+  const firstGameRoster = rs.rosterLocktimeType === "FIRSTGAME_SCORINGPERIOD";
+  const rosterLocked = firstGameRoster && isFinite(first) && first <= now;
   const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
 
   const players = t.roster.entries.map((e) => {
@@ -276,7 +281,7 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
 
   // IR：傷癒的人移出來（只在當天處理；不丟人）
   const irMoves = [], irBlocked = [];
-  if (!future) {
+  if (!future && !rosterLocked) {
     const OUTS = ["OUT", "INJURY_RESERVE"];
     const cap = Object.entries(counts).filter(([k]) => Number(k) !== IR).reduce((a, [, n]) => a + n, 0);
     let open = cap - players.filter((p) => p.slot !== IR).length;
@@ -290,10 +295,18 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
     }
   }
   // ESPN 列 OUT 的人：開打前 IR_WINDOW 內、IR 有空位就移進 IR，空出名單位置後撿一個自由球員
-  const soon = (p) => p.game && p.game > now && p.game - now <= IR_WINDOW;
-  const irNew = [];
+  // 第一場鎖名單的聯盟：看當天第一場開打前 IR_WINDOW 內（那個人當天要有比賽、還沒開打）；其他聯盟：看他自己那場
+  const soon = firstGameRoster
+    ? (p) => p.game && p.game > now && isFinite(first) && first > now && first - now <= IR_WINDOW
+    : (p) => p.game && p.game > now && p.game - now <= IR_WINDOW;
+  const irNew = [], irLate = [];
   let pickup = null, fa = null;
-  if (!future) {
+  if (!future && rosterLocked) {
+    // 第一場已開打：移 IR 會算明天，只記下來通知（先發照平常換下）
+    let irOpen = (counts[IR] || 0) - players.filter((p) => p.slot === IR).length;
+    if (irOpen > 0) irLate.push(...players.filter((x) => x.slot !== IR && !x.locked && x.injury === "OUT" && x.game && x.game > now));
+  }
+  if (!future && !rosterLocked) {
     let irOpen = (counts[IR] || 0) - players.filter((p) => p.slot === IR).length;
     for (const p of players.filter((x) => x.slot !== IR && !x.locked && x.injury === "OUT" && soon(x))) {
       if (irOpen <= 0) break;
@@ -328,7 +341,7 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
   const pool = players.filter((p) => !p.locked && p.slot !== IR && (p.slot === BENCH || slots.some((s) => s.cur === p)));
   if (fa && PICKUP) pool.push(fa); // 撿人有開：撿來的人一起排；沒開就照原本的人排，只通知
 
-  const out = { league, leagueName, teamId, teamName, period, future, ahead, day: dayLabel(start) || `比賽日 ${period}`, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, irNew, pickup, add: null, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
+  const out = { league, leagueName, teamId, teamName, period, future, ahead, day: dayLabel(start) || `比賽日 ${period}`, src: site ? "網站每場預估" : "ESPN 今年平均", bad: slots.filter((s) => s.cur && !s.cur.value).map((s) => s.cur), moves: [], ins: [], outs: [], irIn: [], irOut: [], irBlocked, irNew, irLate, pickup, add: null, size: `先發 ${Object.entries(counts).filter(([k, n]) => active(Number(k)) && n).reduce((a, [, n]) => a + n, 0)} 格、板凳 ${counts[BENCH] || 0} 格、IR ${counts[IR] || 0} 格`, note: "", gain: 0 };
   const best = slots.length ? plan(slots, pool) : null;
   if (!best && !irMoves.length && !(fa && PICKUP)) { out.note = slots.length ? "找不到合法的排法" : "先發都已經鎖住了"; return out; }
 
@@ -489,6 +502,14 @@ async function checkLogin() {
         if (LIVE && !STATE.notified[key]) {
           STATE.notified[key] = Date.now();
           msgs.push(`⚠️ **${res.teamName}**（${res.leagueName}）：${p.name} 已經沒被 ESPN 列為 OUT，可以從 IR 回來，但名單滿了、也沒有被列 OUT 的人可以對調。要丟一個人才能把他移出來，這個要你自己決定。`);
+        }
+      }
+      for (const p of res.irLate || []) {
+        log.push(`  ⏰ ${p.name} 被列 OUT，但當天第一場已開打，現在移 IR 或撿人都會算明天，所以只換下先發`);
+        const key = `irlate:${league}:${tid}:${p.id}:${res.period}`;
+        if (LIVE && !STATE.notified[key]) {
+          STATE.notified[key] = Date.now();
+          msgs.push(`⏰ **${res.teamName}**（${res.leagueName}）：${p.name} 被 ESPN 列為 OUT（${TPE(p.game)} 開打），但當天第一場已經開打，這個聯盟規定之後的名單變動算明天，所以沒移 IR、沒撿人，只把他換下先發（板凳有人能補的話）。`);
         }
       }
       const pk = res.pickup;
