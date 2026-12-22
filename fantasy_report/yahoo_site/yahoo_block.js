@@ -280,27 +280,30 @@ function analyse(D) {
   return A;
 }
 
+// 某一週能用的人：傷兵那週內會回來才算，超過名額先丟最弱的，不夠就用最好的自由球員補（跟 ESPN 版模擬同一個原則；不補的話，傷兵多的隊會被低估）
+function yActive(D, ros, p0) {
+  const cap = simCap(D), a = ros.map((x) => ({ x, back: simBack(x, D) })).filter((o) => o.back <= p0 + 6).sort((u, v) => v.x.val - u.x.val).slice(0, cap);
+  for (const f of simFA(D, "val")) { if (a.length >= cap) break; if (!ros.includes(f)) a.push({ x: f, back: 0 }); }
+  return a;
+}
 // ---------- 季後賽機率：逐類別模擬剩下的例行賽 ----------
 function playoffOdds(D, league) {
   if (!D.catWeek) return { spots: Y.lg.settings.scheduleSettings.playoffTeamCount, reg: Y.poW - 1, bonus: false, detail: {}, rows: [] }; // 先跳過，analyse 算完本週對戰再算
   const reg = Y.poW - 1, spots = Y.lg.settings.scheduleSettings.playoffTeamCount, teams = D.teams, one = /one/i.test(Y.scoring);
-  // 每隊一般一週的各類別水準：今年平均每場 × 3.4 場 × 能上場的比例
+  // 每隊每週的各類別水準：真實賽程每天排最佳先發，傷兵從預計回歸日起算（以前受傷的人當成整季不打、每人固定 3.4 場）
   const wkStr = {};
-  for (const t of teams) {
-    const ros = D.rosters[t.id].filter((x) => !x.out), share = Math.min(1, D.seats.length / Math.max(1, ros.length));
-    wkStr[t.id] = catRest([ros.map((x) => Object.assign(Object.create(x), { proj: x.proj * 3.4 * share }))]);
-  }
-  const prob = (a, b) => CATM.cats.map((c) => { const A = wkStr[a][c.id], B = wkStr[b][c.id];
+  for (const t of teams) { for (let w = D.week + 1; w <= reg; w++) { const ros = yActive(D, D.rosters[t.id], D.weekPeriods[0] + 7 * (w - D.week)); wkStr[t.id + "_" + w] = catRest(D.weekPeriods.map((p0) => { const p = p0 + 7 * (w - D.week); return bestLineup(ros.filter((o) => p >= o.back && o.x.games.has(p)).map((o) => o.x), D.seats); })); } }
+  const prob = (a, b, w) => CATM.cats.map((c) => { const A = (wkStr[a + "_" + w] || {})[c.id], B = (wkStr[b + "_" + w] || {})[c.id]; if (!A || !B) return 0.5;
     let d, sd; if (c.def.pct) { d = (A.a ? A.m / A.a : 0) - (B.a ? B.m / B.a : 0); sd = Math.sqrt((A.a ? A.v / A.a ** 2 : 0) + (B.a ? B.v / B.a ** 2 : 0)); } else { d = A.m - B.m; sd = Math.sqrt(A.v + B.v); }
     sd = Math.max(sd * SPREAD_K, 1e-6); return normCdf(((c.hi ? 1 : -1) * d) / sd); });
   const sched = D.lg.schedule.filter((x) => x.away && x.matchupPeriodId >= D.week && x.matchupPeriodId <= reg);
-  const P = {}; for (const m of sched) { const k = m.home.teamId + "_" + m.away.teamId;
-    if (!P[k]) P[k] = m.matchupPeriodId === D.week && D.catWeek && D.catWeek[k] ? D.catWeek[k].rows.map((r) => r.pw + r.pt / 2) : prob(m.home.teamId, m.away.teamId); }
+  const P = {}; for (const m of sched) { const k = m.home.teamId + "_" + m.away.teamId, wk = k + "_" + m.matchupPeriodId;
+    P[wk] = m.matchupPeriodId === D.week && D.catWeek[k] ? D.catWeek[k].rows.map((r) => r.pw + r.pt / 2) : prob(m.home.teamId, m.away.teamId, m.matchupPeriodId); }
   let seed = (D.period * 2654435761) >>> 0; const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const N = 4000, res = Object.fromEntries(teams.map((t) => [t.id, { wins: 0, po: 0, top4: 0, first: 0 }])), hw = {};
   for (let n = 0; n < N; n++) {
     const W = {}; teams.forEach((t) => { W[t.id] = t.record.overall.wins + t.record.overall.ties / 2; });
-    for (const m of sched) { const a = m.home.teamId, b = m.away.teamId, ps = P[a + "_" + b];
+    for (const m of sched) { const a = m.home.teamId, b = m.away.teamId, ps = P[a + "_" + b + "_" + m.matchupPeriodId];
       let wa = 0, wb = 0; for (const p of ps) (rnd() < p ? wa++ : wb++);
       if (one) { if (wa > wb) W[a]++; else if (wb > wa) W[b]++; else { W[a] += 0.5; W[b] += 0.5; } } else { W[a] += wa; W[b] += wb; }
       const win = wa >= wb ? a : b; hw[win + "_" + m.matchupPeriodId] = (hw[win + "_" + m.matchupPeriodId] || 0) + 1; }
