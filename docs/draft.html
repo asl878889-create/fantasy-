@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f17">
+<title>選秀助手</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+/* 配色跟 index.html 一樣，讀同一個設定（ui-theme） */
+:root { color-scheme: dark; --bg: #0b0f17; --card: #151b26; --ink: #e6eaf2; --muted: #8f9aad; --line: #263043; --accent: #ff8a3d; --hero-bg: linear-gradient(135deg, #3a2414 0%, #1a1f2b 60%); --hero-line: #5a4030; --warn: #f5c065; --bad: #ff8080; }
+:root[data-ui="B"] { --bg: #0a0a10; --card: #15151f; --ink: #f1f2f8; --muted: #9a9cb3; --line: #2a2a3c; --accent: #c9d3ff; --hero-bg: linear-gradient(135deg, #3a2a6e 0%, #1d3a5e 45%, #15151f 80%); --hero-line: #6f7bd6; }
+:root[data-ui="D"] { --bg: #09080e; --card: #14121c; --ink: #ecebf2; --muted: #9a96aa; --line: #27233a; --accent: #ff6b74; --hero-bg: linear-gradient(135deg, #2e2052 0%, #14121c 62%, #2a0d12 100%); --hero-line: #8e1d27; }
+:root[data-ui="E"] { --bg: #0e0818; --card: #1a1030; --ink: #f4eefc; --muted: #a99bc4; --line: #34244f; --accent: #fdb927; --hero-bg: linear-gradient(135deg, #34175a 0%, #221040 55%, #1a1030 100%); --hero-line: #fdb927; }
+:root[data-ui="F"] { --bg: #13080b; --card: #1f0f13; --ink: #f6ecea; --muted: #a58c8a; --line: #3d1f26; --accent: #e8c56a; --hero-bg: linear-gradient(135deg, #7a1630 0%, #1f0f13 70%); --hero-line: #5a2030; }
+:root[data-ui="H"] { --bg: #08130f; --card: #102019; --ink: #edf3ef; --muted: #91a59b; --line: #1f372c; --accent: #f29bb8; --hero-bg: linear-gradient(135deg, #1f5a45 0%, #102019 70%); --hero-line: #f29bb8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-size: 14px; line-height: 1.5; }
+main { max-width: 640px; margin: 0 auto; padding: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+h2 { font-size: 17px; margin: 0; } .m { color: var(--muted); } .s { font-size: 12px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.top + .row { margin-top: 8px; }
+.pos { width: 22px; flex: none; } .nm { font-weight: 700; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; font-size: 16px; width: 44px; flex: none; }
+.go { color: var(--warn); } .inj { color: var(--bad); font-weight: 400; font-size: 12px; margin-left: 6px; }
+.now { font-size: 16px; font-weight: 700; } .now.on { color: var(--accent); }
+.hero { background: var(--hero-bg); border-color: var(--hero-line); }
+.hero .k { color: var(--accent); font-size: 12px; font-weight: 700; } .hero .big { font-size: 28px; font-weight: 800; line-height: 1.25; margin: 2px 0 10px; white-space: nowrap; }
+.stats { display: flex; justify-content: space-between; } .stats b { display: block; font-size: 20px; line-height: 1.3; }
+.why { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hero-line); }
+button, input { font: inherit; color: var(--ink); } button { background: none; border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; } button:disabled { opacity: .35; }
+input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 16px; }
+.play { display: flex; gap: 8px; margin-top: 10px; } .play button { flex: 1; padding: 7px 0; white-space: nowrap; }
+summary { cursor: pointer; color: var(--muted); } details .in { margin-top: 10px; } .hit { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; padding: 9px 0; }
+@media (min-width: 1000px) { main { max-width: 1040px; } #app { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: start; } .wide { grid-column: 1 / -1; } }
+</style>
+<script>try { const u = localStorage.getItem("ui-theme"); document.documentElement.dataset.ui = "ABDEFH".includes(u) && u.length === 1 ? u : "A"; } catch (e) { document.documentElement.dataset.ui = "A"; }</script>
+</head>
+<body>
+<main>
+<div id="app"><section class="card wide m">讀取 ESPN 資料中</section></div>
+<details class="card"><summary>設定與手動標記</summary><div class="in">
+  <div class="s m">換成別的選秀（例如模擬選秀）：貼上 ESPN 選秀室網址</div>
+  <input id="url" placeholder="https://fantasy.espn.com/basketball/draft?leagueId=" autocomplete="off">
+  <div class="s m" style="margin-top:12px">ESPN 沒跟上時，自己輸入被選走的人</div>
+  <input id="find" placeholder="球員英文名字" autocomplete="off"><div id="hits"></div>
+  <div class="play"><button id="undo" type="button">刪掉上一個手動標記</button><button id="home" type="button">回到我的聯盟</button></div>
+</div></details>
+<p class="s m" id="src"></p>
+</main>
+<script>
+// 選秀助手：每幾秒讀一次 ESPN 的選秀結果，算出現在該拿誰、誰可以等到下一輪。不使用 AI，沒有金鑰。
+// 排名＝（季前預估每場 − 替補水準）× 預估場數；用 2021～2026 五季模擬選秀比過，比只看每場平均好
+const HOME = { league: "406470928", team: 1 };
+const Q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), NOW = new Date();
+const SEASON = +Q.get("season") || NOW.getFullYear() + (NOW.getMonth() >= 6 ? 1 : 0); // 7 月起算下一季
+const LEAGUE = /^\d+$/.test(Q.get("league") || "") ? Q.get("league") : HOME.league;
+let myTeam = +Q.get("team") || (LEAGUE === HOME.league ? HOME.team : 0);
+const API = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${SEASON}/segments/0`;
+const POS = { 1: "PG", 2: "SG", 3: "SF", 4: "PF", 5: "C" }, SPREAD = 0.3; // SPREAD：實際順位和 ESPN 平均順位的落差（這季選秀量出來的）
+const KEY = `draft-manual-${SEASON}-${LEAGUE}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const short = (n) => n === "Shai Gilgeous-Alexander" ? "SGA" : n.includes(" ") ? n[0] + ". " + n.slice(n.indexOf(" ") + 1) : n;
+let P = [], BY = new Map(), L = null, manual = [], replay = null, lastOk = 0, failed = false;
+try { manual = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { manual = []; }
+
+async function get(path, filter) {
+  if (window.__SNAP) return path.includes("kona") ? window.__SNAP.players : window.__SNAP.league;
+  const r = await fetch(API + path, { cache: "no-store", headers: filter ? { "X-Fantasy-Filter": JSON.stringify(filter) } : {} });
+  if (!r.ok) throw new Error(r.status); return r.json();
+}
+// 一場的分數，照聯盟自己的計分；only：只算這幾項
+function perGame(st, W, only) { const g = st && st["42"]; if (!g) return null; let t = 0; for (const k in W) if (!only || only.has(k)) t += (st[k] || 0) * W[k]; return t / g; }
+function buildPlayers(raw) {
+  const W = {}; for (const i of L.scoring) W[i.statId] = i.points;
+  const list = raw.players.map(({ player: q }) => { const s = {}; for (const x of q.stats || []) s[x.id] = x.stats; return { id: q.id, name: q.fullName, pos: q.defaultPositionId, inj: q.injuryStatus, adp: (q.ownership || {}).averageDraftPosition, rank: ((q.draftRanksByRankType || {}).STANDARD || {}).rank, proj: s["10" + SEASON], prev: s["00" + (SEASON - 1)] }; });
+  // ESPN 預估沒給的計分項目（進攻籃板、犯規、球隊勝場），用去年的補；沒有去年就用同位置平均
+  const given = new Set(); for (const p of list) for (const k in p.proj || {}) given.add(k);
+  const miss = new Set(Object.keys(W).filter((k) => !given.has(k))), avg = {};
+  for (const p of list) { const v = perGame(p.prev, W, miss); if (v != null && p.prev["42"] >= 20) (avg[p.pos] = avg[p.pos] || []).push(v); }
+  for (const k in avg) avg[k] = avg[k].reduce((a, b) => a + b, 0) / avg[k].length;
+  P = list.filter((p) => p.proj && p.proj["42"] >= 20).map((p) => { const add = perGame(p.prev, W, miss); return { ...p, avg: perGame(p.proj, W) + (add != null ? add : avg[p.pos] || 0), g: p.proj["42"], pg: p.prev ? p.prev["42"] || 0 : 0 }; });
+  const spots = L.size * L.rounds, rep = [...P].sort((a, b) => b.avg - a.avg)[Math.min(P.length, spots) - 1].avg;
+  for (const p of P) p.val = p.avg > rep ? (p.avg - rep) * p.g : p.avg - rep;
+  P.sort((a, b) => b.val - a.val).forEach((p, i) => { p.no = i + 1; });
+  // 大家通常第幾順位選他：ESPN 平均被選順位；還沒有人選過（都是 140）就用 ESPN 排名
+  const hasAdp = P.filter((p) => p.adp && p.adp < 139).length >= 60;
+  for (const p of P) p.mkt = hasAdp ? (p.adp && p.adp < 139 ? p.adp : Math.max(140, p.rank || 0)) : p.rank || 300;
+  BY = new Map(P.map((p) => [p.id, p])); for (const p of list) if (!BY.has(p.id)) BY.set(p.id, p);
+}
+function readLeague(d) {
+  const s = d.settings, slots = s.rosterSettings.lineupSlotCounts, dd = d.draftDetail || {};
+  const all = dd.picks || [], rounds = all.length ? Math.max(...all.map((p) => p.roundId)) : Object.keys(slots).reduce((a, k) => a + (k === "13" ? 0 : slots[k]), 0);
+  L = { size: s.size || d.teams.length, rounds, scoring: s.scoringSettings.scoringItems, order: (s.draftSettings || {}).pickOrder || [], snake: ((s.draftSettings || {}).type || "SNAKE") === "SNAKE", maxC: ((s.rosterSettings.positionLimits || {})["5"]) || -1,
+    teams: d.teams || [], slots: all.map((p) => p.teamId), live: !!dd.inProgress, done: !!dd.drafted && !dd.inProgress, picks: all.filter((p) => p.playerId > 0).sort((a, b) => a.overallPickNumber - b.overallPickNumber).map((p) => p.playerId) };
+}
+const teamAt = (n) => { // 第 n 順位是哪一隊
+  if (L.slots[n - 1]) return L.slots[n - 1];
+  const k = L.order.length; if (!k) return 0; const r = Math.floor((n - 1) / k), i = (n - 1) % k; return L.order[L.snake && r % 2 ? k - 1 - i : i];
+};
+const total = () => L.size * L.rounds;
+const picksNow = () => replay != null ? L.picks.slice(0, replay) : manual.length > L.picks.length ? manual : L.picks;
+
+// 從第 a 順位到第 b 順位之間，每個人還在的機率。先看平均順位，再讓「被選走的人數」剛好等於中間的順位數
+const cdf = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - d : d; };
+function survive(free, a, b) {
+  const out = new Map(), n = b - a; if (n <= 0) { for (const p of free) out.set(p.id, 1); return out; }
+  const hz = free.map((p) => { const S = (x) => Math.max(1e-9, 1 - cdf(Math.log(x / p.mkt) / SPREAD)); return Math.max(1e-6, -Math.log(S(b) / S(a))); });
+  let lo = -20, hi = 20; for (let i = 0; i < 50; i++) { const c = (lo + hi) / 2, k = Math.exp(c); hz.reduce((t, h) => t + 1 - Math.exp(-h * k), 0) > n ? hi = c : lo = c; }
+  const k = Math.exp((lo + hi) / 2); free.forEach((p, i) => out.set(p.id, Math.exp(-hz[i] * k))); return out;
+}
+function advise(picks) {
+  const taken = new Set(picks), mine = picks.filter((_, i) => teamAt(i + 1) === myTeam).map((id) => BY.get(id)).filter(Boolean);
+  let free = P.filter((p) => !taken.has(p.id)); const full = L.maxC > 0 && mine.filter((p) => p.pos === 5).length >= L.maxC;
+  const cur = picks.length + 1, my = []; for (let n = cur; n <= total() && my.length < 2; n++) if (teamAt(n) === myTeam) my.push(n);
+  if (!my.length) return { mine, cur, my };
+  const s1 = survive(free, cur, my[0]), s2 = my[1] ? survive(free, my[0] + 1, my[1]) : null;
+  const can = free.filter((p) => !(full && p.pos === 5)).slice(0, 60);
+  // 選了 c 之後，下一次輪到我時最好的人大概值多少
+  const nextBest = (c) => { if (!s2) return 0; let t = 0, left = 1; for (const p of can) { if (p === c) continue; const q = s1.get(p.id) * s2.get(p.id); t += left * q * Math.max(0, p.val); left *= 1 - q; if (left < 0.01) break; } return t; };
+  const score = can.filter((p) => s1.get(p.id) >= 0.5).slice(0, 25).map((p) => ({ p, t: p.val + nextBest(p) })).sort((a, b) => b.t - a.t);
+  // 差不多好（差 5% 以內，預估本來就沒那麼準）就先拿比較等不到的那個
+  const near = s2 && score.length ? score.filter((x) => score[0].t - x.t <= Math.max(0, score[0].p.val) * 0.05).sort((a, b) => s2.get(a.p.id) - s2.get(b.p.id)) : score;
+  const rec = near.length ? near[0].p : can[0], rest = can.filter((p) => p !== rec && s1.get(p.id) >= 0.3);
+  return { mine, cur, my, rec, s2, gone: s2 ? rest.filter((p) => s2.get(p.id) < 0.5).slice(0, 3) : [], wait: (s2 ? rest.filter((p) => s2.get(p.id) >= 0.5) : rest).slice(0, 3) };
+}
+const injTag = (p) => p.inj === "OUT" ? '<span class="inj">傷</span>' : "";
+const row = (p, c) => `<div class="row"><span class="pos m s">${POS[p.pos] || ""}</span><span class="nm">${esc(short(p.name))}${injTag(p)}</span><span class="s ${c}">${p.mkt < 140 ? "第 " + Math.round(p.mkt) : "多半沒人選"}</span><span class="num">${p.avg.toFixed(1)}</span></div>`;
+const list = (t, a, c) => a.length ? `<section class="card"><div class="top"><h2>${t}</h2><span class="s m">通常順位　每場</span></div>${a.map((p) => row(p, c)).join("")}</section>` : "";
+function paint() {
+  if (!L || !P.length) return;
+  const picks = picksNow(), a = advise(picks), on = a.my[0] === a.cur, round = (n) => Math.ceil(n / L.size);
+  if (!myTeam) { $("#app").innerHTML = `<section class="card wide"><h2>哪一隊是你？</h2>${L.teams.map((t) => `<button class="hit" type="button" data-team="${t.id}">${esc(t.name || t.abbrev || "第 " + t.id + " 隊")}</button>`).join("")}</section>`; return; }
+  const head = !a.my.length ? "你選完了" : on ? `第 ${round(a.cur)} 輪，輪到你` : `還有 ${a.my[0] - a.cur} 個順位輪到你`;
+  const sub = a.my.length ? `第 ${a.my[0]} 順位${a.my[1] ? `，下次第 ${a.my[1]}` : "，最後一次"}` : "";
+  const ctl = replay != null ? `<div class="play"><button type="button" data-go="prev">上一次輪到我</button><button type="button" data-go="one">下一順位</button><button type="button" data-go="next">下一次輪到我</button></div>` : "";
+  let h = `<section class="card wide"><div class="top"><span class="now${on ? " on" : ""}">${head}</span><span class="s m">${sub}</span></div>${replay != null ? '<div class="s m">選秀已結束，這是重播</div>' : ""}${ctl}</section>`;
+  if (a.rec) {
+    const r = a.rec, w = a.wait[0], p2 = a.s2 ? a.s2.get(r.id) : null;
+    const why = p2 == null ? "這是最後一次，直接拿最值得的。" : (p2 < 0.3 ? `等到第 ${a.my[1]} 順位多半沒了。` : p2 < 0.6 ? `等到第 ${a.my[1]} 順位不一定還在。` : "他多半撐得到下一次，但現在沒有更急的人。") + (w ? `${esc(short(w.name))} 通常撐得到，下一次再拿。` : "");
+    h += `<div><section class="card hero"><div class="k">${on ? "現在拿" : "輪到你時，預計拿"}</div><div class="big">${esc(short(r.name))} <span class="m s">${POS[r.pos] || ""}</span>${injTag(r)}</div><div class="stats"><div><span class="s m">預估每場</span><b>${r.avg.toFixed(1)}</b></div><div><span class="s m">預估場數</span><b>${Math.round(r.g)}</b></div><div><span class="s m">價值排名</span><b>第 ${r.no}</b></div><div><span class="s m">去年出賽</span><b>${r.pg ? Math.round(r.pg) : "無"}</b></div></div><p class="why">${why}</p>${round(a.my[0]) >= 6 ? '<div class="s m">第 6 輪以後選的人多半留不久，開季沒起色就換掉。</div>' : ""}</section>${list("不拿就沒了", a.gone, "go")}</div>`;
+  }
+  h += `<div>${list(a.s2 ? "可以等一輪" : "其他選擇", a.wait || [], "m")}<section class="card"><div class="top"><h2>我的隊</h2><span class="s m">${a.mine.length} / ${L.rounds} 人</span></div>${a.mine.map((p, i) => `<div class="row"><span class="s m" style="width:50px">第 ${i + 1} 輪</span><span class="nm">${esc(short(p.name))}</span><span class="s m">${POS[p.pos] || ""}</span><span class="num">${p.avg != null ? p.avg.toFixed(1) : "–"}</span></div>`).join("")}</section></div>`;
+  $("#app").innerHTML = h;
+  $("#src").textContent = (replay != null ? "重播用的是 ESPN 現在的預估，長期傷兵的場數已經改過。" : failed ? "讀不到 ESPN，自動重試中；可以先用手動標記。" : L.live ? `自動讀取中，最後更新 ${new Date(lastOk).toLocaleTimeString("zh-TW", { hour12: false })}。` : "選秀還沒開始，開始後會自動更新。") + `已選 ${picks.length} / ${total()}。每場和場數是 ESPN 季前預估，照聯盟計分換算。`;
+}
+async function poll() {
+  try { readLeague(await get(`/leagues/${LEAGUE}?view=mDraftDetail&view=mSettings&view=mTeam`)); lastOk = Date.now(); failed = false; if (!L.done) replay = null; else if (replay == null) replay = Math.max(0, L.picks.length ? firstMine() : 0); }
+  catch (e) { failed = true; if (!L) { $("#app").innerHTML = `<section class="card wide">讀不到這個聯盟的選秀資料（${esc(e.message)}）。可能是不公開，或網址裡的編號不對。</section>`; } }
+  if (L && !P.length) try { buildPlayers(await get("/leaguedefaults/1?view=kona_player_info", { players: { limit: 400, sortDraftRanks: { sortPriority: 1, sortAsc: true, value: "STANDARD" }, filterStatsForTopScoringPeriodIds: { value: 1, additionalValue: ["10" + SEASON, "00" + (SEASON - 1)] } } })); } catch (e) { $("#app").innerHTML = '<section class="card wide">讀不到球員預估，稍後自動重試。ESPN 通常開季前才公布新球季的預估。</section>'; }
+  paint(); if (window.__SNAP || (L && L.done && P.length)) return;
+  setTimeout(poll, L && L.live ? 3000 : 15000); // 選秀中每 3 秒讀一次
+}
+const firstMine = () => { for (let n = 1; n <= total(); n++) if (teamAt(n) === myTeam) return n - 1; return 0; };
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-team]"), g = e.target.closest("[data-go]"), a = e.target.closest("[data-add]");
+  if (t) { myTeam = +t.dataset.team; if (replay != null) replay = firstMine(); paint(); }
+  if (g) { const k = g.dataset.go; let n = replay;
+    if (k === "one") n = Math.min(total(), n + 1); else { const d = k === "next" ? 1 : -1; n += d; while (n >= 0 && n < total() && teamAt(n + 1) !== myTeam) n += d; if (n < 0) n = firstMine(); n = Math.min(n, total()); }
+    replay = n; paint(); }
+  if (a) { if (manual.length < L.picks.length) manual = [...L.picks]; manual.push(+a.dataset.add); keep(); $("#find").value = ""; $("#hits").innerHTML = ""; }
+});
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(manual)); } catch (e) { /* 不能存就只留在這一頁 */ } paint(); };
+$("#undo").onclick = () => { if (manual.length > L.picks.length) { manual.pop(); keep(); } };
+$("#home").onclick = () => { location.search = ""; };
+$("#find").oninput = (e) => { const q = e.target.value.trim().toLowerCase(), tk = new Set(L ? picksNow() : []); $("#hits").innerHTML = q.length < 2 || replay != null ? "" : [...BY.values()].filter((p) => !tk.has(p.id) && p.name.toLowerCase().includes(q)).slice(0, 5).map((p) => `<button class="hit" type="button" data-add="${p.id}">${esc(p.name)}</button>`).join(""); };
+$("#url").onchange = (e) => { const g = (k) => (e.target.value.match(new RegExp(k + "=(\\d+)", "i")) || [])[1], l = g("leagueId"); if (!l) return; const q = new URLSearchParams({ league: l }); if (g("teamId")) q.set("team", g("teamId")); if (g("seasonId")) q.set("season", g("seasonId")); location.search = q; };
+poll();
+</script>
+</body>
+</html>
