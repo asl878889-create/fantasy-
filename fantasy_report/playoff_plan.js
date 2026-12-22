@@ -3,7 +3,7 @@
 //   node fantasy_report/playoff_plan.js --dry    只印出，不寫檔
 // 算什麼（分數都是每週 fpts，兩種估法平均，跟網站的交易模擬、補強建議同一套算法）：
 //   交易：跟其他九隊所有一換一、二換一；季後賽要多 6 以上、例行賽不能少超過 3（還要守住第一）
-//     季後賽分數扣掉賽程運氣（fair）：換進來的人套 30 隊的賽程取平均，跟真的賽程比，取低的。12/22 Bane 那筆 +26 裡約 20 分只是魔術的比賽剛好在我的空檔，賽程會變、每週撿人也補得到
+//     季後賽分數（fair）照已公布的賽程算，補到空格的分數算數；只扣掉靠撿人也補得到的部分（換之前、換之後都留一格、每週撿 3 次來比）。12/22 使用者問「為什麼要扣」後改的，以前把賽程差異整筆扣掉，Booker 被低估成 +6
 //     二換一：拿到的人每場實力要比給的最好那個強 3 以上，不然就是兩個差不多的換一個
 //     對方願不願意（過不了的不列）：對方眼中的身價 face＝今年平均和選秀順位（場數越多越看今年平均），打 8 場以上的不會比今年平均低超過 3，
 //       再摻近 15 天：對方自己的人取高的（ask），我拿出去的取平均（offer）；
@@ -38,14 +38,46 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const hot = (x) => (x.last15 != null && x.gp >= 8 ? x.avg * 0.65 + x.last15 * 0.35 : x.avg || 0); // 今年平均摻一點近 15 天
   const ask = (x) => Math.max(face(x), Math.max(x.avg || 0, hot(x)) * (x.out ? 0.85 : 1)), offer = (x) => (face(x) + hot(x)) / 2; // 自己的人看好的一面，別人拿來換的打折看
   const lvl = (x) => (simLong(x, "val", D) + simLong(x, "talent", D)) / 2; // 每場實力（網站兩種估法平均）
-  // 季後賽賽程剛好對上（或沒對上）空檔不算實力：換出去和換進來的人都套上 30 隊的賽程各算一次，看平均差多少，再跟真的賽程比，取低的
-  // 兩邊都要套：只套換進來的人，換掉一個賽程差的人也會被算成賺（12/22 Amen 換 Booker 的 +15 有約 8 是這樣來的）
-  const SCH = [...new Map(all.concat(D.fas).filter((x) => x.games && x.games.size).map((x) => [x.team, x.games])).values()]; let tmp = 9e8;
+  // 季後賽多幾分：照已公布的賽程算，補到空格的分數是真的拿得到（使用者的格子大多排不滿）；只扣掉不用交易、靠撿人也補得到的部分
+  //   做法：換之前、換之後都留一格輪流撿自由球員（每 7 天最多 STREAM 次，每天最多 1 次），看差多少，再跟不撿人的差距比，取低的
+  const STREAM = 3, CAP = simCap(D), FIN = D.lg.status.finalScoringPeriod || 174, memo = new Map(), WK = W.po.length / 7;
+  const FAS = Object.fromEntries(SIM_MODELS.map(([m]) => [m, simFA(D, m).slice(0, 40).map((x) => ({ id: x.id, slots: x.slots, games: x.games, v: simLong(x, m, D) }))]));
+  const late = (v, p) => v * (p >= FIN - 6 ? lastWeekK(v) : 1), sum = (l) => l.reduce((t, x) => t + x.proj, 0);
+  // 每天有比賽的人和最佳先發總分；傷兵回來超過名額時丟誰，跟網站的 simTeam 同一套（價值接近最低的 3 個都試丟）
+  const daily = (l, m, cap) => {
+    const ir = simIrSet(D, l, m, poStart), now = (x, p) => (x.swap - p <= 30 ? x.after : x.v);
+    const go = (ps, i, deep) => {
+      const out = [];
+      for (; i < W.po.length; i++) {
+        const p = W.po[i];
+        for (;;) {
+          const act = ps.filter((x) => !x.ir || p >= x.back); if (act.length <= cap) break;
+          const srt = act.sort((x, y) => now(x, p) - now(y, p)); let cut = srt[0], best = -1;
+          if (deep) for (const c of srt.filter((x) => now(x, p) <= now(srt[0], p) + SIM_DROP_GAP).slice(0, 3)) { const t = go(ps.filter((x) => x !== c), i, false).reduce((n, d) => n + d.t, 0); if (t > best) { best = t; cut = c; } }
+          ps = ps.filter((x) => x !== cut);
+        }
+        const on = ps.filter((x) => x.games.has(p) && p >= x.back).map((x) => ({ id: x.id, slots: x.slots, proj: late(p >= x.swap ? x.after : x.v, p) }));
+        out.push({ p, on, t: sum(bestLineup(on, D.seats)) });
+      }
+      return out;
+    };
+    return go(l.map((x) => { const v = simVal(x, m), mt = m === "l7" ? null : mateOf(x, D); return { id: x.id, slots: x.slots, games: x.games, v, back: simBack(x, D), ir: ir.has(x.id), swap: mt ? mt.back : Infinity, after: mt ? mateAfter(mt, m, v) : v }; }), 0, true);
+  };
+  const stream = (l, m) => { // 留一格輪流撿人，季後賽每週幾分
+    const ds = daily(l, m, CAP - 1), F = FAS[m], none = () => F.map(() => -1e9);
+    let S = [F.map(() => 0)]; for (let k = 1; k <= STREAM; k++) S.push(none()); // S[k][j]：這 7 天已經換 k 次、手上是第 j 個自由球員時最多多幾分
+    ds.forEach((d, i) => {
+      const add = F.map((f) => (f.games.has(d.p) ? sum(bestLineup(d.on.concat([{ id: f.id, slots: f.slots, proj: late(f.v, d.p) }]), D.seats)) - d.t : 0));
+      if (i % 7 === 0) { const all7 = F.map((_, j) => Math.max(...S.map((q) => q[j]))); S = S.map((_, k) => (k ? none() : all7)); }
+      const top = S.map((q) => Math.max(...q)); S = S.map((q, k) => q.map((v, j) => Math.max(v, k ? top[k - 1] : -1e9) + add[j]));
+    });
+    return (ds.reduce((n, d) => n + d.t, 0) + Math.max(...S.flat())) / WK;
+  };
   const poWk = (l) => simMid(SIM_MODELS.map(([m]) => simTeam(D, l, m, W.po, simFA(D, m)).perWeek));
+  const poStream = (l) => { const k = l.map((x) => x.id).sort().join(); if (!memo.has(k)) memo.set(k, simMid(SIM_MODELS.map(([m]) => stream(l, m)))); return memo.get(k); };
   const fair = (before, rest, into) => {
-    const outs = before.filter((x) => !rest.includes(x)), sim = (l) => poWk(simTrim(D, rest.concat(l)).r), on = (l, i) => l.map((x, k) => Object.assign({}, x, { id: ++tmp, games: SCH[(i + 11 * k) % SCH.length] })); // 兩個人不套同一隊的賽程
-    const real = sim(into) - poWk(simTrim(D, before).r); if (real < 3) return real; // 真的賽程就沒賺多少，不用再算
-    return Math.min(real, SCH.reduce((t, _, i) => t + sim(on(into, i)) - sim(on(outs, i)), 0) / SCH.length);
+    const a = simTrim(D, before).r, b = simTrim(D, rest.concat(into)).r, real = poWk(b) - poWk(a);
+    return real < 3 ? real : Math.min(real, poStream(b) - poStream(a)); // 不撿人就沒賺多少，不用再算
   };
   const P = new Map(all.concat(D.fas).map((x) => [x.id, x])); // 球員 id → 球員
   const ros = D.myRoster, rv = simRosterValue(D, ros), poVal = (x) => -mid(rv[x.id], "po");
@@ -133,6 +165,8 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   // 季末可能少打
   const risk = ros.filter((x) => poVal(x) >= 8).map((x) => { const e = typeof epmOf === "function" ? epmOf(x) : null, age = e && e.age != null ? e.age : 27, tg = [...x.games].filter((g) => g < D.period).length || 1;
     return { id: x.id, name: last(x), s: Math.max(0, age - 29) / 4 + Math.max(0, 0.85 - (x.gpLY || 60) / 82) * 2 + Math.max(0, 0.85 - Math.min(1, x.gp / tg)) * 1.5, age, gpLY: x.gpLY, gp: x.gp }; }).filter((x) => x.s >= 0.4).sort((a, b) => b.s - a.s).slice(0, 3);
+  const own = simTrim(D, ros).r, off = Math.max(...SIM_MODELS.map(([m]) => Math.abs(daily(own, m, CAP).reduce((n, d) => n + d.t, 0) / WK - simTeam(D, own, m, W.po, simFA(D, m)).perWeek))); // daily 要跟網站的 simTeam 一致，網站改了這裡沒跟上時看得出來
+  if (off > 1) console.log(`每日先發跟網站模擬差 ${off.toFixed(1)}`);
   return { steps, bet, risk, debug: { trades: trades.sort((a, b) => b.score - a.score).slice(0, 14), picks: picks.sort((a, b) => b.score - a.score).slice(0, 5), stash, bets: bets.sort((a, b) => b.gain - a.gain).slice(0, 5) } };
 }
 
@@ -176,7 +210,7 @@ async function art(browser, list) {
 
 (async () => {
   const prev = readJ("playoff-plan.json") || {}, browser = await chromium.launch(), page = await browser.newPage();
-  page.on("console", (m) => { if (/^IR 候選/.test(m.text())) console.error(m.text()); });
+  page.on("console", (m) => { if (/^(IR 候選|每日先發)/.test(m.text())) console.error(m.text()); });
   const inj = {}; for (const [k, f] of Object.entries(DATA)) { const v = readJ(f); if (v) inj[k] = v; }
   await page.addInitScript((d) => { window.__NOAUTH = true; window.__TNOTES = {}; window.__PICKN = {}; for (const [k, v] of Object.entries(d)) window[k] = v; }, inj);
   await page.goto("file://" + path.join(DOCS, "index.html"));
