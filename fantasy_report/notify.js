@@ -12,6 +12,14 @@ const TEAM = arg("--team");
 const CHANNEL = arg("--channel") || process.env.DISCORD_CHANNEL_ID || "1568289576332566689";
 const SITE = "https://asl878889-create.github.io/fantasy-/" + (TEAM ? `?team=${TEAM}` : "");
 const DRY = process.argv.includes("--dry");
+// 盯對手：決賽最可能碰到的隊，過去一天撿人、丟人、交易、傷兵有變化才寫。只寫進 Podcast P 的日報，不會出現在別隊的頻道
+const RIVAL = 11; // aespa
+// 傷病前後比較用整季存檔的每日快照（每天 18:41 存一次）：拿一天前那份，還沒有就用最近一份
+const SNAP = (() => { try {
+  const rows = require("fs").readFileSync(path.resolve(__dirname, "../archive/2027/daily.jsonl"), "utf8").trim().split("\n").slice(-4).map((l) => JSON.parse(l)), day = Date.now() - 23 * 3600000;
+  const r = rows.filter((x) => Date.parse(x.at) <= day).pop() || rows[rows.length - 1];
+  return Date.now() - Date.parse(r.at) < 4 * 864e5 ? Object.fromEntries(Object.entries(r.x).map(([id, v]) => [id, v[2]])) : null;
+} catch (e) { return null; } })();
 
 (async () => {
   const browser = await chromium.launch();
@@ -19,7 +27,7 @@ const DRY = process.argv.includes("--dry");
   await page.addInitScript((adv) => { window.__NOAUTH = true; if (adv) window.__ADV = adv; }, (() => { try { return JSON.parse(require("fs").readFileSync(path.resolve(__dirname, "../docs/adv.json"), "utf8")); } catch (e) { return null; } })()); // 網頁有密碼，這支程式在雲端自己打開，直接略過
   await page.goto("file://" + path.resolve(__dirname, "../docs/index.html") + (TEAM ? `?team=${TEAM}` : ""));
   await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && document.querySelector(".tabs"), null, { timeout: 120000 });
-  const text = await page.evaluate(async (site) => {
+  const text = await page.evaluate(async ({ site, rival, snap }) => {
     const D = CUR, A = analyse(D);
     const L = [];
     const f0 = (x) => Math.round(x);
@@ -69,9 +77,38 @@ const DRY = process.argv.includes("--dry");
       if (steal.length) L.push("", `🔥 **可以搶**：${steal.map(({ f, pg }) => `${f.name}（${f.status === "WAIVERS" ? "waiver，" : ""}換掉你的 ${pg.base.name} 之後每週大約多拿 ${Math.round(pg.gain)} fpts）`).join("、")} 剛被丟掉`);
     } catch (e) { /* 讀不到聯盟動態就略過 */ }
 
-   
+    // 盯對手
+    if (rival) try {
+      const t = D.teams.find((x) => x.id === rival), ros = D.rosters[rival], since = Date.now() - 24 * 3600000, R = [];
+      const who = (id) => ros.find((x) => x.id === id) || (findPlayer(id) || {}).x || EXTRA[id];
+      const nm = (id) => { const x = who(id); return x ? `${x.name}${x.val ? `（每場預估 ${x.val.toFixed(1)}）` : ""}` : "某位球員"; };
+      const list = (a) => a.map(nm).join("、");
+      for (const m of D.moves.filter((x) => (x.processDate || x.proposedDate) >= since).reverse()) {
+        if (m.trade) {
+          if (m.teamId !== rival && m.otherId !== rival) continue;
+          const o = D.teams.find((x) => x.id === (m.teamId === rival ? m.otherId : m.teamId)), got = m.items.filter((i) => i.toTeamId === rival).map((i) => i.playerId), gave = m.items.filter((i) => i.fromTeamId === rival).map((i) => i.playerId);
+          R.push(`交易${o ? `（跟 ${o.name}）` : ""}：${got.length || gave.length ? `拿到 ${list(got) || "無"}，送出 ${list(gave) || "無"}` : "內容讀不到"}`);
+        } else if (m.teamId === rival) {
+          const ids = (k) => m.items.filter((i) => i.type === k).map((i) => i.playerId), a = ids("ADD"), d = ids("DROP");
+          R.push([a.length ? `撿 ${list(a)}` : "", d.length ? `丟 ${list(d)}` : ""].filter(Boolean).join("，"));
+        }
+      }
+      // 傷兵：確定缺陣和回來的都寫；出賽成疑幾乎天天有，只寫每場 30 以上的主力
+      const back = (x) => { const d = simReturn(x, D); if (!d || d.days > 300) return ""; const y = addDays(D.today, d.days); return `，預計 ${y.getUTCMonth() + 1}/${y.getUTCDate()} 回來`; };
+      if (snap) for (const x of ros) {
+        const b = snap[x.id], n = x.injury, avg = x.avg || 0; if (b == null || b === n) continue;
+        if (n === "OUT") R.push(`受傷缺陣：${x.name}（今年平均 ${avg.toFixed(1)}）${back(x)}`);
+        else if (b === "OUT") R.push(`傷兵回來：${x.name}（今年平均 ${avg.toFixed(1)}）${n === "ACTIVE" ? "" : "，出賽還不確定"}`);
+        else if (n !== "ACTIVE" && n !== "NORMAL" && b === "ACTIVE" && avg >= 30) R.push(`出賽成疑：${x.name}（今年平均 ${avg.toFixed(1)}）`);
+      }
+      if (R.length) {
+        const a = simStrength(D, D.myRoster).po, b = simStrength(D, ros).po, d = Math.round(a - b);
+        L.push("", `👀 **盯 ${t.name}**（過去一天）`, ...R.map((x) => `• ${x}`), `• 季後賽每週預估：你 ${f0(a)}、他 ${f0(b)}，${d ? `你${d > 0 ? "多" : "少"} ${Math.abs(d)}` : "一樣"}`);
+      }
+    } catch (e) { /* 算不出來就略過 */ }
+
     return L.join("\n");
-  }, TEAM ? "" : SITE);
+  }, { site: TEAM ? "" : SITE, rival: !TEAM || TEAM === "1" ? RIVAL : 0, snap: SNAP });
   await browser.close();
 
   console.log(text);
