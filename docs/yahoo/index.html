@@ -111,7 +111,7 @@ select.msel.raised:is(:focus-visible, :open):not(:disabled) { translate: none; b
 /* 分頁列：照 Master UI 2.4.0 的 tabs 元件改寫（@master/ui，MIT License，Copyright (c) Aoyue Design LLC.）：選到的那頁淡色底、字變亮，底線會滑到點的那頁 */
 .tabs { position: relative; display: flex; gap: 2px; margin: 8px 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { position: relative; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700;
+.tabs button { flex: 1; text-align: center; position: relative; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700;
   padding: 9px 12px 11px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; transition: color .15s ease, background-color .15s ease; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .tabs button:hover:not([aria-selected="true"]) { color: var(--ink); } }
 .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
