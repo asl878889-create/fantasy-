@@ -41,6 +41,8 @@ R("authInit().then(run);\n</script>", blk + "\nauthInit().then(run);\n</script>"
 def cut(a, b, new):
     global s
     i = s.index(a); j = s.index(b, i); s = s[:i] + new + s[j:]
+# 本週貢獻榜、預估準不準是照 fpts 算的，Yahoo 版不放
+R("    ${contribCard(D)}\n", ""); R('<div class="pane" id="p8">${predEvalCard()}<section', '<div class="pane" id="p8"><section')
 cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${weekLineupCard(D)}${c9RosterCard(D, A)}${injuryCard(D)}</div>')
 cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>')
 R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
