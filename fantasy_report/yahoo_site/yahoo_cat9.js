@@ -100,9 +100,13 @@ function c9AddCard(D, A) {
 function c9NextCard(D, A) {
   if (!A.next || !A.next.cat) return "";
   const r = A.next.cat;
-  const fas = (A.next.fas || []).slice(0, 5);
+  const fas = (A.next.fas || []).slice(0, 5), end = D.nextWeek[D.nextWeek.length - 1];
+  // 現在受傷、下週結束前預計回來的人：已經從那天起算進勝率
+  const back = (ros) => ros.filter((x) => x.out && simBack(x, D) <= end).map((x) => { const t = addDays(D.today, Math.max(1, simBack(x, D) - D.period)); return `${c9Name(x)} ${t.getUTCMonth() + 1}/${t.getUTCDate()}`; }).join("、");
+  const bk = [["你", back(D.myRoster)], ["對手", back(D.rosters[A.next.opp.id])]].filter((o) => o[1]).map((o) => `${o[0]}：${o[1]}`).join("<br>");
   return `<section class="card"><h2>下週準備 <small>對手：${esc(A.next.opp.name)}</small></h2>
-    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，勝率 ${catPct(r.win)}</p>
+    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，<span style="white-space:nowrap">勝率 ${catPct(r.win)}</span></p>
+    ${bk ? `<p class="sub">傷兵從預計回歸日（美東）起算進勝率，實際可能更晚：<br>${bk}</p>` : ""}
     <div class="scroll"><table class="c9t"><tr><th>類別</th><th class="n">你</th><th class="n">對手</th><th class="n">贏的機率</th></tr>
     ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div>
     ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
