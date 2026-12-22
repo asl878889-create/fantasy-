@@ -191,7 +191,7 @@ function yCanPlay(D, ros, p) {
 }
 const playingOn = (D, ros, p) => bestLineup(yCanPlay(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
 const pCat = (o) => { let b = o; while (!Object.prototype.hasOwnProperty.call(b, "name") && Object.getPrototypeOf(b)) b = Object.getPrototypeOf(b);
-  const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: s._cat15, f }; };
+  const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: o.out ? null : s._cat15, f }; }; // 傷兵只看今年：他們的近 15 天 ESPN 有時給舊的、有時沒有，勝率會跳來跳去
 let CUR_E = {}; // ESPN 球員 id → 換算過的 ESPN 球員資料（有 _cat）
 function catProjOf(line15, line) { // 每場預估：今年七成、近 15 天三成
   if (!line) return null; if (!line15) return line;
