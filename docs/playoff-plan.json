@@ -1,36 +1,6 @@
 {
- "updated": "2026-12-22T11:01:54.097Z",
+ "updated": "2026-12-22T11:56:48.507Z",
  "steps": [
-  {
-   "kind": "trade",
-   "id": 4066320,
-   "name": "Bane",
-   "give": [
-    3934719,
-    2595516
-   ],
-   "giveName": "Anunoby＋Powell",
-   "from": 10,
-   "team": "17*3PTS's Pointed Team",
-   "gain": 26,
-   "reg": 6,
-   "them": 4
-  },
-  {
-   "kind": "trade",
-   "id": 4432816,
-   "name": "Ball",
-   "give": [
-    4251,
-    3907497
-   ],
-   "giveName": "P. George＋Dejounte",
-   "from": 7,
-   "team": "村BA省隊",
-   "gain": 14,
-   "reg": 4,
-   "them": 10
-  },
   {
    "kind": "trade",
    "id": 3136193,
@@ -45,33 +15,19 @@
    "reg": 5,
    "them": -4,
    "offered": true
-  },
-  {
-   "kind": "ir",
-   "id": 4593803,
-   "name": "J. Williams",
-   "gain": 11,
-   "reg": 0,
-   "back": "3/2",
-   "wait": 4432194,
-   "waitName": "Sharpe"
   }
  ],
  "bet": {
-  "kind": "trade",
-  "id": 6450,
-  "name": "Leonard",
-  "give": [
-   5124612
-  ],
-  "giveName": "Edgecombe",
-  "from": 11,
-  "team": "aespa",
-  "gain": 24,
-  "reg": -17,
-  "them": 2,
-  "back": "2/26",
-  "lose": 15
+  "kind": "ir",
+  "id": 4593803,
+  "name": "J. Williams",
+  "give": [],
+  "gain": 11,
+  "reg": 0,
+  "back": "3/2",
+  "lose": 0,
+  "wait": 4432194,
+  "waitName": "Sharpe"
  },
  "risk": [
   {

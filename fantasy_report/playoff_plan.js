@@ -3,14 +3,17 @@
 //   node fantasy_report/playoff_plan.js --dry    只印出，不寫檔
 // 算什麼（分數都是每週 fpts，兩種估法平均，跟網站的交易模擬、補強建議同一套算法）：
 //   交易：跟其他九隊所有一換一、二換一；季後賽要多 6 以上、例行賽不能少超過 3（還要守住第一）
+//     季後賽分數扣掉賽程運氣（fair）：換進來的人套 30 隊的賽程取平均，跟真的賽程比，取低的。12/22 Bane 那筆 +26 裡約 20 分只是魔術的比賽剛好在我的空檔，賽程會變、每週撿人也補得到
+//     二換一：拿到的人每場實力要比給的最好那個強 3 以上，不然就是兩個差不多的換一個
 //     對方願不願意（過不了的不列）：對方眼中的身價 face＝今年平均和選秀順位（場數越多越看今年平均），打 8 場以上的不會比今年平均低超過 3，
+//       再摻近 15 天：對方自己的人取高的（ask），我拿出去的取平均（offer）；
 //       一換一：我給的身價不能比拿的低超過 1；二換一：給的最好的那個不能低超過 3。對方戰力（例行賽、季後賽平均）不能少超過 3
 //       標準來自本季到 12/22 的實際交易：成交 14 筆裡 8 筆，收提案那邊拿到的最好球員不比送出去的低 2.5 以上，幾乎都是二換一這類；
 //       52 筆沒成的裡面，多數是想用身價低一截的人換主力；單純一換一約 11 筆只成 1 筆，所以一換一門檻更嚴
 //     60 天內有人對同一位球員出過更好的價碼（最好的球員身價更高）還是沒成，也不列；過了交易截止日不列交易
 //   撿人：前 40 名自由球員；丟誰照網站的標準（陣容評估說可以換掉的人，或淨貢獻最低的人）；季後賽多 5 以上
-//   IR：季後賽前會回來的受傷自由球員；季後賽多 5 以上
-//   賭：一換一，但對象正在受傷（身價打 85 折）；例行賽可以少到 20，另外算他沒回來會少幾分
+//   IR：一個月內會回來的受傷自由球員；季後賽多 5 以上。更久的回歸日只是外面估的，放到「賭」
+//   賭（只列一筆，當成一半機會回來、期望值要是正的）：放 IR 等長期傷兵；或一換一，但對象正在受傷（身價打 85 折）；例行賽可以少到 20，另外算他沒回來會少幾分
 //   季末可能少打：年紀、去年和今年缺賽多寡估的，只看季後賽淨貢獻 8 以上的人；不看球隊戰績（三月才看得出來）
 // 我已經提出的交易（ESPN 不登入看不到等待中的提案，要手動加）：寫進 docs/playoff-plan.json 的 offered（[{ give, get, from, at }]，球員 id 和對方隊伍 id），14 天內小工具會顯示「等對方回覆」；存檔裡看到那一隊之後有按拒絕，就移到 refused，60 天內不再建議。沒讀到的話手動移
 // 街頭主題用的網點人像和名字圖存在 docs/widget/，沒有才畫；畫不出來小工具會改用一般照片，不影響資料
@@ -32,13 +35,20 @@ async function compute({ prev, picks0, failed }) {
   const last = (x) => { const [a, b] = parts(x), other = mine.has(x.id) ? 1 : 0; return (cnt[1].get(b) || 0) <= other ? b : (cnt[0].get(a) || 0) <= other ? a : `${a[0]}. ${b}`; };
 const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒絕過的最高價碼
   const face = (x) => { const pv = Math.max(16, 46 - 6.2 * Math.log(pickOf.get(x.id) || 150)), w = (x.gp || 0) / ((x.gp || 0) + 12); return Math.max(w * (x.avg || 0) + (1 - w) * pv, x.gp >= 8 ? x.avg - 3 : 0) * (x.out ? 0.85 : 1); }; // 別人眼中的身價
+  const hot = (x) => (x.last15 != null && x.gp >= 8 ? x.avg * 0.65 + x.last15 * 0.35 : x.avg || 0); // 今年平均摻一點近 15 天
+  const ask = (x) => Math.max(face(x), Math.max(x.avg || 0, hot(x)) * (x.out ? 0.85 : 1)), offer = (x) => (face(x) + hot(x)) / 2; // 自己的人看好的一面，別人拿來換的打折看
+  const lvl = (x) => (simLong(x, "val", D) + simLong(x, "talent", D)) / 2; // 每場實力（網站兩種估法平均）
+  // 季後賽賽程剛好對上我的空檔不算實力：把換進來的人套上 30 隊的賽程各算一次取平均，再跟真的賽程比，取低的
+  const SCH = [...new Map(all.concat(D.fas).filter((x) => x.games && x.games.size).map((x) => [x.team, x.games])).values()]; let tmp = 9e8;
+  const poWk = (l) => simMid(SIM_MODELS.map(([m]) => simTeam(D, l, m, W.po, simFA(D, m)).perWeek));
+  const fair = (before, rest, into) => { const b = poWk(simTrim(D, before).r), g = (l) => poWk(simTrim(D, rest.concat(l)).r) - b; return Math.min(g(into), SCH.reduce((t, gm) => t + g(into.map((x) => Object.assign({}, x, { id: ++tmp, games: gm }))), 0) / SCH.length); };
   const P = new Map(all.concat(D.fas).map((x) => [x.id, x])); // 球員 id → 球員
   const ros = D.myRoster, rv = simRosterValue(D, ros), poVal = (x) => -mid(rv[x.id], "po");
   const prevIds = new Set((prev.steps || []).map((s) => s.id)), keep = (id) => (prevIds.has(id) ? 1.15 : 1); // 昨天就在名單上的加一點分，免得每天為了一兩分換來換去
   const backP = (x) => { const r = simReturn(x, D); return r ? D.period + r.days : D.period; };
   const dateOf = (x) => { const r = simReturn(x, D); if (!r || r.days > 300) return null; const t = addDays(D.today, r.days); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
 
-  for (const o of failed) { const g = o.give.map((i) => P.get(i)), top = g.some((y) => !y) ? null : Math.max(...g.map(face)); if (top != null) for (const i of o.get) if (D.rosters[o.from].some((y) => y.id === i)) floor.set(i, Math.max(floor.get(i) || 0, top)); }
+  for (const o of failed) { const g = o.give.map((i) => P.get(i)), top = g.some((y) => !y) ? null : Math.max(...g.map(offer)); if (top != null) for (const i of o.get) if (D.rosters[o.from].some((y) => y.id === i)) floor.set(i, Math.max(floor.get(i) || 0, top)); }
   const refused = new Set((prev.refused || []).map((o) => [].concat(o.give).sort().join() + ">" + o.get)), over = Date.now() > (((D.lg.settings || {}).tradeSettings || {}).deadlineDate || Infinity);
   // 交易和賭
   const trades = [], bets = [], chips = ros.filter((g) => !g.out && poVal(g) < 40); // 核心不拿去換；自己受傷的人先不談
@@ -49,14 +59,16 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   for (const t of D.teams) {
     if (t.id === me || over) continue;
     for (const x of D.rosters[t.id]) {
-      const hurt = !!x.out, fx = face(x); if (hurt && backP(x) > poStart + 7) continue;
+      const hurt = !!x.out, fx = ask(x); if (hurt && backP(x) > poStart + 7) continue;
       for (const g of packs) {
-        const two = g.length > 1, top = Math.max(...g.map(face)), gap = top - fx; if (gap < (two ? -3 : -1) || (two && hurt)) continue;
-        if (x.val <= Math.max(...g.map((y) => y.val)) - 6 || (two && g.reduce((n, y) => n + Math.max(0, poVal(y)), 0) > 45)) continue; // 明顯是降級、或兩個都是有用的人，不用算
+        const two = g.length > 1, top = Math.max(...g.map(offer)), gap = top - fx, up = lvl(x) - Math.max(...g.map(lvl)); if (gap < (two ? -3 : -1) || (two && hurt)) continue;
+        if (up < (two ? 3 : -1) || (two && g.reduce((n, y) => n + Math.max(0, poVal(y)), 0) > 45)) continue; // 二換一拿到的人每場至少要強 3；兩個都是有用的人也不換
         if (top <= (floor.get(x.id) || 0) || refused.has(g.map((y) => y.id).sort().join() + ">" + x.id)) continue;
         const aft = ros.filter((y) => !g.includes(y)).concat([x]); if (!limOk(aft)) continue;
         if (quick(aft) < (hurt ? 8 : 4)) continue; // 先只算自己的季後賽（快很多），有機會的才完整算雙方
-        const r = simTrade(D, me, t.id, g.map((y) => y.id), [x.id]), po = mid(r.me, "po"), reg = mid(r.me, "reg"), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
+        const r = simTrade(D, me, t.id, g.map((y) => y.id), [x.id]), reg = mid(r.me, "reg"); if (reg < (hurt ? -20 : -3)) continue;
+        const po = fair(ros, ros.filter((y) => !g.includes(y)), [x]); if (po < (hurt ? 10 : 6)) continue;
+        const th = (fair(D.rosters[t.id], D.rosters[t.id].filter((y) => y !== x), g) + mid(r.them, "reg")) / 2;
         const c = { kind: "trade", id: x.id, name: last(x), full: x.name, give: g.map((y) => y.id), giveName: g.map(last).join("＋"), from: t.id, team: t.name, gain: R(po), reg: R(reg), them: R(th), face: [R(top), R(fx)] };
         if (th < -3) continue;
         if (hurt) { if (po >= 10 && reg >= -20) bets.push(c); }
@@ -67,14 +79,14 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   for (const o of prev.offered || []) { // 已經提出的那筆一定算，過不了上面的門檻也留著（等對方回覆）
     const give = [].concat(o.give), t = D.teams.find((y) => y.id !== me && D.rosters[y.id].some((x) => x.id === o.get)), x = t && D.rosters[t.id].find((y) => y.id === o.get), g = give.map((i) => ros.find((y) => y.id === i));
     if (!x || g.some((y) => !y) || trades.some((c) => c.id === x.id && c.give.join() === give.join())) continue;
-    const r = simTrade(D, me, t.id, give, [x.id]), po = mid(r.me, "po"), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
-    trades.push({ kind: "trade", id: x.id, name: last(x), full: x.name, give, giveName: g.map(last).join("＋"), from: t.id, team: t.name, gain: R(po), reg: R(mid(r.me, "reg")), them: R(th), score: po, face: [R(Math.max(...g.map(face))), R(face(x))] });
+    const r = simTrade(D, me, t.id, give, [x.id]), po = fair(ros, ros.filter((y) => !g.includes(y)), [x]), th = (mid(r.them, "po") + mid(r.them, "reg")) / 2;
+    trades.push({ kind: "trade", id: x.id, name: last(x), full: x.name, give, giveName: g.map(last).join("＋"), from: t.id, team: t.name, gain: R(po), reg: R(mid(r.me, "reg")), them: R(th), score: po, face: [R(Math.max(...g.map(offer))), R(ask(x))] });
   }
   // 撿人：丟誰照網站的標準（陣容評估說「可以換掉」的，加上全站認定淨貢獻最低的那個），位置上限也一樣
   const weakest = simWeakest(D, ros), low = ros.filter((x) => !x.out && (x === weakest || rosterJudge(x, ros, D).tag === "bad")), picks = [];
   for (const f of D.fas.slice().sort((a, b) => b.val - a.val).slice(0, 40)) for (const d of low) {
     if (!posOk(f, d, ros)) continue;
-    const po = simSwapGainIn(D, ros, d, f, W.po), reg = simSwapGain(D, ros, d, f);
+    const po = fair(ros, ros.filter((y) => y !== d), [f]), reg = simSwapGain(D, ros, d, f);
     if (po >= 5 && reg >= -3) picks.push({ kind: "pick", id: f.id, name: last(f), full: f.name, give: [d.id], giveName: last(d), gain: R(po), reg: R(reg), score: (po + Math.min(10, reg) * 0.5) * keep(f.id) });
   }
   // 受傷的自由球員放 IR：網站的自由球員名單不含受傷的人，另外抓
@@ -89,7 +101,9 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
       x.injuryInfo = info[x.id]; const v = x.gp >= 8 ? x.avg : x.lastYear != null && x.gpLY >= 20 ? x.lastYear * 0.85 : 0; // 今年打不到 8 場：用去年的八五折
       const r = simReturn(x, D); if (v < 20 || !r || !dateOf(x) || D.period + r.days > poStart + 7 || r.days < 10) continue;
       x.__fix = v; x.val = x.proj = v; const po = mid(simDelta(D, ros, ros.concat([x])), "po");
-      if (po >= 5) stash.push({ kind: "ir", id: x.id, name: last(x), full: x.name, gain: R(po), reg: 0, back: dateOf(x), score: po * keep(x.id) });
+      if (po < 5) continue;
+      if (r.days > 30) bets.push({ kind: "ir", id: x.id, name: last(x), full: x.name, give: [], gain: R(po), reg: 0, back: dateOf(x) }); // 還要一個月以上的，回歸日只是外面估的，算賭不算建議
+      else stash.push({ kind: "ir", id: x.id, name: last(x), full: x.name, gain: R(po), reg: 0, back: dateOf(x), score: po * keep(x.id) });
     }
   } catch (e) { console.log("IR 候選抓不到：" + e.message); }
 
@@ -100,7 +114,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   for (const c of trades.concat(picks, stash).sort((a, b) => !!b.offered - !!a.offered || b.score - a.score)) {
     if (steps.length >= 4) break;
     if (used.has(c.id) || (c.give || []).some((g) => used.has(g)) || (c.kind === "trade" && steps.filter((s) => s.kind === "trade").length >= 3) || (c.kind === "ir" && steps.some((s) => s.kind === "ir"))) continue;
-    if (c.kind !== "ir") { const next = cur.filter((x) => !c.give.includes(x.id)).concat([P.get(c.id)]); if (mid(simDelta(D, cur, next), "po") < c.gain * 0.6) continue; cur = next; }
+    if (c.kind !== "ir") { const next = cur.filter((x) => !c.give.includes(x.id)).concat([P.get(c.id)]); if (fair(cur, cur.filter((x) => !c.give.includes(x.id)), [P.get(c.id)]) < c.gain * 0.6) continue; cur = next; }
     used.add(c.id); for (const g of c.give || []) used.add(g); steps.push(c);
   }
   steps.sort((a, b) => b.score - a.score);
@@ -108,8 +122,9 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const hurt = ros.filter((x) => x.out).sort((a, b) => backP(a) - backP(b)), wait = hurt.length >= simIrCap(D) ? hurt[0] : null;
   for (const s of steps) if (s.kind === "ir" && wait) { s.wait = wait.id; s.waitName = last(wait); }
   // 賭：扣掉已經用到的人，挑賺最多的；沒回來＝送出去的人白送
-  const bet = bets.filter((b) => !b.give.some((g) => used.has(g)) && !used.has(b.id)).sort((a, b) => b.gain - a.gain)[0] || null;
-  if (bet) { bet.back = dateOf(P.get(bet.id)); bet.lose = R(poVal(P.get(bet.give[0]))); }
+  const ev = (b) => (b.gain - b.lose + Math.min(0, b.reg)) / 2; // 當成一半機會回來：回來賺 gain、沒回來少 lose，等他的這段例行賽也會少拿
+  const bet = bets.filter((b) => !b.give.some((g) => used.has(g)) && !used.has(b.id)).map((b) => Object.assign(b, { back: b.back || dateOf(P.get(b.id)), lose: b.give.length ? R(poVal(P.get(b.give[0]))) : 0 })).sort((a, b) => ev(b) - ev(a)).find((b) => ev(b) > 0) || null;
+  if (bet && bet.kind === "ir" && wait) { bet.wait = wait.id; bet.waitName = last(wait); }
   // 季末可能少打
   const risk = ros.filter((x) => poVal(x) >= 8).map((x) => { const e = typeof epmOf === "function" ? epmOf(x) : null, age = e && e.age != null ? e.age : 27, tg = [...x.games].filter((g) => g < D.period).length || 1;
     return { id: x.id, name: last(x), s: Math.max(0, age - 29) / 4 + Math.max(0, 0.85 - (x.gpLY || 60) / 82) * 2 + Math.max(0, 0.85 - Math.min(1, x.gp / tg)) * 1.5, age, gpLY: x.gpLY, gp: x.gp }; }).filter((x) => x.s >= 0.4).sort((a, b) => b.s - a.s).slice(0, 3);
