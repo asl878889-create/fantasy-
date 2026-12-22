@@ -113,7 +113,6 @@ select.msel.raised:is(:focus-visible, :open):not(:disabled) { translate: none; b
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { position: relative; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700;
   padding: 9px 12px 11px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; transition: color .15s ease, background-color .15s ease; -webkit-tap-highlight-color: transparent; }
-.tabs button.logtab { margin-left: auto; font-size: 13px; } /* 更新紀錄放最右邊，和其他分頁分開 */
 @media (hover: hover) { .tabs button:hover:not([aria-selected="true"]) { color: var(--ink); } }
 .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tabs button[aria-selected="true"] { color: var(--ink); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 14%, transparent)); }
@@ -599,6 +598,7 @@ body.locked main { display: none; }
 #lock .err { color: var(--bad); min-height: 20px; margin: 8px 0 0; font-size: 14px; } #lock .demo { margin-top: 14px; font-size: 12px; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px; text-align: left; }
 #logout { font: inherit; font-size: 13px; background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
 footer { color: var(--muted); font-size: 12px; text-align: center; margin: 24px 0 8px; }
+.logbtn { display: block; margin: 0 auto 12px; padding: 8px 14px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; } .logbtn small { color: var(--muted); font-size: 13px; margin-left: 8px; } .logbtn[hidden] { display: none; }
 /* 展開收合滑順（不支援的瀏覽器就維持瞬間開關） */
 :root { interpolate-size: allow-keywords; }
 details.ijd::details-content, details.injmore::details-content, details.todofold::details-content, details.advfold::details-content { block-size: 0; overflow: hidden; transition: block-size .28s ease, content-visibility .28s allow-discrete; }
@@ -1000,6 +1000,8 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
   <div id="whytip" hidden></div>
 <div id="modal" hidden><div class="sheet"><button class="close" aria-label="關閉">✕</button><div class="box"></div></div></div>
   <footer>資料來源：Yahoo Fantasy（聯盟、陣容、對戰）・ESPN（球員數據、傷兵）· 預估僅供參考</footer>
+  <button type="button" class="logbtn" id="logBtn" hidden></button>
+  <div class="rkov" id="logov" hidden></div>
 </main>
 <script>
 "use strict";
@@ -2316,7 +2318,7 @@ function gameState(x, D, per) {
   return { g, st, opp: `${home ? "vs" : "@"} ${ABBR[o] || ""}`, time: tpe(g.date) };
 }
 // 這些卡片可以收合（點標題）；FOLD_OPEN 裡的預設展開
-const FOLD_KEYS = ["自由球員", "新秀觀察", "球員比較", "預估準不準", "傷兵快報", "聯盟動態", "對手撿人丟人習慣"];
+const FOLD_KEYS = ["自由球員", "新秀觀察", "球員比較", "傷兵快報", "聯盟動態", "對手撿人丟人習慣"];
 const FOLD_OPEN = ["自由球員", "聯盟動態", "傷兵快報", "歷史統治力"];
 function foldState() { try { return JSON.parse(store("fold") || "null"); } catch (e) { return null; } }
 function setupFold() {
@@ -2603,11 +2605,19 @@ const verName = (n) => `v${Math.floor(n / 100)}.${n % 100}`; // 版本號：前 
 // 每一條的版本號：從最舊的往上數；有寫第三個值的就用那個版本號（例如幾版整合成一版）
 const CHANGES = [["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
 const VER_NO = (() => { const n = []; let v = 0; for (let k = CHANGES.length - 1; k >= 0; k--) { v = CHANGES[k][2] || v + 1; n[k] = v; } return n; })();
-const changesPane = () => `<div class="pane" id="p8"><section class="card${nw("changelog")}">
+// 更新紀錄：頁面最下面一行字，點了才畫出來、整頁打開（跟排行榜一樣）
+const changesHtml = () => `<section class="card rkcard"><button class="rkback" id="logBack" type="button" aria-label="關閉更新紀錄" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2>更新紀錄 <small>目前 ${verName(VER_NO[0])}</small></h2>
     ${CHANGES.map(([t, trial], i) => `<div class="move chg"><b class="ver">${verName(VER_NO[i])}</b><span>${t.includes("\n") ? `<b>${esc(t.split("\n")[0])}</b>\n${esc(t.split("\n").slice(1).join("\n"))}` : esc(t)}${trial ? '<span class="wv">試做中</span>' : ""}</span></div>`).join("")}
     <p class="note">前 100 版整合成第一個大版本 v1.0；加入每場預估和 pbpstats 後台資料後升到 v2.0。之後每次更新加 0.1（v2.1、v2.2…）。</p>
-  </section></div>`;
+  </section>`;
+function logSet(on) {
+  const box = $("#logov"); if (on && !box.firstChild) { box.innerHTML = changesHtml(); tidyNotes(box); $("#logBack").addEventListener("click", () => logSet(false)); }
+  box.hidden = !on; document.body.style.overflow = on ? "hidden" : ""; if (on) box.scrollTop = 0;
+}
+$("#logBtn").innerHTML = `更新紀錄<small>${verName(VER_NO[0])}</small>`;
+$("#logBtn").addEventListener("click", () => logSet(true));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#logov").hidden) logSet(false); });
 
 // ---------- 本週對戰：每天上場人數、每天得分（打完的用實際分數，比預估多或少多少） ----------
 function strategyCard(D, A) {
@@ -4444,7 +4454,7 @@ const nw = (k) => (k in NEW && !CONFIRMED.has(k) ? ` is-new" data-mark="${k}` : 
 const NOTE_OPEN = new Set();
 function foldNotes() {
   document.querySelectorAll("p.note").forEach((p) => {
-    if (p.closest("details.notefold") || p.closest("#changes") || p.closest("#p8")) return;
+    if (p.closest("details.notefold") || p.closest("#changes") || p.closest("#logov")) return;
     const txt = p.textContent.replace(/\s+/g, " ").trim();
     if (txt.length < 40) return;
     const key = txt.slice(0, 40), d = document.createElement("details");
@@ -4542,43 +4552,8 @@ async function teamActualsOf(p) {
   }
   return out;
 }
-let PREDLOG = null;
+let PREDLOG = null; // 每天記下的預估（過去日期的預估明細會用到）
 async function loadPredLog() { if (PREDLOG !== null) return PREDLOG; try { PREDLOG = await fetch("pred-log.json").then((r) => (r.ok ? r.json() : false)); } catch (e) { PREDLOG = false; } return PREDLOG; }
-function predEvalCard() { // 用白話寫：三種算法平均每人猜差幾分、哪個比較準、資料夠不夠
-  const L = PREDLOG; if (!L || !L.summary) return "";
-  const S = L.summary, a = S.all || {}, o = S.opp && S.opp.n >= 30 ? S.opp : null; // 三種都有的那批人才一起比
-  if (!a.n) return `<section class="card"><h2>預估準不準 <small>每天自動對答案</small></h2><p class="sub">還在收集資料，比賽打完的隔天就會開始有結果。</p></section>`;
-  const days = S.days || 0, T = o || a;
-  const list = [["原本的算法", T.maeOld, T.biasOld], ["新算法（加 EPM）", T.maeMix, T.biasMix], ...(o ? [["考慮對手", o.maeOpp, o.biasOpp]] : [])];
-  const best = Math.min(...list.map((x) => x[1])), second = Math.min(...list.filter((x) => x[1] !== best).map((x) => x[1]), 99), d = second - best;
-  const box = (name, v) => `<span><b class="${v === best && d >= 0.2 ? "up" : ""}">${f1(v)} 分</b>${name}</span>`;
-  const lean = (b) => (b > 1 ? `高估 ${f1(b)} 分` : b < -1 ? `低估 ${f1(-b)} 分` : "差不多");
-  const win = list.find((x) => x[1] === best)[0];
-  const pts = [
-    d < 0.2 ? `${list.length === 3 ? "三種" : "兩種"}算法差不多準（最多只差 ${f1(Math.max(...list.map((x) => x[1])) - best)} 分）。` : `${win}最準，比第二名平均每人少差 ${f1(d)} 分。`,
-    T.biasOld != null ? (list.every((x) => Math.abs(x[2]) <= 1) ? "猜的分數跟實際比，三種都沒有明顯偏高或偏低（差在 1 分 內）。".replace("三種", list.length === 3 ? "三種" : "兩種") : `猜的分數跟實際比：${list.map((x) => `${x[0].replace("（加 EPM）", "")}${lean(x[2])}`).join("，")}。`) : "",
-    "單場分數本來就會因為上場時間、手感、對手起伏，就算完全知道球員實力也會差 10 分 左右，差 12 分 上下算正常。",
-    o ? "「考慮對手」就是球員卡賽程上的「預估 9cat 值」：在新算法上再看對手防守、兩隊節奏、背靠背。" : "",
-    o && o.n < a.n ? `三種都有的是 ${o.n} 場，所以上面是同一批人比較。` : "",
-    days < 14 ? `目前才 ${days} 天、${T.n} 場，差這麼一點可能只是運氣，要累積兩週再下結論。` : "",
-    "「考慮對手」前面幾天是事後回推的（用現在的 EPM 和球隊數據），只能當參考；從今天起是比賽前記錄的。",
-  ].filter(Boolean);
-  const TS = S.team && S.team.n >= 10 ? S.team : null;
-  // 橫條：越短越準；虛線是「差 12 上下算正常」的參考線（隊伍總分沒有這條線）
-  const bars = (rows, ref) => { const mx = Math.max(ref || 0, ...rows.map((x) => x[1])) * 1.12, bb = Math.min(...rows.map((x) => x[1])), sep = rows.length > 1 && Math.min(...rows.filter((x) => x[1] !== bb).map((x) => x[1]), 99) - bb >= 0.2;
-    return `<div class="pe-bars">${rows.map(([n, v]) => `<div class="pe-r${sep && v === bb ? " best" : ""}"><span class="pe-n">${n}</span><span class="pe-t"><i style="width:${(v / mx * 100).toFixed(1)}%"></i>${ref ? `<em style="left:${(ref / mx * 100).toFixed(1)}%"></em>` : ""}</span><b>${f1(v)}</b></div>`).join("")}${ref ? `<div class="pe-r pe-ref"><span></span><span class="pe-t"><small style="left:${(ref / mx * 100).toFixed(1)}%">正常約 ${ref}</small></span><span></span></div>` : ""}</div>`; };
-  const short = (n) => n.replace("新算法（加 EPM）", "加 EPM").replace("的算法", "");
-  const teamBlock = TS ? `<div class="pe-sec">隊伍總分 <small>${TS.n} 隊次 · 每天先發加總</small></div>
-    ${bars([["原本", TS.maeOld], ["加 EPM", TS.maeMix], ...(TS.maeOpp != null ? [["考慮對手", TS.maeOpp]] : [])])}
-    <p class="pe-foot">每天先發平均約 ${r0(TS.avgAct)} 分，差約 ${Math.round(TS.maeMix / TS.avgAct * 100)}%；${Math.abs(TS.biasMix) <= 3 ? "沒有明顯偏高或偏低" : TS.biasMix > 0 ? `平均高估 ${f1(TS.biasMix)}` : `平均低估 ${f1(-TS.biasMix)}`}</p>` : "";
-  return `<section class="card"><h2>預估準不準 <small>已對答案 ${days} 天、${a.n} 場</small></h2>
-    <div class="pe-v">${pts[0]}</div>
-    <div class="pe-sec">每人單場平均猜差幾 分 <small>越短越準</small></div>
-    ${bars(list.map((x) => [short(x[0]), x[1]]), 12)}
-    ${pts[1] ? `<p class="pe-foot">${pts[1].replace(/。$/, "")}</p>` : ""}
-    ${teamBlock}
-    <p class="note">${pts.slice(2).join("")}每天先猜每位球員會拿幾分，比賽打完再跟實際分數比，只比對有上場的人。新算法是把 EPM（預測球員能力的模型）混進原本的預估，出賽越少越相信 EPM。隊伍總分是把每隊當天先發的預估加起來跟實際比，高估低估會互相抵銷，誤差比例比單人小很多。更新於 ${esc(String(L.updated || "").slice(0, 10))}。</p></section>`;
-}
 // ---------- 傷兵新聞：從 ESPN／Rotowire 新聞抓「預計缺陣多久」，ESPN 沒給回歸日時拿來補 ----------
 const NUM_W = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 function newsReturn(items, today) {
@@ -5308,7 +5283,6 @@ function render(D, A) {
     <button role="tab" data-pane="p2">陣容</button>
     <button role="tab" data-pane="p5">補強</button>
     <button role="tab" data-pane="p7">聯盟</button>
-    <button role="tab" data-pane="p8" class="logtab">更新紀錄</button>
     <i class="tabind" aria-hidden="true"></i>
   </nav>
   <div class="mini" hidden>
@@ -5352,8 +5326,7 @@ function render(D, A) {
 
   <div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}${movesCard(D, A)}${habitCard(D)}${historyCard(D)}
 
-  </div>
-  ${changesPane()}`;
+  </div>`;
 
   let lastTab = "p1";
   // 分頁底線：移到選到的那頁下面；網頁每 20 秒重畫，新的分頁列第一次放的時候不播滑動
@@ -5418,9 +5391,9 @@ function render(D, A) {
     det.hidden ? openDays.delete(p) : openDays.add(p);
     tr.querySelector(".arrow").textContent = det.hidden ? "▼" : "▲";
   }));
-  activeTab = { p6: "p7", p9: "p5", p11: "p5", p13: "p7" }[activeTab] || activeTab; // 以前的分頁：決策併進補強、消息併進聯盟
+  activeTab = { p6: "p7", p9: "p5", p11: "p5", p13: "p7", p8: "p1" }[activeTab] || activeTab; // 以前的分頁：決策併進補強、消息併進聯盟，更新紀錄移到頁面最下面
   applyMarks(); // 未確認的更新：虛線框、「✓ 確認」按鈕、分頁小點
-  window.showTab = show;
+  window.showTab = show; $("#logBtn").hidden = false;
   show(document.getElementById(activeTab) ? activeTab : "p1");
   linkifyGo();
   setupSort();
@@ -6169,7 +6142,6 @@ function marginCard() { return ""; }
 function contribCard() { return ""; }
 function habitCard() { return ""; }
 function movesCard() { return ""; }
-function predEvalCard() { return ""; }
 function historyCard() { return ""; }
 function rookieCard() { return ""; }
 // 本機設定跟 ESPN 網站分開存（兩個網站可能在同一個網址底下）

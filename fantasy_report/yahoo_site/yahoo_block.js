@@ -354,7 +354,6 @@ function marginCard() { return ""; }
 function contribCard() { return ""; }
 function habitCard() { return ""; }
 function movesCard() { return ""; }
-function predEvalCard() { return ""; }
 function historyCard() { return ""; }
 function rookieCard() { return ""; }
 // 本機設定跟 ESPN 網站分開存（兩個網站可能在同一個網址底下）
