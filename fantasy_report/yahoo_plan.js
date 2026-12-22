@@ -9,11 +9,8 @@
 //   長期撿人：換掉價值最低的三個健康球員之一，季後賽那四週每週要多贏 0.05 類以上
 //   輪流撿人：本週還沒定（勝率 5%～95%）就算本週，不然算下週；拿價值最低的健康球員那一格，照每週撿人上限一步一步挑讓勝率加最多的人
 // 對方拒絕的交易可以手動寫進 plan.json 的 refused（[{ give: [球員 id], get: [球員 id], at }]），60 天內不再建議
-const { chromium } = require("playwright");
-const fs = require("fs"), path = require("path"), http = require("http");
-const DRY = process.argv.includes("--dry"), DOCS = path.resolve(__dirname, "../docs"), FILE = path.join(DOCS, "yahoo/plan.json");
-const TYPE = { ".html": "text/html; charset=utf-8", ".json": "application/json" };
-const PAGES = "https://asl878889-create.github.io/fantasy-/"; // 網站讀的每日資料檔，改讀手邊剛更新的
+const fs = require("fs"), path = require("path"), { inPage } = require("./yahoo_page.js");
+const DRY = process.argv.includes("--dry"), FILE = path.resolve(__dirname, "../docs/yahoo/plan.json");
 
 // ---------- 在網頁裡跑的計算 ----------
 function compute({ refused, before }) {
@@ -95,17 +92,8 @@ function compute({ refused, before }) {
 (async () => {
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { /* 第一次還沒有檔案 */ }
   const refused = (prev.refused || []).filter((o) => Date.now() - new Date(o.at) < 60 * 86400000);
-  const srv = http.createServer((q, r) => { const f = path.join(DOCS, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] || "application/octet-stream" }); r.end(e ? "" : b); }); });
-  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
-  const px = process.env.HTTPS_PROXY, b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, proxy: px ? { server: px, bypass: "localhost,127.0.0.1" } : undefined });
-  try {
-    const p = await b.newPage(); p.on("pageerror", (e) => console.log("網頁錯誤：" + e.message));
-    await p.route(PAGES + "**", (r) => { const f = path.join(DOCS, r.request().url().slice(PAGES.length).split("?")[0]); return fs.existsSync(f) ? r.fulfill({ path: f, headers: { "access-control-allow-origin": "*" }, contentType: "application/json" }) : r.fulfill({ status: 404, body: "" }); });
-    await p.goto(`http://127.0.0.1:${srv.address().port}/yahoo/index.html`); await p.waitForSelector("#p3", { state: "attached", timeout: 90000 });
-    await p.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(3000); // 等進階數據、傷兵新聞都讀完，預估才是最後的數字
-    const { debug, ...r } = await p.evaluate(compute, { refused, before: (prev.trades || []).map((o) => o.give.map((x) => x.id).sort().join() + ">" + o.get.map((x) => x.id).sort().join()) });
-    console.log(JSON.stringify(debug)); if (DRY) console.log(JSON.stringify(r, null, 1));
-    if (Date.now() - new Date(r.data) > 36 * 3600000) throw new Error("Yahoo 陣容資料超過 36 小時沒更新，不寫檔");
-    if (!DRY) { fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), ...r, refused }, null, 1)); console.log(`寫好了：交易 ${r.trades.length} 筆、長期撿人 ${r.picks.length} 筆、輪流撿人 ${r.stream ? r.stream.steps.length : 0} 步`); }
-  } finally { await b.close(); srv.close(); }
+  const { debug, ...r } = await inPage(compute, { refused, before: (prev.trades || []).map((o) => o.give.map((x) => x.id).sort().join() + ">" + o.get.map((x) => x.id).sort().join()) });
+  console.log(JSON.stringify(debug)); if (DRY) console.log(JSON.stringify(r, null, 1));
+  if (Date.now() - new Date(r.data) > 36 * 3600000) throw new Error("Yahoo 陣容資料超過 36 小時沒更新，不寫檔");
+  if (!DRY) { fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), ...r, refused }, null, 1)); console.log(`寫好了：交易 ${r.trades.length} 筆、長期撿人 ${r.picks.length} 筆、輪流撿人 ${r.stream ? r.stream.steps.length : 0} 步`); }
 })().catch((e) => { console.error("Yahoo 每日建議失敗：" + e.message); process.exit(1); });
