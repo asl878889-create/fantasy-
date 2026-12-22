@@ -97,11 +97,11 @@ async function injDay(p, tmp) {
   const moves = [...byId.values()].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   save("moves.json", `{"through":${through},"items":[\n${moves.map((x) => JSON.stringify(x)).join(",\n")}\n]}\n`);
 
-  // 每天的陣容：補齊還沒存的比賽日；最近 2 天重抓，ESPN 有時隔天才更正數據
+  // 每天的陣容：補齊還沒存的比賽日；最近 7 天重抓，ESPN 有時過幾天才更正數據
   const ros = new Map(readL("rosters.jsonl").map((r) => [r.p, r]));
   let addR = 0;
   for (let p = 1; p <= last; p++) {
-    if (ros.has(p) && p < last - 1) continue;
+    if (ros.has(p) && p <= last - 7) continue;
     try {
       const d = await curl(`view=mRoster&scoringPeriodId=${p}`), t = {};
       for (const tm of d.teams) t[tm.id] = tm.roster.entries.map((e) => {
