@@ -184,7 +184,12 @@ async function get(url, filter) {
 
 // ---------- 本週對戰：逐類別 ----------
 const overP = (x, p) => { const g = (TEAM_GAME[x.proTeamId] || {})[p]; return !!g && (g.statsOfficial || Date.now() >= g.date + 3.5 * 3600000); };
-const playingOn = (D, ros, p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
+// 那天能上場的人：傷兵從預計回歸日起算進來（標 OUT 的人今天一定不算）；IL 的人回來會佔名額，超過就先丟價值最低的
+function yCanPlay(D, ros, p) {
+  const back = (x) => (x.out ? Math.max(simBack(x, D), D.period + 1) : 0), a = ros.filter((x) => p >= back(x)), room = simCap(D) - Math.max(0, ros.length - a.length - simIrCap(D));
+  return a.length > room ? [...a].sort((x, y) => y.val - x.val).slice(0, room) : a;
+}
+const playingOn = (D, ros, p) => bestLineup(yCanPlay(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
 const pCat = (o) => { let b = o; while (!Object.prototype.hasOwnProperty.call(b, "name") && Object.getPrototypeOf(b)) b = Object.getPrototypeOf(b);
   const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: s._cat15, f }; };
 let CUR_E = {}; // ESPN 球員 id → 換算過的 ESPN 球員資料（有 _cat）
@@ -246,7 +251,7 @@ function catMatch(D, tidA, tidB, lineA, lineB) {
 // ---------- 分析：先跑原本的（陣容、撿人、交易都用類別價值分），再把對戰相關的換成類別 ----------
 function analyse(D) {
   const A = analyseBase(D);
-  const mine = A.days.map((d) => d.mine), theirs = A.days.map((d) => d.theirs);
+  const line = (ros, ps) => ps.map((p) => playingOn(D, ros, p)), mine = line(D.myRoster, D.remaining), theirs = line(D.oppRoster, D.remaining);
   A.cat = catMatch(D, D.me.id, D.opp.id, mine, theirs);
   A.winProb = A.cat.win; A.final = A.cat.expW - A.cat.expL; A.chase = null;
   // 每一組對戰的預估（聯盟分頁、季後賽模擬用）
@@ -272,9 +277,8 @@ function analyse(D) {
   }
   // 下週：照現在陣容逐類別
   if (A.next && D.nextOpp) {
-    const nl = (ros) => D.nextWeek.map((p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out).map((x) => x), D.seats));
     const save = D.week; D.week = -1; // 下週還沒有已打完的數據
-    const r = catMatch(D, D.me.id, D.nextOpp.id, nl(D.myRoster), nl(D.rosters[D.nextOpp.id]));
+    const r = catMatch(D, D.me.id, D.nextOpp.id, line(D.myRoster, D.nextWeek), line(D.rosters[D.nextOpp.id], D.nextWeek));
     D.week = save; A.next.my = r.expW; A.next.their = r.expL; A.next.cat = r;
   }
   return A;

@@ -2668,7 +2668,7 @@ function movesCard(D, A) {
 // ---------- 更新紀錄（新的在最上面；true = 試做中，還沒放到即時版） ----------
 const verName = (n) => `v${Math.floor(n / 100)}.${n % 100}`; // 版本號：前 100 版是 v0.1～v0.99，第 100 版起是 v1.0；第三個值 300 = v3.0
 // 每一條的版本號：從最舊的往上數；有寫第三個值的就用那個版本號（例如幾版整合成一版）
-const CHANGES = [["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
+const CHANGES = [["勝率算進傷兵回來的日子\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
 const VER_NO = (() => { const n = []; let v = 0; for (let k = CHANGES.length - 1; k >= 0; k--) { v = CHANGES[k][2] || v + 1; n[k] = v; } return n; })();
 // 更新紀錄：頁面最下面一行字，點了才畫出來、整頁打開（跟排行榜一樣）
 const changesHtml = () => `<section class="card rkcard"><button class="rkback" id="logBack" type="button" aria-label="關閉更新紀錄" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -6124,7 +6124,12 @@ async function get(url, filter) {
 
 // ---------- 本週對戰：逐類別 ----------
 const overP = (x, p) => { const g = (TEAM_GAME[x.proTeamId] || {})[p]; return !!g && (g.statsOfficial || Date.now() >= g.date + 3.5 * 3600000); };
-const playingOn = (D, ros, p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
+// 那天能上場的人：傷兵從預計回歸日起算進來（標 OUT 的人今天一定不算）；IL 的人回來會佔名額，超過就先丟價值最低的
+function yCanPlay(D, ros, p) {
+  const back = (x) => (x.out ? Math.max(simBack(x, D), D.period + 1) : 0), a = ros.filter((x) => p >= back(x)), room = simCap(D) - Math.max(0, ros.length - a.length - simIrCap(D));
+  return a.length > room ? [...a].sort((x, y) => y.val - x.val).slice(0, room) : a;
+}
+const playingOn = (D, ros, p) => bestLineup(yCanPlay(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
 const pCat = (o) => { let b = o; while (!Object.prototype.hasOwnProperty.call(b, "name") && Object.getPrototypeOf(b)) b = Object.getPrototypeOf(b);
   const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: s._cat15, f }; };
 let CUR_E = {}; // ESPN 球員 id → 換算過的 ESPN 球員資料（有 _cat）
@@ -6186,7 +6191,7 @@ function catMatch(D, tidA, tidB, lineA, lineB) {
 // ---------- 分析：先跑原本的（陣容、撿人、交易都用類別價值分），再把對戰相關的換成類別 ----------
 function analyse(D) {
   const A = analyseBase(D);
-  const mine = A.days.map((d) => d.mine), theirs = A.days.map((d) => d.theirs);
+  const line = (ros, ps) => ps.map((p) => playingOn(D, ros, p)), mine = line(D.myRoster, D.remaining), theirs = line(D.oppRoster, D.remaining);
   A.cat = catMatch(D, D.me.id, D.opp.id, mine, theirs);
   A.winProb = A.cat.win; A.final = A.cat.expW - A.cat.expL; A.chase = null;
   // 每一組對戰的預估（聯盟分頁、季後賽模擬用）
@@ -6212,9 +6217,8 @@ function analyse(D) {
   }
   // 下週：照現在陣容逐類別
   if (A.next && D.nextOpp) {
-    const nl = (ros) => D.nextWeek.map((p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out).map((x) => x), D.seats));
     const save = D.week; D.week = -1; // 下週還沒有已打完的數據
-    const r = catMatch(D, D.me.id, D.nextOpp.id, nl(D.myRoster), nl(D.rosters[D.nextOpp.id]));
+    const r = catMatch(D, D.me.id, D.nextOpp.id, line(D.myRoster, D.nextWeek), line(D.rosters[D.nextOpp.id], D.nextWeek));
     D.week = save; A.next.my = r.expW; A.next.their = r.expL; A.next.cat = r;
   }
   return A;
@@ -6406,9 +6410,13 @@ function c9AddCard(D, A) {
 function c9NextCard(D, A) {
   if (!A.next || !A.next.cat) return "";
   const r = A.next.cat;
-  const fas = (A.next.fas || []).slice(0, 5);
+  const fas = (A.next.fas || []).slice(0, 5), end = D.nextWeek[D.nextWeek.length - 1];
+  // 現在受傷、下週結束前預計回來的人：已經從那天起算進勝率
+  const back = (ros) => ros.filter((x) => x.out && simBack(x, D) <= end).map((x) => { const t = addDays(D.today, Math.max(1, simBack(x, D) - D.period)); return `${c9Name(x)} ${t.getUTCMonth() + 1}/${t.getUTCDate()}`; }).join("、");
+  const bk = [["你", back(D.myRoster)], ["對手", back(D.rosters[A.next.opp.id])]].filter((o) => o[1]).map((o) => `${o[0]}：${o[1]}`).join("<br>");
   return `<section class="card"><h2>下週準備 <small>對手：${esc(A.next.opp.name)}</small></h2>
-    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，勝率 ${catPct(r.win)}</p>
+    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，<span style="white-space:nowrap">勝率 ${catPct(r.win)}</span></p>
+    ${bk ? `<p class="sub">傷兵從預計回歸日（美東）起算進勝率，實際可能更晚：<br>${bk}</p>` : ""}
     <div class="scroll"><table class="c9t"><tr><th>類別</th><th class="n">你</th><th class="n">對手</th><th class="n">贏的機率</th></tr>
     ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div>
     ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
