@@ -9,6 +9,7 @@
 // =====================================================================
 const ESPN_PAGES = "https://asl878889-create.github.io/fantasy-/"; // 跟聯盟無關的傷兵資料，沿用 ESPN 網站每天更新的檔案
 const YDATA_URL = "yahoo.json";
+const Y_MINE = 7; // 使用者的隊伍：Sz fantasy（公開網頁讀不到哪隊是自己的）
 const Y_SLOT = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4, G: 5, F: 6, UTIL: 11, BN: 12, IL: 13, "IL+": 13, IR: 13, NA: 12 };
 const Y_ABBR = { GSW: "GS", NOP: "NO", NOR: "NO", NYK: "NY", SAS: "SA", UTA: "UTAH", WAS: "WSH", PHO: "PHX", BRK: "BKN", CHO: "CHA" };
 // Yahoo 類別 stat_id → 從 ESPN 數據怎麼算（c：計數；pct：[命中, 出手]；ratio：助失比）；cv：單場起伏（標準差 ÷ 平均）
@@ -152,7 +153,7 @@ async function yBuild() {
     waiverRank: y.waiver_priority != null ? Number(y.waiver_priority) : null,
     transactionCounter: { matchupAcquisitionTotals: { [wk]: Number(y.roster_adds_week ?? (y.roster_adds && y.roster_adds.value)) || 0 } },
     roster: { entries: rosterOf({ y }).map((p) => { const o = pOf(p, id); if (!o) return null; return { playerId: o.id, lineupSlotId: Y_SLOT[String(p.selected_position || "BN").toUpperCase()] ?? 12, playerPoolEntry: { onTeamId: id, player: o } }; }).filter(Boolean) },
-    _mine: yBool(y.is_owned_by_current_login),
+    _mine: id === Y_MINE,
   }));
   const maxAdds = Number(L.max_weekly_adds);
   CUR_E = E; Y.raw = raw; Y.cats = cats; Y.period = period; Y.week = wk; Y.MS = MS; Y.tk = tk; Y.poW = poW; Y.scoring = L.scoring_type || "head";
