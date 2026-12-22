@@ -166,7 +166,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const ev = (b) => (b.gain - b.lose + Math.min(0, b.reg)) / 2; // 當成一半機會回來：回來賺 gain、沒回來少 lose，等他的這段例行賽也會少拿
   const bet = bets.filter((b) => !b.give.some((g) => used.has(g)) && !used.has(b.id)).map((b) => Object.assign(b, { back: b.back || dateOf(P.get(b.id)), lose: b.give.length ? R(poVal(P.get(b.give[0]))) : 0 })).sort((a, b) => ev(b) - ev(a)).find((b) => ev(b) > 0) || null;
   if (bet && bet.kind === "ir" && wait) { bet.wait = wait.id; bet.waitName = last(wait); }
-  // 冠軍機率：{ t: 每隊奪冠機率, r: 我打進第 2 輪、打進決賽、奪冠的機率 }；每一步和賭的那筆寫 title＝做完之後我的奪冠機率
+  // 冠軍機率：{ t: { 隊伍id: [打進第 2 輪, 打進決賽, 奪冠] } }；每一步和賭的那筆寫 title＝做完之後我的奪冠機率
   function titleOdds(steps, bet) {
     const S = D.lg.settings.scheduleSettings, ids = D.teams.map((t) => t.id), regW = S.matchupPeriodCount;
     if (S.playoffTeamCount !== 8 || D.rounds.length !== 3) return null; // 對戰表是照 8 隊三輪寫的，聯盟改制要重寫
@@ -196,7 +196,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
       if (s.from) rs[s.from] = simTrim(D, D.rosters[s.from].filter((y) => y !== x).concat(g)).r;
       s.title = run(rs)[me][2];
     }
-    return { t: Object.fromEntries(ids.map((id) => [id, base[id][2]])), r: base[me] };
+    return { t: base };
   }
   // 季末可能少打
   const risk = ros.filter((x) => poVal(x) >= 8).map((x) => { const e = typeof epmOf === "function" ? epmOf(x) : null, age = e && e.age != null ? e.age : 27, tg = [...x.games].filter((g) => g < D.period).length || 1;
@@ -265,7 +265,7 @@ async function art(browser, list) {
   await browser.close();
   // 冠軍機率每天記一筆（美東比賽日），網站拿來跟前幾天比；最多留 150 天
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 3 * 3600000)), old = prev.title || {}, hist = (old.hist || []).filter((h) => h[0] !== day);
-  const title = r.title ? Object.assign(r.title, { hist: hist.concat([[day, r.title.r[2]]]).slice(-150) }) : null;
+  const title = r.title ? Object.assign(r.title, { hist: hist.concat([[day, r.title.t[1][2]]]).slice(-150) }) : null;
   fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), title, steps: r.steps, bet: r.bet, risk: r.risk.map((x) => ({ id: x.id, name: x.name })), offered: prev.offered, refused: prev.refused }, null, 1) + "\n");
   console.log("季後賽佈局：" + (r.steps.map((s) => `${s.name} +${s.gain}`).join("、") || "沒有值得做的") + (r.bet ? `；可賭 ${r.bet.name} +${r.bet.gain}` : ""));
 })().catch((e) => { console.error(e); process.exit(1); });
