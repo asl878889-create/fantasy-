@@ -70,9 +70,10 @@ function compute({ refused, before }) {
 
   // ---------- 輪流撿人 ----------
   const md = (p) => { const t = addDays(D.base, p); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
+  const wd = (p) => "一二三四五六日"[weekdayIdx(addDays(D.base, p))], wk = D.week, lim = weeklyLimit(D);
   const now = A.cat.win > 0.05 && A.cat.win < 0.95 && D.remaining.length > 1, opp = now ? D.opp : D.nextOpp, ps = now ? D.remaining.filter((p) => p > D.period) : D.nextWeek, stream = (() => {
     if (!opp || !ps.length) return null;
-    const lim = weeklyLimit(D), left = Math.max(0, Math.min(7, (lim || 7) - (now ? A.adds || 0 : 0))), hold = low[0]; if (!left || !hold) return null;
+    const left = Math.max(0, Math.min(7, (lim || 7) - (now ? A.adds || 0 : 0))), hold = low[0]; if (!left || !hold) return null;
     const rest = ros.filter((x) => x !== hold), fixed = now ? [playingOn(D, ros, D.period)] : [], opl = (now ? [D.period] : []).concat(ps).map((p) => playingOn(D, D.rosters[opp.id], p));
     const memo = new Map(), day = (p, x) => { const k = p + "_" + x.id; if (!memo.has(k)) memo.set(k, playingOn(D, rest.concat([x]), p)); return memo.get(k); };
     const save = D.week; if (!now) D.week = -1;
@@ -83,9 +84,9 @@ function compute({ refused, before }) {
         for (let i = 0; i < ps.length; i++) { if (at.has(i)) continue; let end = i + 1; while (end < ps.length && !at.has(end)) end++;
           for (const f of fas) { if (who.includes(f) || !f.games.has(ps[i])) continue; const w = who.map((x, j) => (j >= i && j < end ? f : x)), r = rate(w); if (!best || r.win > best.r.win) best = { i, f, w, r }; } }
         if (!best || best.r.win - cur.win < 0.004) break; at.set(best.i, best.f); who = best.w; cur = best.r; }
-      if (!at.size) return { week: now ? "now" : "next", opp: opp.name, win: r3(b0.win), to: r3(b0.win), give: info(hold), steps: [] };
-      const steps = [...at.keys()].sort((a, b) => a - b).map((i) => { let n = 0; for (let j = i; j < ps.length && who[j] === at.get(i); j++) if (at.get(i).games.has(ps[j])) n++; return Object.assign({ day: md(ps[i]), games: n, wv: !!wvTag(at.get(i)) }, info(at.get(i))); });
-      return { week: now ? "now" : "next", opp: opp.name, win: r3(b0.win), to: r3(cur.win), give: info(hold), steps, cats: cats(cur.rows.map((r, i) => r.pw + r.pt / 2 - b0.rows[i].pw - b0.rows[i].pt / 2)) };
+      if (!at.size) return null; // 撿了也沒差
+      const steps = [...at.keys()].sort((a, b) => a - b).map((i) => { let n = 0; for (let j = i; j < ps.length && who[j] === at.get(i); j++) if (at.get(i).games.has(ps[j])) n++; return Object.assign({ at: i, games: n, wv: !!wvTag(at.get(i)) }, info(at.get(i))); });
+      return { wk: now ? wk : wk + 1, opp: opp.id, lim, win: r3(b0.win), to: r3(cur.win), give: info(hold), days: ps.map((p) => ({ p, d: md(p), w: wd(p) })), steps, cats: cats(cur.rows.map((r, i) => r.pw + r.pt / 2 - b0.rows[i].pw - b0.rows[i].pt / 2)) };
     } finally { D.week = save; }
   })();
   return { base: { po: r3(o0(me)), win: r3(w0) }, trades, picks: picks.slice(0, 3), stream, data: Y.raw.fetched_at, debug: { tried, found: found.length, low: low.map((x) => x.name) } };

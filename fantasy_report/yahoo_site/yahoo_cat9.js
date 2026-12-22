@@ -83,8 +83,51 @@ function c9FaCard(D, A) {
     <details class="notefold"><summary>ⓘ 說明</summary><p class="note">補需要＝你需要的類別照他的強弱全算，其他類別只算三成：補你缺的類別又不太拖其他類的人排前面。名字旁的 W 是還在 waiver。顏色和 9cat 值的意思跟陣容 9 類一樣。</p></details></section>`;
 }
 
-// ---------- 長期換人（取代補強建議）----------
+// ---------- 每日建議（docs/yahoo/plan.json，fantasy_report/yahoo_plan.js 每天算一次，只算使用者自己的隊）----------
+let YPLAN = null;
+async function loadPPlan() { // 蓋掉 ESPN 版的季後賽佈局，這裡讀 Yahoo 自己的
+  PPLAN = false; if (YPLAN !== null) return YPLAN;
+  try { const r = await fetch("plan.json?nc=" + Math.floor(Date.now() / 600000)); YPLAN = r.ok ? await r.json() : false; } catch (e) { YPLAN = false; }
+  return YPLAN;
+}
+const c9Plan = (D) => (D.me.id === Y_MINE && YPLAN && Date.now() - new Date(YPLAN.updated) < 3 * 86400000 ? YPLAN : null); // 超過 3 天沒更新就不顯示
+const c9Face = (x) => `<i class="c9f"><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${x.id}.png&w=120&h=88" alt="" loading="lazy" onerror="this.remove()"></i>`;
+const c9Last = (n) => n.split(" ").slice(1).join(" ") || n;
+function c9Short(D, x) { // 只寫姓；同姓的加名字第一個字母
+  if (x.id === 1966) return "LeBron"; const l = c9Last(x.name), same = Object.values(D.rosters).flat().concat(D.fas).some((y) => y.id !== x.id && c9Last(noDot(y.name)) === l);
+  return same ? `${x.name[0]}. ${l}` : l;
+}
+const c9Pn = (D, x, last) => `<span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(last && x.id !== 1966 ? c9Last(x.name) : c9Short(D, x))}</span>`;
+const c9Cats = (c) => { const u = c.filter((x) => x[1] > 0).slice(0, 3).map((x) => x[0]), d = c.filter((x) => x[1] < 0).slice(-2).map((x) => x[0]);
+  return [u.length ? `多贏 <b class="up">${u.join("、")}</b>` : "", d.length ? `少贏 <span class="down">${d.join("、")}</span>` : ""].filter(Boolean).join("，"); };
+const c9Upd = (P) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(P.updated));
+function c9StreamCard(D, A) {
+  const P = c9Plan(D), S = P && P.stream, opp = S && D.teams.find((t) => t.id === S.opp); if (!opp || S.wk < D.week || S.wk > D.week + 1) return "";
+  if (!D.myRoster.some((x) => x.id === S.give.id || S.steps.some((s) => s.id === x.id))) return ""; // 那一格的人已經不在了，等下次重算
+  let cur = null; const cells = S.days.map((o, i) => { const s = S.steps.find((x) => x.at === i), past = o.p < D.period ? " past" : ""; if (s) cur = s;
+    const x = cur || S.give; return `<div class="${s ? "" : "k"}${past}"><small>${o.w}</small><small>${o.d}</small>${c9Face(x)}${s ? c9Pn(D, s) : `<span>${cur ? "續留" : "先不動"}</span>`}</div>`; }).join("");
+  return `<section class="card"><h2>輪流撿人 <small>${S.wk > D.week ? "下週" : "本週"}對 ${esc(shortTeam(opp.name))}</small></h2>
+    <div class="c9wr"><b>${catPct(S.win)}</b><span>→</span><b class="up">${catPct(S.to)}</b><span>預估勝率</span></div>
+    <div class="c9wk" style="--n:${S.days.length}">${cells}</div>
+    <p class="sub">先丟 ${c9Pn(D, S.give)}，之後每次丟前一個撿來的，共撿 ${S.steps.length} 次${S.lim ? `（每週上限 ${S.lim}）` : ""}。${c9Cats(S.cats || [])}。</p>
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。日期是美東比賽日，當天開打前要換好；如果聯盟設定撿人隔天才生效，要提早一天。勝率是照最佳先發和傷兵預計回歸日估的，對手也可能撿人，實際會有出入。撿之前先確認那個人還沒被撿走、有沒有受傷。</p></section>`;
+}
+function c9TradeCard(D, A) {
+  const P = c9Plan(D); if (!P) return "";
+  const has = (tid, l) => l.every((x) => (D.rosters[tid] || []).some((y) => y.id === x.id)), side = (l) => l.map((x) => c9Pn(D, x, true)).join("＋") /* 有照片，只寫姓才放得下 */;
+  const ts = P.trades.filter((t) => has(D.me.id, t.give) && has(t.from, t.get)), pk = P.picks.filter((o) => has(D.me.id, [o.give]) && D.fas.some((f) => f.id === o.get.id));
+  return `<section class="card"><h2>可以談的交易 <small>不換是 ${catPct(P.base.po)} 進季後賽</small></h2>
+    ${ts.length ? `<div class="c9trs">${ts.map((t) => { const hurt = t.get.filter((x) => x.back), th = D.teams.find((y) => y.id === t.from);
+      return `<div class="c9tr"><div><span>${t.give.map(c9Face).join("")}</span><em>⇄</em><span>${t.get.map(c9Face).join("")}</span></div><div class="m"><span>${side(t.give)}</span><span>${side(t.get)}</span></div>
+        <small>${esc(shortTeam(th.name))}・進季後賽 <b class="up">${catPct(t.po)}</b>${hurt.length ? `・<span class="warn-t">${hurt.map((x) => `${esc(c9Short(D, x))} 傷，約 ${x.back} 天後回`).join("、")}</span>` : ""}</small><small>${c9Cats(t.cats)}</small></div>`; }).join("")}</div>`
+      : '<p class="sub">今天沒有你變強、對方又可能收的交易。</p>'}
+    <p class="sub">長期撿人：${pk.length ? pk.map((o) => `撿 ${c9Pn(D, o.get)}、丟 ${c9Pn(D, o.give)}（${c9Cats(o.cats)}）`).join("；") : "今天沒有值得換的。"}</p>
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。對方肯不肯收是估的：兩邊 9 類值、Yahoo 持有率和選秀順位要接近，對方也不能明顯變弱。多贏、少贏是季後賽那幾週對全聯盟平均，機率變動比較大的類別。</p></section>`;
+}
+
+// ---------- 長期換人（取代補強建議；看自己的隊時由上面的每日建議取代）----------
 function c9AddCard(D, A) {
+  if (c9Plan(D)) return "";
   const needs = c9Needs(D, A), drop = A.drop || A.worst; if (!drop || !c9Line(drop.id)) return "";
   const zd = c9ZOf(drop.id), base = c9Fit(drop.id, needs);
   const cand = D.fas.filter((x) => !x.out && c9Line(x.id) && posOk(x, drop, D.myRoster)).map((x) => ({ x, z: c9ZOf(x.id), g: c9Fit(x.id, needs) - base })).filter((o) => o.g > 0.5).sort((a, b) => b.g - a.g).slice(0, 4);

@@ -966,6 +966,11 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
 .c9tag{display:inline-block;font-size:12px;margin:2px 6px 0 0}.c9tag.up{color:#3ddc84}.c9tag.down{color:#ff6b57}.c9sum{margin:8px 0}.c9li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:4px 0}.c9li small{color:var(--muted)}.c9pc{margin-bottom:10px}#modal .pline,#modal .g6fold{display:none}
+.c9f{display:block;overflow:hidden;background:var(--bg);border-radius:10px;width:52px;height:46px;flex:none}.c9f img{width:62px;max-width:none;margin-left:-5px;display:block}
+.c9wr{display:flex;align-items:baseline;gap:10px;margin-top:4px;color:var(--muted);font-size:13px}.c9wr b{font-size:34px;line-height:1.1;color:var(--ink)}.c9wr b.up{color:var(--ok)}
+.c9wk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:14px 0 6px;text-align:center;max-width:560px}.c9wk small{display:block;color:var(--muted);font-size:11px}.c9wk .c9f{width:100%;height:42px;margin:6px 0 5px;display:flex;justify-content:center}.c9wk .c9f img{width:56px;margin:0;flex:none}.c9wk .pname{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c9wk .k .c9f{opacity:.35}.c9wk .k span{display:block;font-size:11px;color:var(--muted)}.c9wk .past{opacity:.35}
+.c9tr{padding:14px 0;border-bottom:1px solid var(--line)}.c9tr>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.c9tr>div>span{display:flex;gap:6px}.c9tr em{font-style:normal;color:var(--accent);font-size:20px}.c9tr .m{font-weight:700;font-size:14.5px;margin:7px 0 5px;white-space:nowrap}.c9tr .m>span{gap:0;min-width:0}.c9tr small{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}.c9tr small b{font-weight:600}
+@media(min-width:900px){.c9trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}}
 </style>
 
 
@@ -2673,7 +2678,7 @@ function movesCard(D, A) {
 // ---------- 更新紀錄（新的在最上面；true = 試做中，還沒放到即時版） ----------
 const verName = (n) => `v${Math.floor(n / 100)}.${n % 100}`; // 版本號：前 100 版是 v0.1～v0.99，第 100 版起是 v1.0；第三個值 300 = v3.0
 // 每一條的版本號：從最舊的往上數；有寫第三個值的就用那個版本號（例如幾版整合成一版）
-const CHANGES = [["勝率算進傷兵回來的日子\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
+const CHANGES = [["每天自動算交易和撿人建議\n「本週」多一張輪流撿人：用陣容最後一格，一週裡哪天換誰、勝率會變多少。「補強」多一張可以談的交易：找你變強、對方也可能收的，看進季後賽機率和哪幾類會變多變少。只算 Sz fantasy，每天重算一次；原本的長期換人併到交易卡最下面", false], ["勝率算進傷兵回來的日子\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
 const VER_NO = (() => { const n = []; let v = 0; for (let k = CHANGES.length - 1; k >= 0; k--) { v = CHANGES[k][2] || v + 1; n[k] = v; } return n; })();
 // 更新紀錄：頁面最下面一行字，點了才畫出來、整頁打開（跟排行榜一樣）
 const changesHtml = () => `<section class="card rkcard"><button class="rkback" id="logBack" type="button" aria-label="關閉更新紀錄" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -5488,7 +5493,7 @@ function render(D, A) {
   </section>
   </div>
 
-  <div class="pane" id="p1">${strategyCard(D, A)}${todayCard(D, A)}${weekBattle(D, A)}
+  <div class="pane" id="p1">${c9StreamCard(D, A)}${strategyCard(D, A)}${todayCard(D, A)}${weekBattle(D, A)}
   ${catCard(D, A)}
     ${marginCard(D, A)}
 
@@ -5498,7 +5503,7 @@ function render(D, A) {
 
   <div class="rkov" id="p12" hidden><section class="card rkcard"><button class="rkback" id="rkBack" type="button" aria-label="關閉排行榜" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2>球員排行榜 <small>點下面按鈕換排序</small></h2><div id="rankBox"></div></section></div>
 
-  <div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>
+  <div class="pane" id="p5">${c9TradeCard(D, A)}${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>
   <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>
 
   <div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}${movesCard(D, A)}${habitCard(D)}${historyCard(D)}
@@ -6418,8 +6423,51 @@ function c9FaCard(D, A) {
     <details class="notefold"><summary>ⓘ 說明</summary><p class="note">補需要＝你需要的類別照他的強弱全算，其他類別只算三成：補你缺的類別又不太拖其他類的人排前面。名字旁的 W 是還在 waiver。顏色和 9cat 值的意思跟陣容 9 類一樣。</p></details></section>`;
 }
 
-// ---------- 長期換人（取代補強建議）----------
+// ---------- 每日建議（docs/yahoo/plan.json，fantasy_report/yahoo_plan.js 每天算一次，只算使用者自己的隊）----------
+let YPLAN = null;
+async function loadPPlan() { // 蓋掉 ESPN 版的季後賽佈局，這裡讀 Yahoo 自己的
+  PPLAN = false; if (YPLAN !== null) return YPLAN;
+  try { const r = await fetch("plan.json?nc=" + Math.floor(Date.now() / 600000)); YPLAN = r.ok ? await r.json() : false; } catch (e) { YPLAN = false; }
+  return YPLAN;
+}
+const c9Plan = (D) => (D.me.id === Y_MINE && YPLAN && Date.now() - new Date(YPLAN.updated) < 3 * 86400000 ? YPLAN : null); // 超過 3 天沒更新就不顯示
+const c9Face = (x) => `<i class="c9f"><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${x.id}.png&w=120&h=88" alt="" loading="lazy" onerror="this.remove()"></i>`;
+const c9Last = (n) => n.split(" ").slice(1).join(" ") || n;
+function c9Short(D, x) { // 只寫姓；同姓的加名字第一個字母
+  if (x.id === 1966) return "LeBron"; const l = c9Last(x.name), same = Object.values(D.rosters).flat().concat(D.fas).some((y) => y.id !== x.id && c9Last(noDot(y.name)) === l);
+  return same ? `${x.name[0]}. ${l}` : l;
+}
+const c9Pn = (D, x, last) => `<span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc(last && x.id !== 1966 ? c9Last(x.name) : c9Short(D, x))}</span>`;
+const c9Cats = (c) => { const u = c.filter((x) => x[1] > 0).slice(0, 3).map((x) => x[0]), d = c.filter((x) => x[1] < 0).slice(-2).map((x) => x[0]);
+  return [u.length ? `多贏 <b class="up">${u.join("、")}</b>` : "", d.length ? `少贏 <span class="down">${d.join("、")}</span>` : ""].filter(Boolean).join("，"); };
+const c9Upd = (P) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(P.updated));
+function c9StreamCard(D, A) {
+  const P = c9Plan(D), S = P && P.stream, opp = S && D.teams.find((t) => t.id === S.opp); if (!opp || S.wk < D.week || S.wk > D.week + 1) return "";
+  if (!D.myRoster.some((x) => x.id === S.give.id || S.steps.some((s) => s.id === x.id))) return ""; // 那一格的人已經不在了，等下次重算
+  let cur = null; const cells = S.days.map((o, i) => { const s = S.steps.find((x) => x.at === i), past = o.p < D.period ? " past" : ""; if (s) cur = s;
+    const x = cur || S.give; return `<div class="${s ? "" : "k"}${past}"><small>${o.w}</small><small>${o.d}</small>${c9Face(x)}${s ? c9Pn(D, s) : `<span>${cur ? "續留" : "先不動"}</span>`}</div>`; }).join("");
+  return `<section class="card"><h2>輪流撿人 <small>${S.wk > D.week ? "下週" : "本週"}對 ${esc(shortTeam(opp.name))}</small></h2>
+    <div class="c9wr"><b>${catPct(S.win)}</b><span>→</span><b class="up">${catPct(S.to)}</b><span>預估勝率</span></div>
+    <div class="c9wk" style="--n:${S.days.length}">${cells}</div>
+    <p class="sub">先丟 ${c9Pn(D, S.give)}，之後每次丟前一個撿來的，共撿 ${S.steps.length} 次${S.lim ? `（每週上限 ${S.lim}）` : ""}。${c9Cats(S.cats || [])}。</p>
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。日期是美東比賽日，當天開打前要換好；如果聯盟設定撿人隔天才生效，要提早一天。勝率是照最佳先發和傷兵預計回歸日估的，對手也可能撿人，實際會有出入。撿之前先確認那個人還沒被撿走、有沒有受傷。</p></section>`;
+}
+function c9TradeCard(D, A) {
+  const P = c9Plan(D); if (!P) return "";
+  const has = (tid, l) => l.every((x) => (D.rosters[tid] || []).some((y) => y.id === x.id)), side = (l) => l.map((x) => c9Pn(D, x, true)).join("＋") /* 有照片，只寫姓才放得下 */;
+  const ts = P.trades.filter((t) => has(D.me.id, t.give) && has(t.from, t.get)), pk = P.picks.filter((o) => has(D.me.id, [o.give]) && D.fas.some((f) => f.id === o.get.id));
+  return `<section class="card"><h2>可以談的交易 <small>不換是 ${catPct(P.base.po)} 進季後賽</small></h2>
+    ${ts.length ? `<div class="c9trs">${ts.map((t) => { const hurt = t.get.filter((x) => x.back), th = D.teams.find((y) => y.id === t.from);
+      return `<div class="c9tr"><div><span>${t.give.map(c9Face).join("")}</span><em>⇄</em><span>${t.get.map(c9Face).join("")}</span></div><div class="m"><span>${side(t.give)}</span><span>${side(t.get)}</span></div>
+        <small>${esc(shortTeam(th.name))}・進季後賽 <b class="up">${catPct(t.po)}</b>${hurt.length ? `・<span class="warn-t">${hurt.map((x) => `${esc(c9Short(D, x))} 傷，約 ${x.back} 天後回`).join("、")}</span>` : ""}</small><small>${c9Cats(t.cats)}</small></div>`; }).join("")}</div>`
+      : '<p class="sub">今天沒有你變強、對方又可能收的交易。</p>'}
+    <p class="sub">長期撿人：${pk.length ? pk.map((o) => `撿 ${c9Pn(D, o.get)}、丟 ${c9Pn(D, o.give)}（${c9Cats(o.cats)}）`).join("；") : "今天沒有值得換的。"}</p>
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。對方肯不肯收是估的：兩邊 9 類值、Yahoo 持有率和選秀順位要接近，對方也不能明顯變弱。多贏、少贏是季後賽那幾週對全聯盟平均，機率變動比較大的類別。</p></section>`;
+}
+
+// ---------- 長期換人（取代補強建議；看自己的隊時由上面的每日建議取代）----------
 function c9AddCard(D, A) {
+  if (c9Plan(D)) return "";
   const needs = c9Needs(D, A), drop = A.drop || A.worst; if (!drop || !c9Line(drop.id)) return "";
   const zd = c9ZOf(drop.id), base = c9Fit(drop.id, needs);
   const cand = D.fas.filter((x) => !x.out && c9Line(x.id) && posOk(x, drop, D.myRoster)).map((x) => ({ x, z: c9ZOf(x.id), g: c9Fit(x.id, needs) - base })).filter((o) => o.g > 0.5).sort((a, b) => b.g - a.g).slice(0, 4);

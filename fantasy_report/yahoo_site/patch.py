@@ -34,7 +34,7 @@ s = s.replace("fpts", "分")
 s = s.replace("<footer>資料來源：ESPN Fantasy Basketball · 每次打開都即時讀取 · 預估僅供參考</footer>", "<footer>資料來源：Yahoo Fantasy（聯盟、陣容、對戰）・ESPN（球員數據、傷兵）· 預估僅供參考</footer>")
 s = s.replace('["熱度", "ESPN 持有率",', '["熱度", "Yahoo 持有率",')
 # 更新紀錄換成這個版本自己的（原本那些是 ESPN 版的改版紀錄）
-s = re.sub(r"^const CHANGES = \[\[.*\]\];$", lambda m: 'const CHANGES = [["勝率算進傷兵回來的日子\\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];', s, count=1, flags=re.M)
+s = re.sub(r"^const CHANGES = \[\[.*\]\];$", lambda m: 'const CHANGES = [["每天自動算交易和撿人建議\\n「本週」多一張輪流撿人：用陣容最後一格，一週裡哪天換誰、勝率會變多少。「補強」多一張可以談的交易：找你變強、對方也可能收的，看進季後賽機率和哪幾類會變多變少。只算 Sz fantasy，每天重算一次；原本的長期換人併到交易卡最下面", false], ["勝率算進傷兵回來的日子\\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];', s, count=1, flags=re.M)
 # 插在最後一行啟動之前（同名函式後面的會蓋掉前面的）
 R("authInit().then(run);\n</script>", blk + "\nauthInit().then(run);\n</script>")
 # ===== 9cat：把 fpts 想法的卡片換成 9 類的（yahoo_cat9.js）=====
@@ -44,12 +44,14 @@ def cut(a, b, new):
 # 本週貢獻榜是照 fpts 算的，Yahoo 版不放
 R("    ${contribCard(D)}\n", "")
 cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${weekLineupCard(D)}${c9RosterCard(D, A)}${injuryCard(D)}</div>')
-cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>\n  <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>')
+cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9TradeCard(D, A)}${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>\n  <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>')
 R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
 R('<button type="button" data-k="pow">陣容實力</button><button type="button" data-k="hot">近 7 天</button><button type="button" data-k="pf">總得分</button>', "")
 i = s.index('<div class="lgp"><small>陣容實力 ${r0(l.power)}</small>'); j = s.index("</div>", i) + 6
 s = s[:i] + '<div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div>' + s[j:]
 R("<b>${f1(x.avg)}</b>${one", "<b>${esc(c9Top(x.id))}</b>${one")
+# 每日建議（plan.json）：輪流撿人放「本週」最上面
+R('<div class="pane" id="p1">${strategyCard(D, A)}', '<div class="pane" id="p1">${c9StreamCard(D, A)}${strategyCard(D, A)}')
 R("${keepAdvice(x, hit.team)}${bounceBox(x)}", "")
 R("  const ov = x ? `", "  const ov = x ? c9PlayerBlock(x) + `")
 R("formCard + barsCard + `", "c9Logs(logs, vs) + `")
@@ -61,6 +63,11 @@ s = s.replace("</style>", """.c9t{border-collapse:collapse;font-size:13px;width:
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
 .c9tag{display:inline-block;font-size:12px;margin:2px 6px 0 0}.c9tag.up{color:#3ddc84}.c9tag.down{color:#ff6b57}.c9sum{margin:8px 0}.c9li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:4px 0}.c9li small{color:var(--muted)}.c9pc{margin-bottom:10px}#modal .pline,#modal .g6fold{display:none}
+.c9f{display:block;overflow:hidden;background:var(--bg);border-radius:10px;width:52px;height:46px;flex:none}.c9f img{width:62px;max-width:none;margin-left:-5px;display:block}
+.c9wr{display:flex;align-items:baseline;gap:10px;margin-top:4px;color:var(--muted);font-size:13px}.c9wr b{font-size:34px;line-height:1.1;color:var(--ink)}.c9wr b.up{color:var(--ok)}
+.c9wk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:14px 0 6px;text-align:center;max-width:560px}.c9wk small{display:block;color:var(--muted);font-size:11px}.c9wk .c9f{width:100%;height:42px;margin:6px 0 5px;display:flex;justify-content:center}.c9wk .c9f img{width:56px;margin:0;flex:none}.c9wk .pname{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c9wk .k .c9f{opacity:.35}.c9wk .k span{display:block;font-size:11px;color:var(--muted)}.c9wk .past{opacity:.35}
+.c9tr{padding:14px 0;border-bottom:1px solid var(--line)}.c9tr>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.c9tr>div>span{display:flex;gap:6px}.c9tr em{font-style:normal;color:var(--accent);font-size:20px}.c9tr .m{font-weight:700;font-size:14.5px;margin:7px 0 5px;white-space:nowrap}.c9tr .m>span{gap:0;min-width:0}.c9tr small{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}.c9tr small b{font-weight:600}
+@media(min-width:900px){.c9trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}}
 </style>""", 1)
 blk9 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yahoo_cat9.js"), encoding="utf-8").read()
 R("authInit().then(run);\n</script>", blk9 + "\nauthInit().then(run);\n</script>")
