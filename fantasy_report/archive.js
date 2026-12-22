@@ -7,10 +7,11 @@
 //   moves.json     撿人、丟人、waiver（含失敗的）、交易紀錄；排先發的異動不存，看 rosters.jsonl 就有
 //   rosters.jsonl  每個比賽日一行：{ p, d, t: { 隊伍id: [[球員id, 位置格, 當天 fpts（沒比賽是 null）]] } }
 //   daily.jsonl    每天一行：{ p, d, at, x: { 球員id: [持有%, 先發%, 傷病狀態, 隊伍id（0=自由球員）, 每場預估, 長期水準] } }
+//   injuries.jsonl 每個比賽日一行：NBA 官方傷病報告 { p, d, files, x: { 正規化名字: [分級, 原因, 對戰] } }；用美東中午 12:00 和傍晚 6:30 兩份，同一個人以傍晚為準
 //   players.json   球員id → [名字, NBA 球隊id, 守備位置id]
 // 每場球員數據（得分、籃板…）不用存：ESPN 之後還查得到以前球季的球員逐場紀錄。
 const { execFile } = require("child_process");
-const fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path"), os = require("os");
 const SEASON = 2027, DAY1 = "2026-10-20"; // DAY1：第 1 個比賽日（美東）；換季時兩個一起改
 const POOL = 600; // 每天記持有率最高的前幾人（有隊伍的球員一定會記）
 const DRY = process.argv.includes("--dry");
@@ -38,6 +39,28 @@ async function siteValues() {
     await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && CUR.A && typeof talentVal === "function", null, { timeout: 120000 });
     return await page.evaluate(() => { const o = {}; for (const x of [...Object.values(CUR.rosters).flat(), ...CUR.fas]) o[x.id] = [x.val, talentVal(x)]; return o; });
   } finally { await browser.close(); }
+}
+
+// 某一天的官方傷病報告（解析用 fetch_nbainj.js，這裡只指定要哪一份）；那一份不存在就回 null
+const NBA = "https://ak-static.cms.nba.com/referee/injury/";
+const run = (cmd, args, env) => new Promise((res, rej) => execFile(cmd, args, { env: { ...process.env, ...env }, timeout: 90000 }, (e, out, err) => (e ? rej(new Error((err || e.message).trim().split("\n")[0])) : res(out))));
+async function injReport(name, tmp) {
+  const code = (await run("curl", ["-sS", "-I", "--max-time", "30", "-A", "Mozilla/5.0", "-o", os.devNull, "-w", "%{http_code}", NBA + name])).trim();
+  if (code !== "200") { if (code === "404" || code === "403") return null; throw new Error(`${name} 回 ${code}`); }
+  const out = path.join(tmp, name + ".json");
+  await run("node", [path.join(__dirname, "fetch_nbainj.js")], { NBAINJ_OUT: out, NBAINJ_REPORT: name });
+  const j = JSON.parse(fs.readFileSync(out, "utf8"));
+  if (j.file !== name) throw new Error(`${name} 下載失敗`); // fetch_nbainj 抓不到指定的會改抓最新一份，不能拿來當那天的
+  return j.items;
+}
+async function injDay(p, tmp) {
+  const d = dateOf(p), files = [], x = {};
+  for (const t of ["12_00PM", "06_30PM"]) {
+    const name = `Injury-Report_${d}_${t}.pdf`, items = await injReport(name, tmp); if (!items) continue;
+    files.push(name);
+    for (const [k, l] of Object.entries(items)) for (const v of l) if (v.gd === d) x[k] = [v.st, v.why, v.mu];
+  }
+  return { p, d, files, x };
 }
 
 (async () => {
@@ -92,6 +115,18 @@ async function siteValues() {
   }
   saveL("rosters.jsonl", [...ros.values()]);
 
+  // 官方傷病報告：補齊還沒存的比賽日（一次 4 天）
+  const inj = new Map(readL("injuries.jsonl").map((r) => [r.p, r])), need = [], tmp = fs.mkdtempSync(path.join(os.tmpdir(), "arcinj-"));
+  const played = (p) => !ros.has(p) || Object.values(ros.get(p).t).flat().some((e) => e[2] != null); // 全聯盟沒人出賽＝那天沒有比賽，不用找報告
+  for (let p = 1; p <= last; p++) if (!inj.has(p) && played(p)) need.push(p);
+  const bad = [];
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    while (need.length) { const p = need.shift(); try { const r = await injDay(p, tmp); if (r.files.length) inj.set(p, r); else bad.push(`第 ${p} 天沒有報告`); } catch (e) { bad.push(`第 ${p} 天 ${e.message}`); } }
+  }));
+  fs.rmSync(tmp, { recursive: true, force: true });
+  if (bad.length) problems.push(`官方傷病報告 ${bad.length} 天沒抓到（${bad.slice(0, 3).join("、")}）`);
+  if (inj.size) saveL("injuries.jsonl", [...inj.values()]);
+
   // 今天的快照：持有率、傷病狀態、每場預估
   let vals = {};
   if (now <= L.status.finalScoringPeriod) {
@@ -108,6 +143,6 @@ async function siteValues() {
   }
   save("players.json", "{\n" + Object.entries(players).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(",\n") + "\n}\n");
   const gaps = []; for (let p = 1; p <= last; p++) if (!ros.has(p)) gaps.push(p);
-  console.log(`陣容：${ros.size} 天（新增 ${addR} 天${gaps.length ? `，還缺第 ${gaps.join("、")} 天` : "，沒有缺"}）；異動 ${moves.length} 筆${DRY ? "（--dry，沒有寫檔）" : ""}`);
+  console.log(`陣容：${ros.size} 天（新增 ${addR} 天${gaps.length ? `，還缺第 ${gaps.join("、")} 天` : "，沒有缺"}）；官方傷病報告 ${inj.size} 天；異動 ${moves.length} 筆${DRY ? "（--dry，沒有寫檔）" : ""}`);
   if (problems.length) { console.error("有部分失敗，下次會自動補：" + problems.join("；")); process.exitCode = 1; }
 })().catch((e) => { console.error("存檔失敗：", e.message); process.exit(1); });
