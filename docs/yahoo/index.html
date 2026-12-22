@@ -111,7 +111,7 @@ select.msel.raised:is(:focus-visible, :open):not(:disabled) { translate: none; b
 /* 分頁列：照 Master UI 2.4.0 的 tabs 元件改寫（@master/ui，MIT License，Copyright (c) Aoyue Design LLC.）：選到的那頁淡色底、字變亮，底線會滑到點的那頁 */
 .tabs { position: relative; display: flex; gap: 2px; margin: 8px 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { position: relative; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700;
+.tabs button { flex: 1; text-align: center; position: relative; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 700;
   padding: 9px 12px 11px; border-radius: 10px 10px 0 0; cursor: pointer; white-space: nowrap; transition: color .15s ease, background-color .15s ease; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .tabs button:hover:not([aria-selected="true"]) { color: var(--ink); } }
 .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -629,6 +629,7 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .tspk { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer; min-width: 0; } .tspk > div { flex: 1; min-width: 0; } .tspk span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tspk small { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tspk em { font-style: normal; } .tspk.on span { color: var(--accent); font-weight: 700; } .tspk input { margin: 0; flex-shrink: 0; }
 #tsOut { margin-top: 10px; } .ac2-gain.down { color: var(--bad) !important; } .ac2-gain.up { color: var(--ok) !important; }
 .rrvs { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--muted); margin: 2px 0 -2px; } .rrvs button { font: inherit; font-size: 11px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; cursor: pointer; } .rrvs button.on { color: var(--accent); border-color: var(--accent); }
+.rr2:has(.rrval.two) { grid-template-columns: 112px 54px minmax(0, 1fr) !important; } .rr2 .rrval.two { display: grid; grid-template-columns: 50px 50px; gap: 6px; white-space: nowrap; } .rr2 .rrval.two i { font-style: normal; } .rr2 .rrval.two b.up { color: var(--ok); } .rr2 .rrval.two b.down { color: var(--bad); } .rrmy .rr2 .rrval.two b { margin-left: 4px; } .ac2-gain.g2 { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 600; color: var(--ink); } .ac2-gain.g2 .k2 { color: var(--muted); font-weight: 500; }
 .rr2 .rrval b { color: var(--ink); } .rrreb { margin-bottom: 4px; } .rrreb.rb-up b { color: var(--ok); } .rrreb.rb-dn b { color: var(--warn); } .rrsim { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.55; } .rrsim > b { color: var(--ink); font-weight: 700; } .rrflags { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: baseline; margin-top: 4px; }
 /* 球員列表整理：第一行數字有主次（今年最粗），第二行左邊放去年／淨貢獻／分鐘、右邊放這週賽程，沒比賽的日子淡掉 */
 .rrr { padding: 13px 0 12px; }
@@ -1119,15 +1120,38 @@ function volOf(id) {
   return { cv, n: v.length, tag: cv >= 0.63 ? ["mid", "骰子"] : cv <= 0.45 ? ["ok", "穩定"] : null };
 }
 const volTag = (id) => { if (Y) return ""; const v = volOf(id); return v && v.tag ? `<span class="atag ${v.tag[0]}" title="近 ${v.n} 場單場分數的起伏約 ±${Math.round(v.cv * 100)}%（聯盟中間值 ±54%）">${v.tag[1]}</span>` : ""; };
-// 本週預估的 DTD 打折：今天、明天的比賽才打折（DTD 說的是最近一兩場），之後照原本預估
 // 一隊本週剩下的預估總分（戰況、聯盟、應對策略共用，數字才會一致）
 function weekRestProj(D, ros) {
   const over = (x, p) => { const g = (TEAM_GAME[x.proTeamId] || {})[p]; return !!g && (g.statsOfficial || Date.now() >= g.date + 3.5 * 3600000); };
   return D.remaining.reduce((s, p) => s + bestLineup(ros.filter((x) => x.games.has(p) && !x.out && !over(x, p)).map((x) => dayProj(x, p, D)), D.seats).reduce((t, x) => t + x.proj, 0), 0);
 }
-const dayProj = (x, p, D) => { let f = p <= D.period + 1 ? AVAIL[x.injury] || 1 : 1;
+// 出賽機率（12/22 改準）：只折今天、明天的比賽。先看 NBA 官方傷病報告那天那場的分級，官方沒列才看 ESPN 的狀態
+//   預估比對紀錄 11/21～12/21 的實際出賽率：DTD 46/78＝59%；官方 Questionable 33/59＝56%、Probable 9/10、Available 11/11、Doubtful 0/4；沒受傷的 95%
+//   折扣是跟沒受傷的人比（56 ÷ 95 ≈ 0.6）；DTD 但官方沒列的 13/19，筆數少，往全部 DTD 的 0.62 靠，取 0.65；Doubtful 只有 4 筆，留 0.1
+//   官方列 Questionable、但 ESPN 已經改成沒受傷的，多半是報告之後才確定能打，不折
+//   AVAIL 只剩每場預估 x.val（排行榜、剩下球季模擬）在用，不要拿這裡的數字去換，不然 DTD 的人整季價值都會被打六折
+const PLAY_NBA = { Out: 0, Doubtful: 0.1, Questionable: 0.6, Probable: 0.95, Available: 1 }, PLAY_ESPN = { DAY_TO_DAY: 0.65, QUESTIONABLE: 0.6, DOUBTFUL: 0.1 };
+function playProb(x, p, D) {
+  if (p > D.period + 1) return 1;
+  const day = addDays(D.base, p), e = nbaInj(x, day);
+  if (e && e.gd === day.toISOString().slice(0, 10) && !(e.st === "Questionable" && !PLAY_ESPN[x.injury])) return PLAY_NBA[e.st];
+  return PLAY_ESPN[x.injury] || 1;
+}
+// 考慮對手（12/22 起本週對戰、勝率、每天最佳先發也用）：跟球員卡賽程的「預估 9cat 值」同一個算法（predFpts），回傳是每場預估的幾倍
+//   預估比對紀錄 525 筆、11 天：考慮對手 MAE 11.01、每場預估 11.21（差 −0.19，95% 區間 −0.28～−0.08）
+const OPP_C = new WeakMap(), OPP_FROM = 65; // 每人每天只算一次；OPP_FROM：從這個比賽日起，已打完日子的預估用考慮對手的紀錄
+function oppMul(x, p) {
+  let c = OPP_C.get(x); if (!c || c.v !== x.proj) OPP_C.set(x, (c = { v: x.proj, m: {} }));
+  if (c.m[p] == null) { const g = (TEAM_GAME[x.proTeamId] || {})[p], o = g ? (g.homeProTeamId === x.proTeamId ? g.awayProTeamId : g.homeProTeamId) : null;
+    const r = o != null ? predFpts(x, ABBR[o], ABBR[x.proTeamId], x.games.has(p - 1)) : null; c.m[p] = r && r.v > 0 ? r.v / x.proj : 1; }
+  return c.m[p];
+}
+// 某一天的預估：每場預估 × 對手強弱 × 出賽機率，隊友回來的人再照比例降
+const dayProj = (x, p, D) => { let f = playProb(x, p, D) * oppMul(x, p);
   const mt = typeof mateOf === "function" && x.val > 0 ? mateOf(x, D) : null; if (mt && p >= mt.back) f *= Math.min(1, mateAfter(mt, "val", x.val) / x.val); // 靠隊友缺陣變強的人，隊友回來那天起照比例降
   return f === 1 ? x : Object.assign(Object.create(x), { proj: x.proj * f }); };
+// 已打完那天記下的預估：有考慮對手就用它（OPP_FROM 起），再來每場預估，最後原本預估
+const logProj = (r) => (r[0] >= OPP_FROM && typeof r[14] === "number" ? r[14] : typeof r[10] === "number" ? r[10] : r[3]);
 const PM_BASE = 0.95;
 // 後台 pbpstats 調整（valAdj 記下每一項，判斷文字用）：
 //   隊友缺陣：主力目前 OUT，他不在場時這位球員的每分鐘效率，跟原本的效率各算一半（受惠數字偏高，只信一半）
@@ -1330,11 +1354,15 @@ function simFA(D, m) { // 跟著模擬快取一起清（換日、傷兵、逐場
 //  以前一律丟每場價值最低的，沒看賽程：例如季後賽 Holmgren 回來要丟人，VanVleet 27.6 和 Fears 27.2 差不多，
 //  模擬丟了季後賽比較好排進先發的 Fears，算出「換 VanVleet 季後賽每週少 19」，其實丟 VanVleet 自己就跟原本一樣
 const SIM_DROP_GAP = 8;
+// 季末最後一週（決賽第二週）很多人被排休：用本聯盟計分查 2021-22～2025-26 五季各前 220 名，開頭兩週內還有上場的人，跟平常比
+//   第 1～50 名出賽率 62%（平常 83%）、51～100 名 67%、101～160 名 71%、161～220 名 76%；後段的人每場分數反而多一到兩成，合起來約 0.77／0.80／0.85～0.93／1.0～1.1 倍
+//   所以每場 27 以上打 0.78，往下慢慢回到 1（20 以下不打折）。季後賽前三週跟平常差不到 5%，不調整
+const lastWeekK = (v) => 0.78 + 0.22 * Math.max(0, Math.min(1, (27 - v) / 7));
 function simTeam(D, ros, m, periods, fa) { // fa 一律是 simFA(D, m)，所以同一份陣容、同一段日子的結果可以共用
   simcFresh(D);
   const ckey = "st|" + m + "|" + (periods[0] || 0) + "+" + periods.length + "|" + ros.map((x) => x.id).sort().join(",");
   if (SIMC.has(ckey)) return SIMC.get(ckey);
-  const cap = simCap(D), start = periods.length ? periods[0] : D.period, ir = simIrSet(D, ros, m, start);
+  const lastWk = (D.lg.status.finalScoringPeriod || 174) - 6, cap = simCap(D), start = periods.length ? periods[0] : D.period, ir = simIrSet(D, ros, m, start);
   const LM = new Map(); // 同一天、同一批人的最佳先發只算一次（試丟不同人時，大部分日子上場的人一樣）
   const LV = new Map(), lvS = (x) => { let v = LV.get(x); if (v == null) { v = simLong(x, m, D); LV.set(x, v); } return v; };
   const sorted = ros.filter((x) => !ir.has(x.id)).sort((a, b) => lvS(b) - lvS(a));
@@ -1356,7 +1384,7 @@ function simTeam(D, ros, m, periods, fa) { // fa 一律是 simFA(D, m)，所以�
       }
       const on = ps.filter((x) => x.games.has(p) && p >= x.back);
       if (on.length) { const k = p + "|" + on.map((x) => x.id).join(","); let v = LM.get(k);
-        if (v == null) { v = bestLineup(on.map((x) => (p >= x.swap ? Object.assign({}, x, { proj: x.after }) : x)), D.seats).reduce((s, x) => s + x.proj, 0); LM.set(k, v); }
+        if (v == null) { v = bestLineup(on.map((x) => { const q = p >= x.swap ? x.after : x.proj, k = p >= lastWk ? lastWeekK(q) : 1; return q === x.proj && k === 1 ? x : Object.assign({}, x, { proj: q * k }); }), D.seats).reduce((s, x) => s + x.proj, 0); LM.set(k, v); }
         tot += v; }
     }
     return tot;
@@ -1416,6 +1444,10 @@ function simRosterValue(D, ros) {
 function simValueOf(D, ros, x) { try { simcFresh(D); const rv = SIMC.get("rv|" + ros.map((y) => y.id).join(",")); // 整隊算過就直接用
     if (rv && rv[x.id]) return simMid(SIM_MODELS.map(([m]) => -rv[x.id][m].reg));
     const d = simRegDelta(D, ros, ros.filter((y) => y !== x)); return simMid(SIM_MODELS.map(([m]) => -d[m])); } catch (e) { return null; } }
+// 同一個算法，改看季後賽那四週
+function simPoValueOf(D, ros, x) { try { simcFresh(D); const rv = SIMC.get("rv|" + ros.map((y) => y.id).join(","));
+    if (rv && rv[x.id]) return simMid(SIM_MODELS.map(([m]) => -rv[x.id][m].po));
+    const W = simWindows(D), aft = ros.filter((y) => y !== x); return simMid(SIM_MODELS.map(([m]) => { const fa = simFA(D, m); return simTeam(D, ros, m, W.po, fa).perWeek - simTeam(D, aft, m, W.po, fa).perWeek; })); } catch (e) { return null; } }
 // 換人前後例行賽每週差幾分（每種估法）：跟 simDelta 的 reg 一樣，但不算季後賽，載入時挑「最弱的人」、判斷能不能換掉用這個比較快
 function simRegDelta(D, before, after) {
   simcFresh(D);
@@ -1427,7 +1459,8 @@ function simRegDelta(D, before, after) {
 }
 function simWeakest(D, ros, filter) {
   const c = ros.filter((x) => !x.out && x.lineupSlot !== IR && (!filter || filter(x))); if (!c.length) return null; if (c.length === 1) return c[0];
-  const v = new Map(c.map((x) => [x.id, simValueOf(D, ros, x)]));
+  // 12/22 起例行賽和季後賽各算一半（跟交易模擬同一種加權）：只看例行賽會挑到「季後賽反而有用」的人
+  const v = new Map(c.map((x) => { const a = simValueOf(D, ros, x), b = simPoValueOf(D, ros, x); return [x.id, a != null && b != null ? (a + b) / 2 : a]; }));
   return c.sort((a, b) => (v.get(a.id) != null && v.get(b.id) != null ? v.get(a.id) - v.get(b.id) : a.val - b.val))[0];
 }
 // 撿 f 值不值得（網頁「可以搶」、自由球員判斷、Discord 通知共用）：要換掉誰、模擬剩下球季每週多幾 分。
@@ -2234,7 +2267,7 @@ async function loadHist() { if (HIST !== null) return HIST; try { HIST = window.
 async function loadBreak() { if (BRK !== null) return BRK; try { BRK = window.__BRK || (await fetch(ESPN_PAGES + "breakout.json").then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { BRK = false; } return BRK; }
 async function loadB2B() { if (B2BJ !== null) return B2BJ; try { B2BJ = window.__B2B || (await fetch(ESPN_PAGES + "b2b.json").then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { B2BJ = false; } return B2BJ; }
 async function loadNbaInj() { if (NBAINJ !== null) return NBAINJ; try { NBAINJ = window.__NBAINJ || (await fetch(ESPN_PAGES + "nbainj.json").then((r) => (r.ok ? r.json() : false))) || false; } catch (e) { NBAINJ = false; } return NBAINJ; }
-// NBA 官方傷病報告（fantasy_report/fetch_nbainj.js 抓的 PDF）：只顯示、記錄，還沒拿來算出賽機率（12/15 驗證後再決定）
+// NBA 官方傷病報告（fantasy_report/fetch_nbainj.js 抓的 PDF）：顯示、記錄，12/22 起也拿來算今天、明天的出賽機率（playProb）
 const NBA_ST = { Out: ["out", "缺陣"], Doubtful: ["out", "不太可能打"], Questionable: ["mid", "出賽成疑"], Probable: ["ok", "大概會打"], Available: ["ok", "可以打"] };
 const nbaNorm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv"].includes(w));
 function nbaInj(x, day) { // day：比賽日（美國日期 Date）；只回傳那天或之後的比賽
@@ -2754,7 +2787,7 @@ function rotBox(D, A) {
 function pastProj(D, id, p) {
   const hit = findPlayer(id); if (hit && hit.x && hit.x.proj != null) return hit.x.proj;
   const lg = PREDLOG && PREDLOG.rows ? PREDLOG.rows.find((r) => r[0] === p && r[1] === id) : null;
-  return lg ? (typeof lg[10] === "number" ? lg[10] : lg[3]) : 0; // 有記每場預估就用它（12/4 起全站統一用每場預估）
+  return lg ? logProj(lg) : 0; // 有記每場預估就用它（12/4 起全站統一用每場預估）
 }
 function pastPredSum(D, ti, p) {
   const t = ti ? D.opp : D.me, ents = ((D.weekBox || {})[t.id] || {})[p]; if (!ents) return null;
@@ -2772,7 +2805,7 @@ function weekBattle(D, A) {
   const wd = (p) => WEEKDAYS[weekdayIdx(addDays(D.base, p))];
   const md = (p) => { const d = addDays(D.base, p); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
   const count = (ros, p) => ros.filter((x) => x.lineupSlot !== IR && x.games.has(p)).length;
-  const pred = (ros, p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out), D.seats).reduce((s, x) => s + x.proj, 0);
+  const pred = (ros, p) => bestLineup(ros.filter((x) => x.games.has(p) && !x.out).map((x) => (p >= D.period ? dayProj(x, p, D) : x)), D.seats).reduce((s, x) => s + x.proj, 0);
   const noGame = (p) => !D.gameDays.has(p);
   const val = (i, p) => (p >= D.period ? pred(teams[i][1], p) : (teams[i][2] || {})[p] || 0);
   const mx = Math.max(1, ...days.flatMap((p) => [0, 1].map((i) => (noGame(p) ? 0 : val(i, p)))));
@@ -2857,13 +2890,13 @@ async function openDay(ti, p) {
         }
         if (have.has(e.playerId) || !pts) continue;
         const hit = findPlayer(e.playerId), lg = PREDLOG && PREDLOG.rows ? PREDLOG.rows.find((r) => r[0] === p && r[1] === e.playerId) : null;
-        const x0 = hit && hit.x, pj = lg && typeof lg[10] === "number" ? lg[10] : lg && lg[3] != null ? lg[3] : x0 && x0.proj != null ? x0.proj : null;
+        const x0 = hit && hit.x, pj = lg && logProj(lg) != null ? logProj(lg) : x0 && x0.proj != null ? x0.proj : null;
         const px = Object.assign({}, x0 || {}, { id: e.playerId, name: noDot(e.playerPoolEntry.player.fullName), slots: (e.playerPoolEntry.player.eligibleSlots || []), proj: pj != null ? pj : 0, games: new Set([p]), dropped: true });
         fp[px.id] = pts; played.add(px.id); shown.push(px);
       }
     } catch (e) { /* 讀不到就維持原本只列現在名單上的人 */ }
   }
-  if (past && PREDLOG && PREDLOG.rows) { const lg = new Map(PREDLOG.rows.filter((r) => r[0] === p).map((r) => [r[1], typeof r[10] === "number" ? r[10] : r[3]])); // 當天記下的預估（有每場預估就用它）
+  if (past && PREDLOG && PREDLOG.rows) { const lg = new Map(PREDLOG.rows.filter((r) => r[0] === p).map((r) => [r[1], logProj(r)])); // 當天記下的預估（有每場預估就用它）
     shown = shown.map((x) => (lg.has(x.id) && lg.get(x.id) != null ? Object.assign(Object.create(x), { proj: lg.get(x.id), logged: true }) : x)); }
   if (past) { lineup = new Set(bestLineup(shown, D.seats).map((x) => x.id)); forced.forEach((id) => lineup.add(id)); }
   const rows = shown.map((x) => ({ x, pr: lineup.has(x.id) ? x.proj : null, act: fp[x.id] }))
@@ -3832,6 +3865,7 @@ function keepAdvice(x, team, judgeOnly, simOk = true) {
     if (j.alt) link.push(j.alt);
   } else {
     const full = posFull(x, D), drop = full ? dropFor(x, D) : A.drop, low = full ? null : A.worst, gain = drop ? x.val - drop.val : 0; // 中鋒已滿：只能拿有中鋒資格的人來換
+    const poLine = (b) => { const p = simSwapPo(D, D.myRoster, b, x); return p == null ? "" : `季後賽每週${gainFp(p)}。`; };
     if (drop) link.push(drop); else if (low) link.push(low);
     if (drop) why.unshift(`每場預估 ${f1(x.val)} 分${valAdjTxt(x)}，${D.me.name} 隊上最該換掉的 ${drop.name} 是 ${f1(drop.val)}`);
     else if (low) { const lv = simValueOf(D, D.myRoster, low); why.unshift(`每場預估 ${f1(x.val)} 分${valAdjTxt(x)}，${D.me.name} 隊上淨貢獻最低的是 ${low.name}（${lv != null ? `淨貢獻 ${Math.max(0, r0(lv))}、` : ""}每場預估 ${f1(low.val)}，目前建議先留）`); }
@@ -3839,14 +3873,14 @@ function keepAdvice(x, team, judgeOnly, simOk = true) {
     if (x.out) { tag = "mute"; line = "先不用撿：現在受傷不能打。"; }
     else if (full && !drop) { tag = "mute"; line = `先不用撿：中鋒已經 ${POS_LIM[4]} 個，你隊上沒有可以換掉的中鋒。`; }
     else if (drop && gain >= UPG) { const pg = pickupGain(x, D, drop);
-      if (pg) { tag = "good"; line = `值得撿：用他換掉 ${drop.name}，之後每週大約多拿 ${r0(pg.gain)} 分（每場預估 ${f1(x.val)}，${drop.name} ${f1(drop.val)}）${x.status === "WAIVERS" ? "，在 waiver，要等處理" : ""}。`; }
+      if (pg) { tag = "good"; line = `值得撿：用他換掉 ${drop.name}，之後每週大約多拿 ${r0(pg.gain)} 分（每場預估 ${f1(x.val)}，${drop.name} ${f1(drop.val)}）${x.status === "WAIVERS" ? "，在 waiver，要等處理" : ""}。${poLine(drop)}`; }
       else { tag = "mid"; line = `差不多：每場預估比 ${drop.name} 高 ${f1(gain)}，但用他換掉之後每週多拿不到 3 分，先不用換。`; } }
     else if (drop && gain > 0) { tag = "mid"; line = `差不多：每場預估只比 ${drop.name} 高 ${f1(gain)} 分，不到 ${UPG}，先不用換。`; }
     else {
       // 沒有建議丟的人：跟你淨貢獻最低的人比（前 20 人跑模擬，寫出換了每週差幾 分；後面的人只比每場預估，頁面才不會變慢）
       const base = low, g = base && (simOk || x.val >= base.val + UPG) ? simSwapGain(D, D.myRoster, base, x) : null;
-      if (g != null && g >= 3) { tag = "good"; line = `值得撿：用他換掉 ${base.name}（你淨貢獻最低的人），之後每週大約多拿 ${r0(g)} 分${x.status === "WAIVERS" ? "，在 waiver，要等處理" : ""}。`; }
-      else if (g != null) { tag = "mute"; line = `不用撿：換掉你淨貢獻最低的 ${base.name}，每週${gainFp(g)}。`; }
+      if (g != null && g >= 3) { tag = "good"; line = `值得撿：用他換掉 ${base.name}（你淨貢獻最低的人），之後每週大約多拿 ${r0(g)} 分${x.status === "WAIVERS" ? "，在 waiver，要等處理" : ""}。${poLine(base)}`; }
+      else if (g != null) { const p = simSwapPo(D, D.myRoster, base, x), pb = p != null && p >= 5; tag = pb ? "mid" : "mute"; line = `${pb ? "例行賽不用撿，季後賽可以考慮" : "不用撿"}：換掉你淨貢獻最低的 ${base.name}，例行賽每週${gainFp(g)}。${poLine(base)}`; }
       else if (base) { tag = "mute"; line = `不用撿：每場預估 ${f1(x.val)}，沒有比你淨貢獻最低的 ${base.name}（${f1(base.val)}）高 ${UPG} 分 以上。`; }
       else { tag = "mute"; line = `不用撿：沒有比你隊上的人好 ${UPG} 分 以上。`; }
     }
@@ -4723,7 +4757,8 @@ function addCards(D, A) {
   if (!list.length) {
     const cand = D.fas.filter((f) => !f.out && posOk(f, worst || null, rosAll)).sort((a, b) => b.val - a.val || score(b) - score(a)).slice(0, 14);
     if (worst) cand.forEach((f) => wgain.set(f.id, sg(worst, f)));
-    list = cand.sort((a, b) => (wgain.has(a.id) ? wgain.get(b.id) - wgain.get(a.id) : 0) || b.val - a.val).slice(0, 6);
+    const both = new Map(worst ? cand.map((f) => { const p = simSwapPo(D, rosAll, worst, f), g = wgain.get(f.id); return [f.id, p != null ? (g + p) / 2 : g]; }) : []); // 觀察名單照例行賽、季後賽各一半排
+    list = cand.sort((a, b) => (both.has(a.id) ? both.get(b.id) - both.get(a.id) : 0) || b.val - a.val).slice(0, 6);
   }
   if (!list.length) return "";
   const share = (a, b) => a.slots.some((s) => s <= 4 && b.slots.includes(s));
@@ -4750,10 +4785,11 @@ function addCards(D, A) {
     const role = mins == null ? null : mins >= 30 ? ["ok", "主力"] : mins >= 22 ? ["mid", "輪換"] : ["bad", "邊緣"];
     const days = [...f.games].filter((g) => A.remSet.has(g)).sort((a, b) => a - b), nw2 = D.nextWeek.filter((g) => f.games.has(g)).length;
     const ft = fit.get(f.id), first = ft && i === 0, pd = ft ? ft.d : worst, bet = betOf(D, rosAll, f, pd, PD);
+    const pg2 = pd ? simSwapPo(D, rosAll, pd, f) : null;
     PICKS.push({ f, d: pd, kind: ft ? (i === 0 ? "最推薦" : "推薦") : "觀察名單", gain: ft ? ft.gain : wgain.get(f.id), bet });
     return `<div class="pt-card ac2${first ? " best" : ""}">
       <div class="pt-top"><div><span class="pname" data-pid="${f.id}">${esc(f.name)}</span><div class="sub">${esc(pos(f))} · ${esc(f.team)} · 持有 ${f.own == null ? "-" : f1(f.own) + "%"}</div></div><button type="button" class="tocmp sm" data-cmp="${f.id}">⚖ 比較</button></div>
-      <div class="ac2-rank"><span class="rkb${first ? " first" : ""}">${!ft ? "觀察名單" : i === 0 ? "★ 最推薦" : "推薦 " + (i + 1)}</span>${ft ? `<b class="ac2-gain">每週多拿約 ${r0(ft.gain)} 分</b><span class="sub">換掉 ${esc(ft.d.name)}（每場預估高 ${f1(ft.dv)}）</span>` : wgain.has(f.id) ? `<b class="ac2-gain ${sgnCls(wgain.get(f.id))}">換掉 ${esc(worst.name.replace(/^(\S)\S*\s+/, "$1. "))}：每週${Math.round(wgain.get(f.id)) > 0 ? `多拿約 ${r0(wgain.get(f.id))}` : Math.round(wgain.get(f.id)) < 0 ? `少拿約 ${-r0(wgain.get(f.id))}` : "差不多"} 分</b>` : ""}</div>
+      <div class="ac2-rank"><span class="rkb${first ? " first" : ""}">${!ft ? "觀察名單" : i === 0 ? "★ 最推薦" : "推薦 " + (i + 1)}</span>${ft ? `<b class="ac2-gain g2">${gain2(ft.gain, pg2)}</b><span class="sub">每週 分，換掉 ${esc(ft.d.name)}（每場預估高 ${f1(ft.dv)}）</span>` : wgain.has(f.id) ? `<b class="ac2-gain g2"><span class="k2">換掉 ${esc(worst.name.replace(/^(\S)\S*\s+/, "$1. "))} 每週</span>${gain2(wgain.get(f.id), pg2)}</b>` : ""}</div>
       ${mateHtml(f, D, bet && bet.mate)}${bet && bet.mate ? "" : betHtml(bet, pd)}${pickNoteHtml(D, f, pd, ft ? ft.gain : wgain.get(f.id))}<div class="atags">${bet && bet.ok ? '<span class="atag ok">可以賭</span>' : ""}${volTag(f.id)}${PD.tags(f.id)}${st ? `<span class="atag ${st[0]}">${st[1]}</span>` : ""}${role ? `<span class="atag ${role[0]}">${role[1]}</span>` : ""}<span class="atag ${f.status === "WAIVERS" ? "wv2" : "fa2"}"${f.status === "WAIVERS" ? ` title="${esc(wvTip(f))}"` : ""}>${f.status === "WAIVERS" ? esc(wvLeft(f).replace("waiver", "Waiver")) : "FA"}</span></div>
       <div class="ac2-stats"><span><b>${zf(f.avg)}</b>今年</span><span><b>${f1(f.last7)}</b>近 7 天</span><span><b>${f1(f.lastYear)}</b>去年</span><span><b>${days.length}</b>本週場</span><span><b>${nw2}</b>下週場</span></div>
       <ul class="pt-why">${[...PD.why(f.id), ...why(f)].map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
@@ -4769,13 +4805,13 @@ function addCards(D, A) {
     : `<div class="ac2-sum">${SUMICO.ok}<div><b class="ttl">本週先撿</b><p>目前撿人對本週得分沒有明顯幫助，先不用動。</p></div></div>`;
   const alts = drop ? upgrades(drop, D).filter((f) => f.id !== top.id).slice(0, 2) : [];
   const banner = !worst ? "" : better
-    ? `<div class="ac2-sum t-info">${SUMICO.swap}<div><b class="ttl">長期換人<small class="gain">每週約 +${r0(fit.get(top.id).gain)} 分</small></b><div class="sw"><div class="swr"><span class="k out">放掉</span><span class="nm">${esc(drop.name)}</span><span class="v">${f1(drop.val)}<small>/場</small></span>${((v) => (v != null ? `<span class="sub">淨貢獻 ${Math.max(0, r0(v))}</span>` : ""))(simValueOf(D, rosAll, drop))}</div><div class="swr"><span class="k in">加入</span><span class="nm">${esc(top.name)}</span><span class="v">${f1(top.val)}<small>/場</small></span>${top.status === "WAIVERS" ? `<span class="sub">waiver 要等處理</span>` : ""}</div></div>${alts.length ? `<p class="alt">備選${alts.map((f) => `<span class="altc">${esc(f.name)}</span>`).join("")}</p>` : ""}</div></div>`
-    : `<div class="ac2-sum">${SUMICO.info}<div><b class="ttl">長期換人</b><p>陣容目前沒有該換的人${worst ? `（淨貢獻最低的是 ${esc(worst.name)}${((v) => (v != null ? `，淨貢獻 ${Math.max(0, r0(v))}` : ""))(simValueOf(D, rosAll, worst))}，建議先留）` : ""}，下面是觀察名單${worst ? `，依「換掉 ${esc(worst.name)} 之後每週多拿或少拿幾 分」排序` : ""}。${worst && wgain.size && [...wgain.values()].every((g) => g < 3) ? "觀察名單裡沒有人換了能讓你每週多拿 3 分 以上。" : ""}</p></div></div>`;
+    ? `<div class="ac2-sum t-info">${SUMICO.swap}<div><b class="ttl">長期換人<small class="gain">${gain2(fit.get(top.id).gain, simSwapPo(D, rosAll, drop, top))}</small></b><div class="sw"><div class="swr"><span class="k out">放掉</span><span class="nm">${esc(drop.name)}</span><span class="v">${f1(drop.val)}<small>/場</small></span><span class="sub">${val2Txt(D, rosAll, drop)}</span></div><div class="swr"><span class="k in">加入</span><span class="nm">${esc(top.name)}</span><span class="v">${f1(top.val)}<small>/場</small></span>${top.status === "WAIVERS" ? `<span class="sub">waiver 要等處理</span>` : ""}</div></div>${alts.length ? `<p class="alt">備選${alts.map((f) => `<span class="altc">${esc(f.name)}</span>`).join("")}</p>` : ""}</div></div>`
+    : `<div class="ac2-sum">${SUMICO.info}<div><b class="ttl">長期換人</b><p>陣容目前沒有該換的人${worst ? `（淨貢獻最低的是 ${esc(worst.name)}，${val2Txt(D, rosAll, worst)}，建議先留）` : ""}，下面是觀察名單${worst ? `，依「換掉 ${esc(worst.name)} 之後每週多拿或少拿幾 分」排序，例行賽和季後賽各算一半` : ""}。${worst && wgain.size && [...wgain.values()].every((g) => g < 3) ? "例行賽換誰都差不多（每週最多多拿約 3 分）。" : ""}</p></div></div>`;
   return `<section class="card${nw("addc")}">
     <h2>補強建議 <small>依陣容評估：可以換掉的人，換成誰最好</small></h2>
     <div class="ac2-sums${nw("logic")}">${LKN(week)}${banner ? LKN(banner) : ""}</div>
     ${((h) => { // 觀察名單（沒有該換的人）而且換了每週都差不到 3 分：整疊收成一行（跟其他潛力股同一種），點開才看
-      if (list.some((f) => fit.get(f.id)) || !worst || !wgain.size || ![...wgain.values()].every((g) => g < 5)) return h;
+      if (list.some((f) => fit.get(f.id)) || !worst || !wgain.size || ![...wgain.values()].every((g) => g < 5) || list.some((f) => simSwapPo(D, rosAll, worst, f) >= 5)) return h;
       return gainFold("觀察名單", "陣容沒有該換的人", list.map((f) => [f, wgain.get(f.id)]), worst, h);
     })(swWrap(list.map(card), nw("cmpcorner"), list.some((f) => fit.get(f.id)) ? "目前只有這 1 位符合（換掉之後每週多拿 3 分 以上）" : "目前只有這 1 位"))}
     ${(() => { const inList = new Set(list.map((f) => f.id)), fa = new Map(D.fas.map((f) => [f.id, f])), mine = new Map((D.rosters[D.me.id] || []).map((x) => [x.id, x]));
@@ -4789,13 +4825,13 @@ function addCards(D, A) {
         if (bse) PICKS.push({ f, d: bse, kind: "潛力股", gain: eg, bet });
         return `<div class="pt-card ac2">
       <div class="pt-top"><div><span class="pname" data-pid="${f.id}">${esc(f.name)}</span><div class="sub">${esc(pos(f))} · ${esc(f.team)} · 持有 ${f.own == null ? "-" : f1(f.own) + "%"}</div></div><button type="button" class="tocmp sm" data-cmp="${f.id}">⚖ 比較</button></div>
-      ${eg != null ? `<b class="ac2-gain ${sgnCls(eg)}">換掉 ${esc(bse.name.replace(/^(\S)\S*\s+/, "$1. "))}：每週${gainFp(eg)}</b>` : ""}${mateHtml(f, D, bet && bet.mate)}${bet && bet.mate ? "" : betHtml(bet, bse)}${bse ? pickNoteHtml(D, f, bse, eg) : ""}
+      ${eg != null ? `<b class="ac2-gain g2"><span class="k2">換掉 ${esc(bse.name.replace(/^(\S)\S*\s+/, "$1. "))} 每週</span>${gain2(eg, simSwapPo(D, rosAll, bse, f))}</b>` : ""}${mateHtml(f, D, bet && bet.mate)}${bet && bet.mate ? "" : betHtml(bet, bse)}${bse ? pickNoteHtml(D, f, bse, eg) : ""}
       <div class="atags">${eg != null && eg >= 3 ? `<span class="atag ok">值得撿</span>` : bet && bet.ok ? '<span class="atag ok">可以賭</span>' : ""}${volTag(id)}${PD.tags(id)}<span class="atag ${f.status === "WAIVERS" ? "wv2" : "fa2"}"${f.status === "WAIVERS" ? ` title="${esc(wvTip(f))}"` : ""}>${f.status === "WAIVERS" ? esc(wvLeft(f).replace("waiver", "Waiver")) : "FA"}</span></div>
       <div class="ac2-stats">${((mt) => (mt ? `<span><b>${f1(mt.after)}</b>${esc(mt.k.name.split(" ").pop())} 回來後</span>` : rec || s0 || PD.W.has(id) ? `<span><b class="up">${f1(val(id))}</b>${rec ? "最近 5 場" : "隊友缺陣時"}</span>` : ""))(soonOf(id))}${b ? `<span><b>${f1(b.pri.v)}</b>之前</span>` : ""}<span><b>${zf(f.avg)}</b>今年</span><span><b>${f1(f.last7)}</b>近 7 天</span>${f.last15 != null ? `<span><b>${f1(f.last15)}</b>近 15 天</span>` : ""}</div>
       <ul class="pt-why">${PD.why(id).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`; };
       const exG = new Map(), exCard2 = (id) => { const h = exCard(id), p = PICKS[PICKS.length - 1]; if (p && p.f.id === id && p.gain != null) exG.set(id, p.gain); return h; };
       let exFold = false, extra = exIds.length ? swWrap(exIds.map(exCard2), "", "目前只有這 1 位最近真的變強") : "";
-      if (extra && exG.size === exIds.length && [...exG.values()].every((g) => g < 5)) { // 換了每週都差不到 5 分：收成一行
+      if (extra && exG.size === exIds.length && [...exG.values()].every((g) => g < 5) && !exIds.some((id) => { const f = fa.get(id), b = posFull(f, D) ? dropFor(f, D) : A.drop || A.worst; return b && simSwapPo(D, rosAll, b, f) >= 5; })) { // 換了每週都差不到 5 分：收成一行
         extra = gainFold("其他潛力股", "最近真的變強", exIds.map((id) => [fa.get(id), exG.get(id)]), A.drop || A.worst, extra); exFold = true;
       }
       const mineRows = Object.entries(PD.B).filter(([id]) => mine.has(Number(id))).map(([id, b]) => { const x = mine.get(Number(id));
@@ -4912,7 +4948,7 @@ function openFuture(ti, p) {
     <div class="scroll"><table class="vs"><tr><th>球員</th><th class="n">預估</th></tr>
     ${rows.map((x) => `<tr><td><span class="pname" data-pid="${x.id}">${esc(x.name)}</span>${x.out ? `<span class="pill">${esc(INJURY[x.injury] || "OUT")}</span>` : ""}${!ids.has(x.id) && !x.out ? '<span class="pill">排不進先發</span>' : ""}${benched(x) ? '<span class="pill">ESPN 上在替補</span>' : ""}</td><td class="n">${ids.has(x.id) ? zf(x.proj) : "-"}</td></tr>`).join("") || '<tr><td colspan="2" class="sub">這天沒有人有比賽</td></tr>'}
     </table></div>
-    <p class="note">預估是每人的每場預估（DTD 的人今天、明天打九折），依位置排出最好的 ${D.seats.length} 人，跟本週分頁的本週預估同一套。</p>`;
+    <p class="note">預估是每人的每場預估，再看當天對手強弱；受傷成疑的人今天、明天照實際出賽率打折（DTD 約六五折，官方傷病報告列 Questionable 約六折），依位置排出最好的 ${D.seats.length} 人，跟本週分頁的本週預估同一套。</p>`;
 }
 
 // ---------- 整週出賽陣容：看這週（週日看下週）每天會怎麼排，可以鎖定誰一定先發／坐板凳，一鍵叫自動排陣容排程把整週排好 ----------
@@ -5108,6 +5144,14 @@ function simSwapGain(D, ros, x, alt) {
   try { const d = simRegDelta(D, ros, ros.filter((y) => y.id !== x.id).concat([alt])); return simMid(SIM_MODELS.map(([m]) => d[m])); } catch (e) { return null; }
 }
 
+// 同一次換人，季後賽每週差幾 分
+const simSwapPo = (D, ros, x, f) => (x && f ? simSwapGainIn(D, ros, x, f, simWindows(D).po) : null);
+const sg0 = (g) => (Math.round(g) > 0 ? "+" + r0(g) : Math.round(g) < 0 ? "−" + r0(-g) : "±0");
+const poCls = (g) => (Math.round(g) > 0 ? "up" : Math.round(g) < 0 ? "down" : "");
+// 「例行賽 +3　季後賽 +8」：補強建議的卡片共用
+const gain2 = (g, p) => `<span class="nw">例行賽 <b class="${poCls(g)}">${sg0(g)}</b></span>${p != null ? `<span class="nw">季後賽 <b class="${poCls(p)}">${sg0(p)}</b></span>` : ""}`;
+const val2Txt = (D, ros, x) => { const a = simValueOf(D, ros, x), b = simPoValueOf(D, ros, x); return a == null ? "" : `淨貢獻 例行賽 ${Math.max(0, r0(a))}${b != null ? `、季後賽 ${Math.max(0, r0(b))}` : ""}`; };
+
 // ---------- 交易模擬：勾選雙方要換的人，馬上算出兩隊每週差幾分 ----------
 let TS = { tid: null, give: [], get: [] };
 function tsResult(D, R, oname) {
@@ -5261,7 +5305,7 @@ function render(D, A) {
     const rowOf = ({ x, i, v, sv, tg }) => { const d = x.min7 != null && x.min != null ? x.min7 - x.min : null, pl = inj(x), tr = trend(x);
       return `<div class="rrr${fa && i >= 20 ? " xtra" : ""}"${fa && i >= 20 ? " hidden" : ""}${fa ? ` data-n="${esc(x.name.toLowerCase())}" data-t="${esc((x.team || "").toLowerCase())}" data-p="${esc((x.pos || "").toLowerCase())}"` : ""} data-i="${i}" data-v="${VR[v[0]] != null ? VR[v[0]] : 0}" data-avg="${n(x.avg)}" data-l15="${n(x.last15)}" data-l7="${n(x.last7)}" data-ly="${n(x.lastYear)}" data-val="${sv ? sv.avg : -999}" onclick="if(!event.target.closest('button,.pname'))this.classList.toggle('open')">
         <div class="rrbody"><div class="rr1"><span class="rrs">${esc(fa ? (x.pos || "") : (SLOT_LABEL[x.lineupSlot] || ""))}</span><span class="rrn ${v[0]}${tg === "sw" ? " sw" : ""}${!fa && noDot(x.name).length > 18 ? " lgnm" : ""}"><span class="pname" data-pid="${x.id}" title="${esc(x.name)}">${esc((fa && NICK[x.name]) || noDot(x.name).replace(/^(\S)\S*\s+/, "$1. "))}</span>${fa ? `<span class="rrlg">${teamLogo(x.team)}</span>` : ""}${pl}${fa && x.status === "WAIVERS" ? '<span class="wv" title="在 waiver，要先下 claim">W</span>' : ""}</span><b class="rrv">${zf(x.avg)}</b><span class="rrv ${tr}">${zf(x.last7)}</span><span class="rrv ${x.last15 == null ? "" : x.last15 > x.avg ? "up" : x.last15 < x.avg ? "down" : ""}">${zf(x.last15)}</span></div>
-        <div class="rr2">${fa ? `<span>去年<b>${zf(x.lastYear)}</b></span>` : ""}${sv ? `<span class="rrval" title="淨貢獻：把他換成最好的自由球員，剩下球季每週會少拿幾 分（兩種估法平均）">淨貢獻<b>${Math.max(0, r0(sv.avg))}</b></span>` : `<span>持有<b>${x.own == null ? "-" : Math.round(x.own) + "%"}</b></span>`}<span class="rrm2 ${d != null && d >= 3 ? "up" : d != null && d <= -3 ? "down" : ""}" title="近 7 天平均上場分鐘"><b>${x.min7 == null ? "-" : Math.round(x.min7)}</b>${x.min7 == null ? "" : "min"}${d != null && d >= 3 ? "↑" : d != null && d <= -3 ? "↓" : ""}</span><span class="chips">${D.remaining.map((p) => `<span class="chip${x.games.has(p) ? " on" : ""}">${dayChar(D, p)}</span>`).join("")}</span></div></div>
+        <div class="rr2">${fa ? `<span>去年<b>${zf(x.lastYear)}</b></span>` : ""}${sv ? ((a, b) => `<span class="rrval two" title="淨貢獻：把他換成最好的自由球員，每週會少拿幾 分（兩種估法平均），例行賽和季後賽分開算"><i>例行<b>${a}</b></i><i>季後<b class="${b - a >= 5 ? "up" : a - b >= 5 ? "down" : ""}">${b}</b></i></span>`)(Math.max(0, r0(sv.avg)), Math.max(0, r0(sv.po))) : `<span>持有<b>${x.own == null ? "-" : Math.round(x.own) + "%"}</b></span>`}<span class="rrm2 ${d != null && d >= 3 ? "up" : d != null && d <= -3 ? "down" : ""}" title="近 7 天平均上場分鐘"><b>${x.min7 == null ? "-" : Math.round(x.min7)}</b>${x.min7 == null ? "" : "min"}${d != null && d >= 3 ? "↑" : d != null && d <= -3 ? "↓" : ""}</span><span class="chips">${D.remaining.map((p) => `<span class="chip${x.games.has(p) ? " on" : ""}">${dayChar(D, p)}</span>`).join("")}</span></div></div>
         
         <div class="rr3 ${v[0]}">${fa ? "" : `<div class="rrtier"><b class="${v[0]}">${v[0] === "core" ? "核心" : v[0] === "good" ? "主力" : "觀察"}</b>${tg === "sw" ? '<span class="down">送走：換成最好的自由球員，兩種估法每週都不會少拿</span>' : tg === "tb" ? "<span>可當籌碼：換成最好的自由球員，兩種估法每週都少不到 6 分</span>" : tg === "hi" && !(sv && reboundNote(x)) ? "<span>高點：今年比去年高 4 分 以上，現在賣最貴</span>" : tg === "lo" && !(sv && reboundNote(x)) ? "<span>低點：今年比去年低 4 分 以上，現在賣會虧</span>" : ""}</div>`}${esc(v[1])} <button type="button" class="tocmp sm" data-cmp="${x.id}">⚖ 加入比較</button>${sv ? simRowDetail(D, x, sv) : ""}</div></div>`; };
     const pk = fa ? "v" : "val"; // 陣容評估：點「球員」依淨貢獻排序（拿掉另外一排「排序 淨貢獻」）
