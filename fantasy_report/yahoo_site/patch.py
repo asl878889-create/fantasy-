@@ -41,9 +41,10 @@ R("authInit().then(run);\n</script>", blk + "\nauthInit().then(run);\n</script>"
 def cut(a, b, new):
     global s
     i = s.index(a); j = s.index(b, i); s = s[:i] + new + s[j:]
-cut('<div class="pane" id="p11">', '\n\n  <div class="pane" id="p1">', '<div class="pane" id="p11">${strategyCard(D, A)}${weekLineupCard(D)}${c9AddCard(D, A)}${c9NextCard(D, A)}</div>')
-cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${c9RosterCard(D, A)}</div>')
-cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9FaCard(D, A)}</div>')
+# 本週貢獻榜是照 fpts 算的，Yahoo 版不放
+R("    ${contribCard(D)}\n", "")
+cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${weekLineupCard(D)}${c9RosterCard(D, A)}${injuryCard(D)}</div>')
+cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>')
 R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
 R('<button type="button" data-k="pow">陣容實力</button><button type="button" data-k="hot">近 7 天</button><button type="button" data-k="pf">總得分</button>', "")
 i = s.index('<div class="lgp"><small>陣容實力 ${r0(l.power)}</small>'); j = s.index("</div>", i) + 6
