@@ -38,10 +38,15 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const hot = (x) => (x.last15 != null && x.gp >= 8 ? x.avg * 0.65 + x.last15 * 0.35 : x.avg || 0); // 今年平均摻一點近 15 天
   const ask = (x) => Math.max(face(x), Math.max(x.avg || 0, hot(x)) * (x.out ? 0.85 : 1)), offer = (x) => (face(x) + hot(x)) / 2; // 自己的人看好的一面，別人拿來換的打折看
   const lvl = (x) => (simLong(x, "val", D) + simLong(x, "talent", D)) / 2; // 每場實力（網站兩種估法平均）
-  // 季後賽賽程剛好對上我的空檔不算實力：把換進來的人套上 30 隊的賽程各算一次取平均，再跟真的賽程比，取低的
+  // 季後賽賽程剛好對上（或沒對上）空檔不算實力：換出去和換進來的人都套上 30 隊的賽程各算一次，看平均差多少，再跟真的賽程比，取低的
+  // 兩邊都要套：只套換進來的人，換掉一個賽程差的人也會被算成賺（12/22 Amen 換 Booker 的 +15 有約 8 是這樣來的）
   const SCH = [...new Map(all.concat(D.fas).filter((x) => x.games && x.games.size).map((x) => [x.team, x.games])).values()]; let tmp = 9e8;
   const poWk = (l) => simMid(SIM_MODELS.map(([m]) => simTeam(D, l, m, W.po, simFA(D, m)).perWeek));
-  const fair = (before, rest, into) => { const b = poWk(simTrim(D, before).r), g = (l) => poWk(simTrim(D, rest.concat(l)).r) - b; return Math.min(g(into), SCH.reduce((t, gm) => t + g(into.map((x) => Object.assign({}, x, { id: ++tmp, games: gm }))), 0) / SCH.length); };
+  const fair = (before, rest, into) => {
+    const outs = before.filter((x) => !rest.includes(x)), sim = (l) => poWk(simTrim(D, rest.concat(l)).r), on = (l, i) => l.map((x, k) => Object.assign({}, x, { id: ++tmp, games: SCH[(i + 11 * k) % SCH.length] })); // 兩個人不套同一隊的賽程
+    const real = sim(into) - poWk(simTrim(D, before).r); if (real < 3) return real; // 真的賽程就沒賺多少，不用再算
+    return Math.min(real, SCH.reduce((t, _, i) => t + sim(on(into, i)) - sim(on(outs, i)), 0) / SCH.length);
+  };
   const P = new Map(all.concat(D.fas).map((x) => [x.id, x])); // 球員 id → 球員
   const ros = D.myRoster, rv = simRosterValue(D, ros), poVal = (x) => -mid(rv[x.id], "po");
   const prevIds = new Set((prev.steps || []).map((s) => s.id)), keep = (id) => (prevIds.has(id) ? 1.15 : 1); // 昨天就在名單上的加一點分，免得每天為了一兩分換來換去

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T11:56:48.507Z",
+ "updated": "2026-12-22T12:16:52.404Z",
  "steps": [
   {
    "kind": "trade",
@@ -11,7 +11,7 @@
    "giveName": "Amen",
    "from": 5,
    "team": "6布朗大急拔",
-   "gain": 15,
+   "gain": 6,
    "reg": 5,
    "them": -4,
    "offered": true
