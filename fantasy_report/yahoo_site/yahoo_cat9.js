@@ -108,6 +108,39 @@ function c9NextCard(D, A) {
     ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
 }
 
+// ---------- 季後賽 9 類 ----------
+// 平常一週對上某隊各類別的輸贏：算法跟季後賽機率同一套（每人每場平均 × 3.4 場 × 排得進先發的比例）
+function c9WeekMatch(D, a, b) {
+  const wk = (tid) => { const ros = D.rosters[tid].filter((x) => !x.out), k = 3.4 * Math.min(1, D.seats.length / Math.max(1, ros.length)); return [ros.map((x) => Object.assign(Object.create(x), { proj: x.proj * k }))]; };
+  const save = D.week; D.week = -1; // 不算本週已打完的數據
+  try { return catMatch(D, a, b, wk(a), wk(b)); } finally { D.week = save; }
+}
+function c9PlayoffPane(D, A) {
+  const O = A.odds; if (!O || !O.rows.length) return '<section class="card"><h2>季後賽</h2><p class="sub">還算不出季後賽機率，等下次更新。</p></section>';
+  const me = D.me.id, rows = [...O.rows].sort((a, b) => b.w - a.w), seed = rows.findIndex((r) => r.t.id === me) + 1, my = rows[seed - 1], left = Y.poW - D.week, M = {};
+  for (const t of D.teams) if (t.id !== me) M[t.id] = c9WeekMatch(D, me, t.id);
+  // 6 隊：前 2 種子第 1 輪輪空，3-6、4-5 先打；Yahoo 沒給對戰表，先當作不重排種子（1 碰 4-5 贏家、2 碰 3-6 贏家）
+  const sets = O.spots !== 6 || seed > 6 ? null : { 1: [null, [4, 5], [2, 3, 6]], 2: [null, [3, 6], [1, 4, 5]], 3: [[6], [2], [1, 4, 5]], 6: [[3], [2], [1, 4, 5]], 4: [[5], [1], [2, 3, 6]], 5: [[4], [1], [2, 3, 6]] }[seed];
+  const names = ["第 1 輪", "第 2 輪", "決賽"], tl = (t) => `<span class="tlink" data-tid="${t.id}">${esc(shortTeam(t.name))}</span>`;
+  const path = !sets ? `<p class="sub popout">${seed > O.spots ? `照現在的預估是第 ${seed} 名，前 ${O.spots} 名才進季後賽` : "這種隊數的對戰表還沒做"}</p>` : sets.map((q, i) => {
+    const head = `<div class="pord1"><b>${names[i]}</b><small>第 ${Y.poW + i} 週</small></div>`;
+    if (!q) return `<div class="pord">${head}<div class="porvs">前 2 名輪空，直接晉級</div><b></b></div>`;
+    const o = q.map((s) => ({ t: rows[s - 1].t, m: M[rows[s - 1].t.id] })).sort((a, b) => a.m.win - b.m.win)[0];
+    return `<div class="pord">${head}<div><div class="porvs"><small>${q.length > 1 ? "可能碰到" : "預估對手"}</small> ${tl(o.t)}</div><i class="nx2bar"><u style="width:${Math.round(o.m.win * 100)}%"></u></i><div class="pors"><b>${f1(o.m.expW)} 類</b><span>${f1(o.m.expL)} 類</span></div></div><b class="${o.m.win >= 0.5 ? "up" : "down"}">${catPct(o.m.win)}</b></div>`; }).join("");
+  // 每一類對上預估會進季後賽的其他隊，平均贏的機率
+  const riv = rows.slice(0, O.spots).filter((r) => r.t.id !== me), cats = CATM.cats.map((c, i) => ({ c, p: riv.reduce((s, r) => { const x = M[r.t.id].rows[i]; return s + x.pw + x.pt / 2; }, 0) / Math.max(1, riv.length) })).sort((a, b) => b.p - a.p);
+  return `<section class="card pohero"><div class="pok"><div><small>離季後賽</small><b>${left > 0 ? `${left}<em>週</em>` : "開打"}</b></div><div><small>預估種子</small><b>${seed}</b></div><div><small>進季後賽</small><b>${poPct(my.po).replace("%", "<em>%</em>")}</b></div></div>
+      <div class="popath">${path}</div>
+      <p class="note">右邊是照現在陣容、打一般一週的勝率，下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。</p></section>
+    <div class="pogrid"><div class="pocol"><section class="card"><h2>季後賽每一類 <small>對其他 ${riv.length} 隊平均</small></h2>
+      ${cats.map(({ c, p }) => { const [cl, tg] = catTag(p); return `<div class="pocat"><span>${esc(c.zh)}</span><i class="hbar"><u style="width:${Math.max(3, Math.round(p * 100))}%"></u></i><b class="${cl}">${catPct(p)}</b><small>${tg}</small></div>`; }).join("")}
+      <p class="note">對上預估會進季後賽的其他隊，這一類平均贏的機率。拉鋸的類別最值得補強。</p></section></div>
+    <div class="pocol"><section class="card"><h2>各隊進季後賽機率 <small>前 ${O.spots} 名進</small></h2>
+      <div class="popt poh"><span></span><small>進季後賽</small><small>你贏他</small></div>
+      ${rows.map((r, i) => `<div class="popt${r.t.id === me ? " mine" : ""}${i === O.spots - 1 ? " cut" : ""}"><span>${i + 1}. ${tl(r.t)}</span><b>${poPct(r.po)}</b><em>${r.t.id === me ? "你" : catPct(M[r.t.id].win)}</em></div>`).join("")}
+      <p class="note">照預估戰績排，橘線以上進季後賽。機率是把剩下的例行賽逐類別模擬 4000 次；你贏他是打一般一週的勝率。</p></section></div></div>`;
+}
+
 // ---------- 聯盟 9 類排名 ----------
 function c9LeagueCard(D, A) {
   const T = c9Teams(D), n = D.teams.length, avg = (t) => CATM.cats.reduce((s, c) => s + T.rank[t.id][c.id], 0) / CATM.cats.length;

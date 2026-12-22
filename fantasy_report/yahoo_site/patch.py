@@ -44,7 +44,7 @@ def cut(a, b, new):
 # 本週貢獻榜是照 fpts 算的，Yahoo 版不放
 R("    ${contribCard(D)}\n", "")
 cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${weekLineupCard(D)}${c9RosterCard(D, A)}${injuryCard(D)}</div>')
-cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>')
+cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>\n  <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>')
 R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
 R('<button type="button" data-k="pow">陣容實力</button><button type="button" data-k="hot">近 7 天</button><button type="button" data-k="pf">總得分</button>', "")
 i = s.index('<div class="lgp"><small>陣容實力 ${r0(l.power)}</small>'); j = s.index("</div>", i) + 6

@@ -939,6 +939,25 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .hbr.me .hbn .tname { color: var(--c1); } .hbr.op .hbn .tname { color: var(--c2); }
 .hbrate { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .hbrate b { font-size: 13px; font-variant-numeric: tabular-nums; } .hbrate i { display: block; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 75%, transparent); }
 .hbup { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; } .hbup.up { color: var(--ok); } .hbup.down { color: var(--bad); }
+/* v3.63 季後賽分頁 */
+.pohero { background: var(--hero-bg); border-color: var(--hero-line, #5a3820); color: var(--hero-ink); }
+.pok { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; } .pok small { display: block; color: var(--hero-muted); font-size: 13px; } .pok b { font-size: 36px; line-height: 1.2; font-variant-numeric: tabular-nums; } .pok em { font-style: normal; font-size: 15px; margin-left: 2px; color: var(--hero-muted); }
+.popath { margin-top: 14px; border-top: 1px solid var(--hero-line, #5a3820); padding-top: 4px; }
+.pord { display: grid; grid-template-columns: 70px minmax(0, 1fr) 50px; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); } .pord:last-child { border-bottom: 0; }
+.pord1 b { display: block; font-size: 15px; } .pord small { color: var(--hero-muted); font-size: 12px; white-space: nowrap; } .porvs { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pord .nx2bar { display: block; margin: 5px 0 3px; }
+.pors { display: flex; justify-content: space-between; font-size: 13px; color: var(--hero-muted); font-variant-numeric: tabular-nums; } .pors b { color: var(--hero-ink); } .pord > b { text-align: right; font-size: 20px; font-variant-numeric: tabular-nums; }
+.popl { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .popl > i { width: 56px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--bg); display: grid; place-items: end center; } .popl img { height: 48px; }
+.popl > div { min-width: 0; } .popl small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popl small.ok { color: var(--ok); font-weight: 700; } .popl small.when { color: var(--ink); } .popl small.warn { color: var(--warn); font-weight: 700; } .popl > div > b { font-size: 16px; white-space: nowrap; }
+.popg { display: grid; text-align: right; font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; } .popg b { font-size: 16px; margin-left: 3px; } .popg span + span b { font-size: 13px; }
+.porisk { display: flex; gap: 12px; align-items: baseline; padding-top: 11px; font-size: 14px; } .porisk small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.potm, .popr { display: grid; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .potm:last-of-type, .popr:last-of-type { border-bottom: 0; }
+.potm { grid-template-columns: minmax(0, 1fr) 30px 40px 38px 52px; } .popr { grid-template-columns: minmax(0, 1fr) 44px 44px 52px 44px; gap: 6px; }
+.potm > span, .popr > span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popr > span { font-weight: 600; } .popr > b { font-size: 16px; } .potm em, .popr em { font-style: normal; color: var(--muted); font-size: 13px; } .popr > em { color: var(--ink); font-size: 14px; } .popr small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.3; } .popr span em { color: var(--bad); font-size: 11.5px; }
+.potm.poh, .popr.poh { padding: 0 0 4px; } .poh small { color: var(--muted); font-size: 12px; white-space: nowrap; } .potm.mine > span { color: var(--core); font-weight: 700; }
+.popout { margin: 10px 0 0; } .pocat { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px 30px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; } .pocat b { text-align: right; font-variant-numeric: tabular-nums; } .pocat small { color: var(--muted); font-size: 12px; }
+.popt { display: grid; grid-template-columns: minmax(0, 1fr) 56px 48px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .popt > span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popt em { font-style: normal; color: var(--muted); } .popt.mine > span { color: var(--core); font-weight: 700; } .popt.cut { border-bottom-color: var(--accent); } .popt.poh { padding: 0 0 4px; }
+.lg2.two { grid-template-columns: 1fr 1fr; }
+@media (min-width: 1000px) { .pogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; } .pocol { min-width: 0; } }
 .c9t{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.c9t th,.c9t td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}.c9t th{font-weight:600;color:var(--muted)}.c9t td i{display:block;font-style:normal;font-size:10px;opacity:.6}
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
@@ -2399,9 +2418,9 @@ document.addEventListener("click", (e) => { const m = document.getElementById("u
 document.getElementById("uimenu").addEventListener("click", (e) => { const b = e.target.closest("[data-ui]"); if (b) { applyUi(b.dataset.ui, true); document.getElementById("uimenu").hidden = true; } });
 applyUi(document.documentElement.dataset.ui || "A", false);
 // 文字裡提到「某某」分頁的「某張卡片」時，變成可以點的連結：切過去並捲到那張卡片
-const TAB_ID = { "本週": "p1", "陣容": "p2", "補強": "p5", "聯盟": "p7" };
+const TAB_ID = { "本週": "p1", "陣容": "p2", "補強": "p5", "季後賽": "p3", "聯盟": "p7" };
 function linkifyGo() {
-  const re = /「(本週|陣容|補強|聯盟)」分頁的「([^」]+)」/g;
+  const re = /「(本週|陣容|補強|季後賽|聯盟)」分頁的「([^」]+)」/g;
   const walker = document.createTreeWalker(document.getElementById("app"), NodeFilter.SHOW_TEXT);
   const hits = []; while (walker.nextNode()) { const n = walker.currentNode; if (re.test(n.nodeValue) && !n.parentElement.closest("a, h2, button, .tabs")) hits.push(n); re.lastIndex = 0; }
   for (const n of hits) {
@@ -3621,6 +3640,80 @@ function betOf(D, ros, f, d, PD) { // { up: 賭中每週, base: 沒中每週, u:
 }
 // ---------- 各隊計分數據總數：ESPN 的 valuesByStat（只算有排進先發、有被計分的數據）----------
 
+// ---------- 季後賽分頁：三輪路線、佈局、各隊季後賽實力、我的球員 ----------
+const PO_TAB = true; // 有季後賽分頁：聯盟卡的「進季後賽」就不重複放
+const poPct = (v) => v >= 0.995 ? ">99%" : v > 0 && v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`;
+function poData(D, A) {
+  const rows = [...A.odds.rows].sort((a, b) => b.w - a.w || b.t.record.overall.pointsFor - a.t.record.overall.pointsFor), me = D.me.id, seed = rows.findIndex((r) => r.t.id === me) + 1;
+  const wk = (t, [, a, b]) => simMid(SIM_MODELS.map(([m]) => simTeam(D, D.rosters[t.id], m, Array.from({ length: b - a + 1 }, (_, i) => a + i), simFA(D, m)).perWeek));
+  // 對戰表固定、不重排種子：1-8 碰 4-5、2-7 碰 3-6。每輪列出可能碰到的隊裡那一輪最強的；對戰已經排定就用真的對手
+  const half = [[1, 8], [4, 5], [2, 7], [3, 6]], g = A.odds.spots === 8 ? half.findIndex((h) => h.includes(seed)) : -1;
+  const sets = g < 0 ? [] : [half[g].filter((s) => s !== seed), half[g ^ 1], g < 2 ? [2, 7, 3, 6] : [1, 8, 4, 5]];
+  const rounds = D.rounds.map((R, i) => {
+    const real = D.lg.schedule.find((x) => x.matchupPeriodId === A.odds.reg + 1 + i && x.home && x.away && [x.home.teamId, x.away.teamId].includes(me));
+    const c = real ? [D.teams.find((t) => t.id === (real.home.teamId === me ? real.away.teamId : real.home.teamId))] : (sets[i] || []).map((s) => rows[s - 1].t);
+    const opp = c.map((t) => ({ t, v: wk(t, R) })).sort((a, b) => b.v - a.v)[0] || null;
+    const day = (p) => { const d = addDays(D.monday, p - D.weekPeriods[0]); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    return { name: R[0].replace(/（.*/, ""), dates: `${day(R[1])}–${day(R[2])}`, opp, real: !!real, only: c.length === 1, my: wk(D.me, R) };
+  });
+  return { seed, first: rows[seed - 1].first, days: D.rounds[0][1] - D.period, rounds };
+}
+function poPlanCard(D) { // 佈局是照 Podcast P 算的，看別隊時不顯示
+  const P = PPLAN; if (D.me.id !== 1 || !P || !P.steps) return "";
+  const end = ((D.lg.settings || {}).tradeSettings || {}).deadlineDate, late = end && Date.now() > end, own = (id) => D.teams.find((t) => D.rosters[t.id].some((x) => x.id === id));
+  const row = (s, bet) => {
+    const o = own(s.id), give = [].concat(s.give || []), done = o && o.id === 1, dead = !done && (s.from ? late || !o || o.id !== s.from || give.some((id) => (own(id) || {}).id !== 1) : !!o);
+    if (dead) return "";
+    const act = s.from ? `${s.giveName} 換 ${s.name}` : s.kind === "ir" ? `${s.name} 放 IR` : `丟 ${s.giveName} 撿 ${s.name}`;
+    const tag = done ? "已完成" : bet ? `高風險${s.back ? `・約 ${s.back} 回` : ""}` : s.from ? `交易${s.offered ? "・等對方回覆" : ""}` : s.kind === "ir" ? "傷兵置放" : "撿人";
+    const sub = s.from ? `${s.team || ""}・${s.them < 0 ? `對方每週少約 ${-s.them}` : "對方也不虧"}` : s.wait && (D.rosters[1].find((x) => x.id === s.wait) || {}).out ? `等 ${s.waitName} 傷好空出 IR` : bet && s.lose ? `沒回來每週少 ${s.lose}` : s.kind === "ir" ? "IR 有空位就能放" : "";
+    // 什麼時候要做：交易看聯盟截止時間，傷兵等 IR 空出來，自由球員隨時會被別隊撿走
+    const tw = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+    const when = done ? "" : s.from ? (end ? `最晚台灣 ${tw(end)}，越早越好` : "越早越好") : s.kind === "ir" ? "IR 一空就放，晚了可能被撿走" : "現在就能撿，晚了可能被撿走";
+    return `<div class="popl"><i><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${s.id}.png&w=120&h=88" alt="" loading="lazy" onerror="this.remove()"></i><div><small class="${bet ? "warn" : "ok"}">${esc(tag)}</small><b>${esc(act)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${when ? `<small class="when">${esc(when)}</small>` : ""}</div><div class="popg"><span>季後<b class="${sgnCls(s.gain)}">${sgn0(s.gain)}</b></span><span>例行<b class="${sgnCls(s.reg || 0)}">${sgn0(s.reg || 0)}</b></span></div></div>`;
+  };
+  const steps = P.steps.map((s) => row(s, false)).join(""), t = new Date(P.updated), old = Date.now() - t > 3 * 864e5;
+  return `<section class="card" id="poPlan"><h2>季後賽佈局 <small>${old ? "資料超過 3 天沒更新" : "每天重算"}，${t.getMonth() + 1}/${t.getDate()} 更新</small></h2>
+    ${steps || '<p class="sub">目前沒有划算的交易或撿人。</p>'}${P.bet ? row(P.bet, true) : ""}
+    ${(P.risk || []).length ? `<div class="porisk"><small>季末可能少打</small><span>${P.risk.map((x) => `<span class="nw">${esc(x.name)}</span>`).join("、")}</span></div>` : ""}
+    <p class="note">數字是換完之後每週多拿幾 分，每天重算一次，跟手機小工具同一份。高風險的是賭他回得來，沒回來就沒有這個分數。</p></section>`;
+}
+// 我的球員季後賽每一輪能拿幾分：每天排最佳先發，排得進去的比賽才算（傷兵從預計回歸日算起，決賽最後一週打折跟模擬一樣）
+function poPlayers(D) {
+  const lastWk = (D.lg.status.finalScoringPeriod || 174) - 6, out = new Map(D.myRoster.map((x) => [x.id, { x, r: D.rounds.map(() => ({ g: 0, s: 0, v: 0 })) }]));
+  const ps = D.myRoster.map((x) => { const mt = mateOf(x, D); return { x, id: x.id, slots: x.slots, back: simBack(x, D), at: (p) => simMid(SIM_MODELS.map(([m]) => { const v = simVal(x, m); return mt && p >= mt.back ? mateAfter(mt, m, v) : v; })) }; });
+  D.rounds.forEach(([, a, b], i) => { for (let p = a; p <= b; p++) {
+    const on = ps.filter((o) => o.x.games.has(p) && p >= o.back).map((o) => { const v = o.at(p); return { id: o.id, slots: o.slots, proj: v * (p >= lastWk ? lastWeekK(v) : 1) }; });
+    on.forEach((o) => { out.get(o.id).r[i].g++; });
+    bestLineup(on, D.seats).forEach((o) => { const c = out.get(o.id).r[i]; c.s++; c.v += o.proj; });
+  } });
+  return [...out.values()].map((o) => Object.assign(o, { g: o.r.reduce((t, c) => t + c.g, 0), s: o.r.reduce((t, c) => t + c.s, 0), v: o.r.reduce((t, c) => t + c.v, 0) })).sort((a, b) => b.v - a.v);
+}
+function poRosterCard(D) {
+  const sn = (x) => { const n = shortN(x.name), w = n.split(" "); return n.length <= 12 || w.length < 2 ? n : `${w[0][0]}. ${w.slice(1).join(" ")}`; };
+  return `<section class="card"><h2>我的球員 <small>季後賽預估幫你拿幾分</small></h2>
+      <div class="popr poh"><span></span><small>第 1 輪</small><small>第 2 輪</small><small>決賽兩週</small><small>合計</small></div>
+      ${poPlayers(D).map((o) => `<div class="popr"><span><span class="pname" data-pid="${o.x.id}">${esc(sn(o.x))}</span>${o.x.out ? " <em>傷</em>" : ""}<small>${o.g} 場${o.s < o.g ? `，排得進 ${o.s} 場` : "都排得進"}</small></span>${o.r.map((c) => `<em>${r0(c.v)}<small>${c.g} 場</small></em>`).join("")}<b>${r0(o.v)}</b></div>`).join("")}
+      <p class="note">每場預估 × 排得進先發的比賽，用現在的陣容每天排最佳先發。同一天太多人比賽、排不進去的場次不算分，所以場數多不一定分數多。傷兵從預計回歸日開始算；決賽最後一週常有人排休，每場 27 分 以上的人打約八折。</p></section>`;
+}
+function playoffPane(D, A) {
+  if (!D.rounds.length || !A.odds) return '<section class="card"><h2>季後賽</h2><p class="sub">ESPN 還沒有季後賽日期。</p></section>';
+  try {
+    const R = poData(D, A), po = Object.fromEntries(A.odds.rows.map((r) => [r.t.id, r.po]));
+    const tm = D.teams.map((t) => ({ t, s: simStrength(D, D.rosters[t.id]) })).sort((a, b) => b.s.po - a.s.po), mx = tm[0].s.po, mn = tm[tm.length - 1].s.po - 120;
+    const tl = (t) => `<span class="tlink" data-tid="${t.id}">${esc(shortTeam(t.name))}</span>`;
+    return `<section class="card pohero"><div class="pok"><div><small>離季後賽</small><b>${R.days > 0 ? `${R.days}<em>天</em>` : "開打"}</b></div><div><small>預估種子</small><b>${R.seed}</b></div><div><small>榜首率</small><b>${poPct(R.first).replace("%", "<em>%</em>")}</b></div></div>
+      <div class="popath">${R.rounds.map((r) => `<div class="pord"><div class="pord1"><b>${r.name}</b><small>${r.dates}</small></div>${r.opp ? `<div><div class="porvs"><small>${r.real ? "對手" : r.only ? "預估對手" : "可能碰到"}</small> ${tl(r.opp.t)}</div><i class="nx2bar"><u style="width:${Math.round(r.my / Math.max(r.my + r.opp.v, 1) * 100)}%"></u></i><div class="pors"><b>${r0(r.my)}</b><span>${r0(r.opp.v)}</span></div></div><b class="${sgnCls(r.my - r.opp.v)}">${sgn0(r.my - r.opp.v)}</b>` : `<div class="pors"><span>預估進不了季後賽</span></div><b></b>`}</div>`).join("")}</div>
+      <p class="note">日期是美東。左邊是你、右邊是對手，都是每週預估幾 分（決賽兩週也換算成一週）。對手照現在的預估戰績排種子推出來，可能碰到不只一隊時，列那一輪最強的。</p></section>
+    <div class="pogrid"><div class="pocol">${poPlanCard(D)}
+    <section class="card"><h2>各隊季後賽實力 <small>每週預估 分</small></h2>
+      <div class="potm poh"><span></span><small></small><small>季後</small><small>例行</small><small>進季後賽</small></div>
+      ${tm.map((o, i) => `<div class="potm${o.t.id === D.me.id ? " mine" : ""}"><span>${i + 1}. ${tl(o.t)}</span><i class="hbar"><u style="width:${Math.round((o.s.po - mn) / Math.max(mx - mn, 1) * 100)}%"></u></i><b>${r0(o.s.po)}</b><em>${r0(o.s.reg)}</em><em>${poPct(po[o.t.id])}</em></div>`).join("")}
+      <p class="note">用 NBA 真實賽程每天排最佳先發，傷兵回歸、IR、決賽最後一週排休都算。前 ${A.odds.spots} 名進季後賽，機率是把剩下的例行賽模擬 4000 次算的。</p></section></div>
+    <div class="pocol">${poRosterCard(D)}</div></div>`;
+  } catch (e) { console.error(e); return '<section class="card"><h2>季後賽</h2><p class="sub">季後賽資料暫時算不出來，等下次更新。</p></section>'; }
+}
+
 // ---------- 聯盟：把「本週得分排名／聯盟總表／各隊計分數據總數」合成一張卡 ----------
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#lgSort button"); if (!b) return; const k = b.dataset.k, box = document.getElementById("lgCards"); if (!box) return; b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); const els = [...box.children].sort((x, y) => Number(y.dataset[k]) - Number(x.dataset[k])); els.forEach((el, i) => { el.style.order = i; el.querySelector(".lgn").textContent = i + 1; }); });
 document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest(".lgt"); if (!t) return; const g = t.nextElementSibling, open = g.hidden; g.hidden = !open; t.setAttribute("aria-expanded", open); t.textContent = t.textContent.replace(/[▼▲]$/, open ? "▲" : "▼"); });
@@ -3632,7 +3725,7 @@ function leagueCard(D, A) {
   const wk = {}; D.teams.forEach((t) => { const now = D.weekScores[t.id] || 0; wk[t.id] = { now, fin: D.catFin && D.catFin[t.id] != null ? D.catFin[t.id] : now + rest(D.rosters[t.id]) }; });
   const byNow = [...D.teams].sort((a, b) => wk[b.id].now - wk[a.id].now), byFin = [...D.teams].sort((a, b) => wk[b.id].fin - wk[a.id].fin);
   const half = Math.floor(D.teams.length / 2), bonus = A.odds && A.odds.bonus;
-  const rows = [...A.odds.rows].sort((a, b) => b.po - a.po || b.w - a.w);
+  const rows = [...A.odds.rows].sort((a, b) => (PO_TAB ? 0 : b.po - a.po) || b.w - a.w);
   const stat = D.teams.filter((t) => t.valuesByStat);
   const best = {}, worst = {};
   for (const [k, , dir] of COLS) { const vals = stat.map((t) => Number(t.valuesByStat[k]) || 0); if (!vals.length) continue; best[k] = dir > 0 ? Math.max(...vals) : Math.min(...vals); worst[k] = dir > 0 ? Math.min(...vals) : Math.max(...vals); }
@@ -3642,9 +3735,9 @@ function leagueCard(D, A) {
     const t = x.t, l = A.league.find((y) => y.t.id === t.id), w = wk[t.id], pf = t.record.overall.pointsFor, pa = t.record.overall.pointsAgainst;
     const fr = byFin.findIndex((q) => q.id === t.id) + 1, nr = byNow.findIndex((q) => q.id === t.id) + 1;
     const cells = COLS.map(([k, lab]) => { const v = t.valuesByStat ? Number(t.valuesByStat[k]) || 0 : null; return v == null ? "" : `<div class="lgs${cl(v, k)}"><small>${lab}</small><b>${r0(v)}</b></div>`; }).join("");
-    return `<div class="lgc${t.id === D.me.id ? " me" : ""}${t.id === D.opp.id ? " opp" : ""}" data-po="${x.po}" data-fin="${w.fin}" data-pow="${l.power}" data-hot="${l.hot}" data-pf="${pf}">
+    return `<div class="lgc${t.id === D.me.id ? " me" : ""}${t.id === D.opp.id ? " opp" : ""}" data-po="${x.po}" data-w="${x.w}" data-fin="${w.fin}" data-pow="${l.power}" data-hot="${l.hot}" data-pf="${pf}">
       <div class="lg1"><span class="lgn">${i + 1}</span><span class="tname tlink" data-tid="${t.id}">${esc(t.name)}</span>${t.id === D.me.id ? '<span class="tag ok">你</span>' : ""}${t.id === D.opp.id ? '<span class="tag bad">本週對手</span>' : ""}<b class="lgrec">${rec(t)}</b></div>
-      <div class="lg2"><div class="lgm"><small>進季後賽</small><b>${pct(x.po)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.po * 100))}%"></u></i></div>
+      <div class="lg2${PO_TAB ? " two" : ""}">${PO_TAB ? "" : `<div class="lgm"><small>進季後賽</small><b>${pct(x.po)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.po * 100))}%"></u></i></div>`}
         <div class="lgm"><small>榜首率</small><b>${pct(x.first)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.first * 100))}%"></u></i></div>
         <div class="lgm"><small>預估戰績</small><b><span class="rec2" role="button" tabindex="0" data-rec="${t.id}">${r0(x.w)}-${r0(x.l)}</span></b></div></div>
       <div class="lg3"><div class="lgw"><small>本週</small><span><b>${r0(w.now)}</b> <em>(${nr})</em> → 預估 <b class="${bonus && fr <= half ? "up" : ""}">${r0(w.fin)}</b> <em>第 ${fr}</em></span></div>
@@ -3653,9 +3746,9 @@ function leagueCard(D, A) {
   }).join("");
   return `<section class="card${nw("stattot")}">
     <h2>聯盟 <small>第 ${D.week} 週・點預估戰績看每週</small></h2>
-    <div class="lgsort" id="lgSort"><span>排序</span><button type="button" class="on" data-k="po">進季後賽</button><button type="button" data-k="fin">本週預估</button></div>
+    <div class="lgsort" id="lgSort"><span>排序</span>${PO_TAB ? '<button type="button" class="on" data-k="w">預估戰績</button>' : '<button type="button" class="on" data-k="po">進季後賽</button>'}<button type="button" data-k="fin">本週預估</button></div>
     <div class="lgcards" id="lgCards">${items}</div>
-    <p class="note">前 ${A.odds.spots} 名進季後賽；預估戰績和機率是把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
+    <p class="note">${PO_TAB ? "進季後賽機率在「季後賽」分頁；預估戰績和榜首率是" : `前 ${A.odds.spots} 名進季後賽；預估戰績和機率是`}把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
   </section>`;
 }
 
@@ -5339,6 +5432,7 @@ function render(D, A) {
     <button role="tab" data-pane="p1">本週</button>
     <button role="tab" data-pane="p2">陣容</button>
     <button role="tab" data-pane="p5">補強</button>
+    ${PO_TAB ? '<button role="tab" data-pane="p3">季後賽</button>' : ""}
     <button role="tab" data-pane="p7">聯盟</button>
     <i class="tabind" aria-hidden="true"></i>
   </nav>
@@ -5380,6 +5474,7 @@ function render(D, A) {
   <div class="rkov" id="p12" hidden><section class="card rkcard"><button class="rkback" id="rkBack" type="button" aria-label="關閉排行榜" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2>球員排行榜 <small>點下面按鈕換排序</small></h2><div id="rankBox"></div></section></div>
 
   <div class="pane" id="p5">${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>
+  <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>
 
   <div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}${movesCard(D, A)}${habitCard(D)}${historyCard(D)}
 
@@ -6313,6 +6408,39 @@ function c9NextCard(D, A) {
     <div class="scroll"><table class="c9t"><tr><th>類別</th><th class="n">你</th><th class="n">對手</th><th class="n">贏的機率</th></tr>
     ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div>
     ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
+}
+
+// ---------- 季後賽 9 類 ----------
+// 平常一週對上某隊各類別的輸贏：算法跟季後賽機率同一套（每人每場平均 × 3.4 場 × 排得進先發的比例）
+function c9WeekMatch(D, a, b) {
+  const wk = (tid) => { const ros = D.rosters[tid].filter((x) => !x.out), k = 3.4 * Math.min(1, D.seats.length / Math.max(1, ros.length)); return [ros.map((x) => Object.assign(Object.create(x), { proj: x.proj * k }))]; };
+  const save = D.week; D.week = -1; // 不算本週已打完的數據
+  try { return catMatch(D, a, b, wk(a), wk(b)); } finally { D.week = save; }
+}
+function c9PlayoffPane(D, A) {
+  const O = A.odds; if (!O || !O.rows.length) return '<section class="card"><h2>季後賽</h2><p class="sub">還算不出季後賽機率，等下次更新。</p></section>';
+  const me = D.me.id, rows = [...O.rows].sort((a, b) => b.w - a.w), seed = rows.findIndex((r) => r.t.id === me) + 1, my = rows[seed - 1], left = Y.poW - D.week, M = {};
+  for (const t of D.teams) if (t.id !== me) M[t.id] = c9WeekMatch(D, me, t.id);
+  // 6 隊：前 2 種子第 1 輪輪空，3-6、4-5 先打；Yahoo 沒給對戰表，先當作不重排種子（1 碰 4-5 贏家、2 碰 3-6 贏家）
+  const sets = O.spots !== 6 || seed > 6 ? null : { 1: [null, [4, 5], [2, 3, 6]], 2: [null, [3, 6], [1, 4, 5]], 3: [[6], [2], [1, 4, 5]], 6: [[3], [2], [1, 4, 5]], 4: [[5], [1], [2, 3, 6]], 5: [[4], [1], [2, 3, 6]] }[seed];
+  const names = ["第 1 輪", "第 2 輪", "決賽"], tl = (t) => `<span class="tlink" data-tid="${t.id}">${esc(shortTeam(t.name))}</span>`;
+  const path = !sets ? `<p class="sub popout">${seed > O.spots ? `照現在的預估是第 ${seed} 名，前 ${O.spots} 名才進季後賽` : "這種隊數的對戰表還沒做"}</p>` : sets.map((q, i) => {
+    const head = `<div class="pord1"><b>${names[i]}</b><small>第 ${Y.poW + i} 週</small></div>`;
+    if (!q) return `<div class="pord">${head}<div class="porvs">前 2 名輪空，直接晉級</div><b></b></div>`;
+    const o = q.map((s) => ({ t: rows[s - 1].t, m: M[rows[s - 1].t.id] })).sort((a, b) => a.m.win - b.m.win)[0];
+    return `<div class="pord">${head}<div><div class="porvs"><small>${q.length > 1 ? "可能碰到" : "預估對手"}</small> ${tl(o.t)}</div><i class="nx2bar"><u style="width:${Math.round(o.m.win * 100)}%"></u></i><div class="pors"><b>${f1(o.m.expW)} 類</b><span>${f1(o.m.expL)} 類</span></div></div><b class="${o.m.win >= 0.5 ? "up" : "down"}">${catPct(o.m.win)}</b></div>`; }).join("");
+  // 每一類對上預估會進季後賽的其他隊，平均贏的機率
+  const riv = rows.slice(0, O.spots).filter((r) => r.t.id !== me), cats = CATM.cats.map((c, i) => ({ c, p: riv.reduce((s, r) => { const x = M[r.t.id].rows[i]; return s + x.pw + x.pt / 2; }, 0) / Math.max(1, riv.length) })).sort((a, b) => b.p - a.p);
+  return `<section class="card pohero"><div class="pok"><div><small>離季後賽</small><b>${left > 0 ? `${left}<em>週</em>` : "開打"}</b></div><div><small>預估種子</small><b>${seed}</b></div><div><small>進季後賽</small><b>${poPct(my.po).replace("%", "<em>%</em>")}</b></div></div>
+      <div class="popath">${path}</div>
+      <p class="note">右邊是照現在陣容、打一般一週的勝率，下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。</p></section>
+    <div class="pogrid"><div class="pocol"><section class="card"><h2>季後賽每一類 <small>對其他 ${riv.length} 隊平均</small></h2>
+      ${cats.map(({ c, p }) => { const [cl, tg] = catTag(p); return `<div class="pocat"><span>${esc(c.zh)}</span><i class="hbar"><u style="width:${Math.max(3, Math.round(p * 100))}%"></u></i><b class="${cl}">${catPct(p)}</b><small>${tg}</small></div>`; }).join("")}
+      <p class="note">對上預估會進季後賽的其他隊，這一類平均贏的機率。拉鋸的類別最值得補強。</p></section></div>
+    <div class="pocol"><section class="card"><h2>各隊進季後賽機率 <small>前 ${O.spots} 名進</small></h2>
+      <div class="popt poh"><span></span><small>進季後賽</small><small>你贏他</small></div>
+      ${rows.map((r, i) => `<div class="popt${r.t.id === me ? " mine" : ""}${i === O.spots - 1 ? " cut" : ""}"><span>${i + 1}. ${tl(r.t)}</span><b>${poPct(r.po)}</b><em>${r.t.id === me ? "你" : catPct(M[r.t.id].win)}</em></div>`).join("")}
+      <p class="note">照預估戰績排，橘線以上進季後賽。機率是把剩下的例行賽逐類別模擬 4000 次；你贏他是打一般一週的勝率。</p></section></div></div>`;
 }
 
 // ---------- 聯盟 9 類排名 ----------
