@@ -184,12 +184,7 @@ async function get(url, filter) {
 
 // ---------- 本週對戰：逐類別 ----------
 const overP = (x, p) => { const g = (TEAM_GAME[x.proTeamId] || {})[p]; return !!g && (g.statsOfficial || Date.now() >= g.date + 3.5 * 3600000); };
-// 那天能上場的人：傷兵從預計回歸日起算進來（標 OUT 的人今天一定不算）；IL 的人回來會佔名額，超過就先丟價值最低的
-function yCanPlay(D, ros, p) {
-  const back = (x) => (x.out ? Math.max(simBack(x, D), D.period + 1) : 0), a = ros.filter((x) => p >= back(x)), room = simCap(D) - Math.max(0, ros.length - a.length - simIrCap(D));
-  return a.length > room ? [...a].sort((x, y) => y.val - x.val).slice(0, room) : a;
-}
-const playingOn = (D, ros, p) => bestLineup(yCanPlay(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
+const playingOn = (D, ros, p) => bestLineup(canPlayOn(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
 const pCat = (o) => { let b = o; while (!Object.prototype.hasOwnProperty.call(b, "name") && Object.getPrototypeOf(b)) b = Object.getPrototypeOf(b);
   const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: o.out ? null : s._cat15, f }; }; // 傷兵只看今年：他們的近 15 天 ESPN 有時給舊的、有時沒有，勝率會跳來跳去
 let CUR_E = {}; // ESPN 球員 id → 換算過的 ESPN 球員資料（有 _cat）
