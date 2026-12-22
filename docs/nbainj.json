@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T11:11:55.073Z",
- "file": "Injury-Report_2026-12-22_06_00AM.pdf",
- "report": "12/22/26 06:00 AM",
+ "updated": "2026-12-22T19:13:18.720Z",
+ "file": "Injury-Report_2026-12-22_02_00PM.pdf",
+ "report": "12/22/26 02:00 PM",
  "items": {
   "scottie barnes": [
    {
@@ -103,6 +103,16 @@
     "tm": "Washington Wizards"
    }
   ],
+  "john collins": [
+   {
+    "n": "John Collins",
+    "st": "Questionable",
+    "why": "Right Hamstring Tightness / Soreness",
+    "gd": "2026-12-22",
+    "mu": "DET@OKC",
+    "tm": "Detroit Pistons"
+   }
+  ],
   "cade cunningham": [
    {
     "n": "Cade Cunningham",
@@ -147,7 +157,7 @@
    {
     "n": "Taurean Prince",
     "st": "Out",
-    "why": "Right Knee",
+    "why": "Right Knee Arthroscopy",
     "gd": "2026-12-22",
     "mu": "DET@OKC",
     "tm": "Detroit Pistons"
@@ -307,7 +317,7 @@
    {
     "n": "P.J. Washington",
     "st": "Out",
-    "why": "Left Fourth Finger Sprain",
+    "why": "Left Fourth Finger",
     "gd": "2026-12-22",
     "mu": "DAL@GSW",
     "tm": "Dallas Mavericks"
@@ -317,7 +327,7 @@
    {
     "n": "Jimmy Butler III",
     "st": "Out",
-    "why": "Right ACL Repair /",
+    "why": "Right ACL Repair / Surgery",
     "gd": "2026-12-22",
     "mu": "DAL@GSW",
     "tm": "Golden State Warriors"
