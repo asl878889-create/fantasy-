@@ -92,6 +92,7 @@ function officialReport() {
   const file = process.env.NBAINJ_FILE || path.resolve(__dirname, "../docs/nbainj.json");
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { return null; }
 }
+const OFF_K = { Doubtful: 0.1, Questionable: 0.6, Probable: 0.95, Available: 1 }; // 官方分級的出賽折扣，跟網站的 PLAY_NBA 一樣
 // 球員在某個美國比賽日（YYYY-MM-DD）的官方狀態
 function officialStatus(rep, name, gameMs) {
   if (!rep || !gameMs) return null;
@@ -117,8 +118,9 @@ async function siteProj(league, teamId) {
     const { chromium } = require("playwright");
     browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
     const page = await browser.newPage();
-    const adv = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, "../docs/adv.json"), "utf8")); } catch (e) { return null; } })();
-    await page.addInitScript((a) => { window.__NOAUTH = true; if (a) window.__ADV = a; }, adv);
+    const inj = { __NBAINJ: officialReport() }; // 網頁用 file:// 打開讀不到資料檔，先塞進去，數字才會跟網站一樣（出賽機率要官方傷病報告、對手強弱要進階數據）
+    for (const [k, f] of Object.entries({ __ADV: "adv.json", __EPM: "epm.json", __PBP: "pbp.json", __WOWY: "wowy.json", __B2B: "b2b.json", __INJN: "injnews.json" })) { try { inj[k] = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../docs/" + f), "utf8")); } catch (e) { /* 沒有這個檔就略過 */ } }
+    await page.addInitScript((a) => { window.__NOAUTH = true; for (const k of Object.keys(a)) if (a[k]) window[k] = a[k]; }, inj);
     await page.goto("file://" + path.resolve(__dirname, "../docs/index.html") + `?team=${teamId}`);
     await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && document.querySelector(".tabs"), null, { timeout: 120000 });
     const r = await page.evaluate(() => {
@@ -206,7 +208,7 @@ async function addsLeft(L, st, teamId, period) {
 async function bestFreeAgent(L, period, start, now, rep, site, roster, posLimits) {
   const filter = { players: { filterStatus: { value: ["FREEAGENT"] }, sortPercOwned: { sortPriority: 1, sortAsc: false }, limit: 250 } };
   const d = await get(`${L}?scoringPeriodId=${period}&view=kona_player_info`, { "X-Fantasy-Filter": JSON.stringify(filter) });
-  const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 };
+  const AVAIL = { DAY_TO_DAY: 0.65, QUESTIONABLE: 0.6, DOUBTFUL: 0.1 };
   const posCount = (pos) => roster.filter((x) => x.pos === pos).length;
   const c = [];
   for (const e of d.players || []) {
@@ -219,7 +221,7 @@ async function bestFreeAgent(L, period, start, now, rep, site, roster, posLimits
     const lim = posLimits[p.defaultPositionId];
     if (lim != null && lim > 0 && posCount(p.defaultPositionId) >= lim) continue;
     let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
-    if (off === "Doubtful") proj *= 0.6;
+    if (!(site && site.proj.has(p.id)) && OFF_K[off] != null) proj = seasonAvg(p) * OFF_K[off]; // 網站的預估已經看過官方報告，不重複打折
     if (!(proj > 0)) continue;
     c.push({ id: p.id, name: p.fullName, pos: p.defaultPositionId, slot: BENCH, orig: BENCH, elig: p.eligibleSlots, proj, value: proj,
       locked: false, game, injury: p.injuryStatus, official: off, out: false, why: "", fa: true, src: site && site.proj.has(p.id) ? "網站每場預估" : "ESPN 今年平均" });
@@ -250,7 +252,7 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
   // 名單變動（移進/移出 IR、撿人）的鎖定：FIRSTGAME_SCORINGPERIOD 的聯盟，當天第一場開打後送出的都會算到隔天
   const firstGameRoster = rs.rosterLocktimeType === "FIRSTGAME_SCORINGPERIOD";
   const rosterLocked = firstGameRoster && isFinite(first) && first <= now;
-  const AVAIL = { DAY_TO_DAY: 0.9, QUESTIONABLE: 0.85, DOUBTFUL: 0.6 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
+  const AVAIL = { DAY_TO_DAY: 0.65, QUESTIONABLE: 0.6, DOUBTFUL: 0.1 }; // 跟網站一樣的出賽機率打折（網站打不開時用）
 
   const players = t.roster.entries.map((e) => {
     const pe = e.playerPoolEntry, p = pe.player;
@@ -261,7 +263,7 @@ async function team(league, teamId, rep, ahead = 0, site0 = null) {
     const off = officialStatus(rep, p.fullName, game);
     const espnOut = ["OUT", "SUSPENSION"].includes(p.injuryStatus);
     let proj = site && site.proj.has(p.id) ? site.proj.get(p.id) : seasonAvg(p) * (AVAIL[p.injuryStatus] || 1);
-    if (off === "Doubtful") proj *= 0.6; // 官方報告「可能缺陣」，跟網站的 DOUBTFUL 同樣打折
+    if (!(site && site.proj.has(p.id)) && OFF_K[off] != null) proj = seasonAvg(p) * OFF_K[off]; // 網站的預估已經看過官方報告，不重複打折
     const x = {
       id: p.id, name: p.fullName, pos: p.defaultPositionId, slot: e.lineupSlotId, orig: e.lineupSlotId, elig: p.eligibleSlots, proj,
       locked: dayLocked || !!pe.lineupLocked || (game != null && game <= now), game, injury: p.injuryStatus, official: off,
