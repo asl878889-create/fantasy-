@@ -949,6 +949,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .popl { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .popl > i { width: 56px; height: 52px; overflow: hidden; border-radius: 10px; background: var(--bg); display: grid; place-items: end center; } .popl img { height: 48px; }
 .popl > div { min-width: 0; } .popl small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popl small.ok { color: var(--ok); font-weight: 700; } .popl small.when { color: var(--ink); } .popl small.warn { color: var(--warn); font-weight: 700; } .popl > div > b { font-size: 16px; white-space: nowrap; }
 .popg { display: grid; text-align: right; font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; } .popg b { font-size: 16px; margin-left: 3px; } .popg span + span b { font-size: 13px; }
+.popl .wr { white-space: normal; } .ponx h3 { margin: 16px 0 0; font-size: 15px; } .pocase { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 56px 56px; gap: 3px 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; } .pocase small { font-size: 12px; } .popl > .pocase > b { font-size: 14px; } .pocase > :not(:nth-child(3n+1)) { text-align: right; } .pocase em { font-style: normal; color: var(--muted); } .pohold { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .porisk { display: flex; gap: 12px; align-items: baseline; padding-top: 11px; font-size: 14px; } .porisk small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 .potm, .popr { display: grid; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .potm:last-of-type, .popr:last-of-type { border-bottom: 0; }
 .potm { grid-template-columns: minmax(0, 1fr) 30px 40px 38px 52px; } .popr { grid-template-columns: minmax(0, 1fr) 44px 44px 52px 44px; gap: 6px; }
@@ -3682,26 +3683,38 @@ function poData(D, A) {
 }
 // 冠軍機率：排程每天算好放在佈局那份資料裡（playoff_plan.js 的 titleOdds），網站只負責顯示；{ 隊伍id: [過第 1 輪, 進決賽, 奪冠] }，超過 3 天沒更新就不顯示
 const poTitle = () => { const P = PPLAN, T = P && P.title; return T && T.t && Date.now() - Date.parse(P.updated) <= 3 * 864e5 ? T.t : null; };
-function poPlanCard(D) { // 佈局是照 Podcast P 算的，看別隊時不顯示
-  const P = PPLAN; if (D.me.id !== 1 || !P || !P.steps) return "";
+// 時機還沒到、之後要談的交易（playoff-plan.json 的 watch）：什麼時候提、換了多幾分，和順利、出事時「不換」「換了」的奪冠機率
+function poWatch(D, P) {
+  const all = new Map(Object.values(D.rosters).flat().map((x) => [x.id, x])), in1 = (tid, l) => l.every((id) => D.rosters[tid].some((x) => x.id === id)), end = ((D.lg.settings || {}).tradeSettings || {}).deadlineDate;
+  const list = (P.watch || []).filter((w) => !(end && Date.now() > end) && in1(1, w.give) && in1(w.from, w.get)), h = P.hold && in1(1, [P.hold.id]) && all.get(P.hold.id).out ? P.hold.text : "";
+  if (!list.length && !h) return "";
+  return `<div class="ponx"><h3>之後再談</h3>${list.map((w) => {
+    const x = all.get(w.id), nm = esc(shortN(x.name)), k = w.wait || {}, n = Math.max(0, (x.gp || 0) - (k.gp0 || 0)), l15 = x.last15 == null ? null : r0(x.last15);
+    const ok = k.type === "back" ? !x.out && n >= k.games : l15 != null && !x.out && l15 >= k.at;
+    const when = ok ? "條件到了，可以提了" : k.type === "back" ? `等 ${nm} 復出打 ${k.games} 場再提${n ? `，已打 ${n} 場` : x.out ? "，現在還沒復出" : ""}` : `等 ${nm} 近 15 天平均到 ${k.at} 再提${l15 == null ? "" : `，現在 ${l15}`}`;
+    return `<div class="popl"><i><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${w.id}.png&w=120&h=88" alt="" loading="lazy" onerror="this.remove()"></i><div><b class="wr">${esc(w.giveName)} 換 ${esc(w.name)}</b><small>${esc(shortTeam(w.team))}</small><small>對方季後每週 ${sgn0(w.them[1])}</small><small class="${ok ? "ok" : "when"} wr">${when}</small></div><div class="popg"><span>季後<b class="${sgnCls(w.gain)}">${sgn0(w.gain)}</b></span><span>例行<b class="${sgnCls(w.reg)}">${sgn0(w.reg)}</b></span></div>
+      <div class="pocase"><small>奪冠機率</small><small>不換</small><small>換了</small>${w.cases.map((c) => `<span>${esc(c.n)}</span><em>${poPct(c.t[0])}</em><b class="${c.t[1] - c.t[0] >= 0.01 ? "up" : c.t[1] - c.t[0] <= -0.01 ? "down" : ""}">${poPct(c.t[1])}</b>`).join("")}</div></div>`; }).join("")}${h ? `<p class="pohold">${esc(h)}</p>` : ""}</div>`;
+}
+function poPlanCard(D) { // 佈局每天照 Podcast P 算；other 裡有算的隊（aespa）只給管理員看，用朋友密碼進來的人看不到
+  const me = D.me.id, P = me === 1 ? PPLAN : PPLAN && AUTHED && AUTHED.role === "admin" ? (PPLAN.other || {})[me] : null; if (!P || !P.steps) return "";
   const end = ((D.lg.settings || {}).tradeSettings || {}).deadlineDate, late = end && Date.now() > end, own = (id) => D.teams.find((t) => D.rosters[t.id].some((x) => x.id === id));
   const row = (s, bet) => {
-    const o = own(s.id), give = [].concat(s.give || []), done = o && o.id === 1, dead = !done && (s.from ? late || !o || o.id !== s.from || give.some((id) => (own(id) || {}).id !== 1) : !!o);
+    const o = own(s.id), give = [].concat(s.give || []), done = o && o.id === me, dead = !done && (s.from ? late || !o || o.id !== s.from || give.some((id) => (own(id) || {}).id !== me) : !!o);
     if (dead) return "";
     const act = s.from ? `${s.giveName} 換 ${s.name}` : s.kind === "ir" ? `${s.name} 放 IR` : `丟 ${s.giveName} 撿 ${s.name}`;
     const tag = done ? "已完成" : bet ? `高風險${s.back ? `・約 ${s.back} 回` : ""}` : s.from ? `交易${s.offered ? "・等對方回覆" : ""}` : s.kind === "ir" ? "傷兵置放" : "撿人";
-    const sub = s.from ? `${s.team || ""}・${s.them < 0 ? `對方每週少約 ${-s.them}` : "對方也不虧"}` : s.wait && (D.rosters[1].find((x) => x.id === s.wait) || {}).out ? `等 ${s.waitName} 傷好空出 IR` : bet && s.lose ? `沒回來每週少 ${s.lose}` : s.kind === "ir" ? "IR 有空位就能放" : "";
+    const sub = s.from ? `${s.team || ""}・${s.them < 0 ? `對方每週少約 ${-s.them}` : "對方也不虧"}` : s.wait && (D.rosters[me].find((x) => x.id === s.wait) || {}).out ? `等 ${s.waitName} 傷好空出 IR` : bet && s.lose ? `沒回來每週少 ${s.lose}` : s.kind === "ir" ? "IR 有空位就能放" : "";
     // 什麼時候要做：交易看聯盟截止時間，傷兵等 IR 空出來，自由球員隨時會被別隊撿走
     const tw = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
     const when = done ? "" : s.from ? (end ? `最晚台灣 ${tw(end)}，越早越好` : "越早越好") : s.kind === "ir" ? "IR 一空就放，晚了可能被撿走" : "現在就能撿，晚了可能被撿走";
-    const T = poTitle(), t0 = T && T[1] ? T[1][2] : null, cup = !done && t0 != null && s.title != null ? `<div class="pocup">奪冠機率 ${poPct(t0)} → <b class="${s.title - t0 >= 0.01 ? "up" : s.title - t0 <= -0.01 ? "down" : ""}">${poPct(s.title)}</b>${bet ? "（賭中的話）" : ""}</div>` : ""; // 差不到 1% 就不上色
+    const T = poTitle(), t0 = T && T[me] ? T[me][2] : null, cup = !done && t0 != null && s.title != null ? `<div class="pocup">奪冠機率 ${poPct(t0)} → <b class="${s.title - t0 >= 0.01 ? "up" : s.title - t0 <= -0.01 ? "down" : ""}">${poPct(s.title)}</b>${bet ? "（賭中的話）" : ""}</div>` : ""; // 差不到 1% 就不上色
     return `<div class="popl"><i><img src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${s.id}.png&w=120&h=88" alt="" loading="lazy" onerror="this.remove()"></i><div><small class="${bet ? "warn" : "ok"}">${esc(tag)}</small><b>${esc(act)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${when ? `<small class="when">${esc(when)}</small>` : ""}</div><div class="popg"><span>季後<b class="${sgnCls(s.gain)}">${sgn0(s.gain)}</b></span><span>例行<b class="${sgnCls(s.reg || 0)}">${sgn0(s.reg || 0)}</b></span></div>${cup}</div>`;
   };
   const steps = P.steps.map((s) => row(s, false)).join(""), t = new Date(P.updated), old = Date.now() - t > 3 * 864e5;
   return `<section class="card" id="poPlan"><h2>季後賽佈局 <small>${old ? "資料超過 3 天沒更新" : "每天重算"}，${t.getMonth() + 1}/${t.getDate()} 更新</small></h2>
-    ${steps || '<p class="sub">目前沒有划算的交易或撿人。</p>'}${P.bet ? row(P.bet, true) : ""}
+    ${steps || '<p class="sub">目前沒有現在就該做的交易或撿人。</p>'}${P.bet ? row(P.bet, true) : ""}${me === 1 ? poWatch(D, P) : ""}
     ${(P.risk || []).length ? `<div class="porisk"><small>季末可能少打</small><span>${P.risk.map((x) => `<span class="nw">${esc(x.name)}</span>`).join("、")}</span></div>` : ""}
-    <p class="note">數字是換完之後每週多拿幾 分，每天重算一次，跟手機小工具同一份。奪冠機率是只做那一筆之後的，差 1、2% 就當差不多。高風險的是賭他回得來，沒回來就沒有這個分數。</p></section>`;
+    <p class="note">數字是換完之後每週多拿幾 分，每天重算一次${me === 1 ? "，跟手機小工具同一份" : `，站在 ${esc(shortTeam(D.me.name))} 的立場算，只有你看得到`}。奪冠機率是只做那一筆之後的，差 1、2% 就當差不多。高風險的是賭他回得來，沒回來就沒有這個分數。${me === 1 && (P.watch || []).length ? "「之後再談」每種狀況都把不換和換了各算一次，紅字代表換了反而更差。" : ""}</p></section>`;
 }
 // 我的球員季後賽每一輪能拿幾分：每天排最佳先發，排得進去的比賽才算（傷兵從預計回歸日算起，決賽最後一週打折跟模擬一樣）
 function poPlayers(D) {

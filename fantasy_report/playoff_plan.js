@@ -24,6 +24,8 @@
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const DRY = process.argv.includes("--dry");
+const OTHERS = [11]; // 也用對方立場算一份佈局的隊（11 = aespa，奪冠最大對手），寫進 playoff-plan.json 的 other，網站只給管理員看
+// 時機還沒到、想之後再談的交易：playoff-plan.json 的 watch（[{ id 主角, from, give, get, wait, cases }]）。wait：{ type: "back", games, gp0 } 等他復出打幾場，或 { type: "form", at } 等近 15 天平均到幾分；cases：{ n 名稱, out 整季不回的人, fix { id: 每場幾分 } }。hold { id, text }：那個人還在傷時顯示的提醒
 const DOCS = path.resolve(__dirname, "../docs"), FILE = path.join(DOCS, "playoff-plan.json"), ART = path.join(DOCS, "widget");
 const readJ = (f) => { try { return JSON.parse(fs.readFileSync(path.join(DOCS, f), "utf8")); } catch (e) { return null; } };
 const DATA = { __ADV: "adv.json", __EPM: "epm.json", __INJN: "injnews.json", __NBAINJ: "nbainj.json", __PBP: "pbp.json", __WOWY: "wowy.json", __PLOG: "pbplog.json", __ASSIST: "assist.json", __BRK: "breakout.json", __B2B: "b2b.json", __RKS: "rookies.json", __HIST: "history.json" };
@@ -168,6 +170,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const bet = bets.filter((b) => !b.give.some((g) => used.has(g)) && !used.has(b.id)).map((b) => Object.assign(b, { back: b.back || dateOf(P.get(b.id)), lose: b.give.length ? R(poVal(P.get(b.give[0]))) : 0 })).sort((a, b) => ev(b) - ev(a)).find((b) => ev(b) > 0) || null;
   if (bet && bet.kind === "ir" && wait) { bet.wait = wait.id; bet.waitName = last(wait); }
   // 冠軍機率：{ t: { 隊伍id: [打進第 2 輪, 打進決賽, 奪冠] } }；每一步和賭的那筆寫 title＝做完之後我的奪冠機率
+  let cupOf = null; // (各隊名單) => 每隊每輪過關機率，觀察中的交易也用這個算
   function titleOdds(steps, bet) {
     const S = D.lg.settings.scheduleSettings, ids = D.teams.map((t) => t.id), regW = S.matchupPeriodCount;
     if (S.playoffTeamCount !== 8 || D.rounds.length !== 3) return null; // 對戰表是照 8 隊三輪寫的，聯盟改制要重寫
@@ -190,6 +193,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
       for (const id of ids) cup[id] = cup[id].map((c) => Math.round((c / n) * 1000) / 1000);
       return cup;
     };
+    cupOf = run;
     const base = run(D.rosters);
     for (const s of steps.concat(bet || [])) {
       const x = hurtFA.get(s.id) || P.get(s.id), g = (s.give || []).map((i) => P.get(i)), rs = Object.assign({}, D.rosters); if (!x) continue;
@@ -205,7 +209,25 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const title = titleOdds(steps, bet);
   const own = simTrim(D, ros).r, off = Math.max(...SIM_MODELS.map(([m]) => Math.abs(daily(own, m, CAP).reduce((n, d) => n + d.t, 0) / WK - simTeam(D, own, m, W.po, simFA(D, m)).perWeek))); // daily 要跟網站的 simTeam 一致，網站改了這裡沒跟上時看得出來
   if (off > 1) console.log(`每日先發跟網站模擬差 ${off.toFixed(1)}`);
-  return { steps, bet, risk, title, debug: { trades: trades.sort((a, b) => b.score - a.score).slice(0, 14), picks: picks.sort((a, b) => b.score - a.score).slice(0, 5), stash, bets: bets.sort((a, b) => b.gain - a.gain).slice(0, 5) } };
+  // 時機還沒到的交易（playoff-plan.json 的 watch）：每天重算每週差多少，和順利、出事時的奪冠機率。成交了或人換隊就移掉
+  const watch = [], back0 = simBack;
+  for (const w of prev.watch || []) {
+    const g = w.give.map((i) => P.get(i)), h = w.get.map((i) => P.get(i)), them = D.rosters[w.from] || [];
+    if (over || !cupOf || g.some((y) => !ros.includes(y)) || h.some((y) => !them.includes(y))) continue;
+    const mine = ros.filter((y) => !g.includes(y)).concat(h), his = them.filter((y) => !h.includes(y)).concat(g), wk = (l, k) => mid(Object.fromEntries(SIM_MODELS.map(([m]) => [m, { v: simTeam(D, l, m, W[k], simFA(D, m)).perWeek }])), "v");
+    const T = (l) => simTrim(D, l).r, a = T(ros), b = T(mine), c = T(them), d = T(his);
+    const o = { ...w, name: h.map(last).join("＋"), giveName: g.map(last).join("＋"), team: D.teams.find((t) => t.id === w.from).name, gain: R(poStream(b) - poStream(a)), reg: R(wk(b, "reg") - wk(a, "reg")), them: [R(wk(d, "reg") - wk(c, "reg")), R(wk(d, "po") - wk(c, "po"))] };
+    o.cases = w.cases.map((q) => { // 每種狀況「不換」和「換了」都重算，才比得起來
+      const out = new Set(q.out || []), fix = Object.entries(q.fix || {}).map(([i, v]) => [P.get(+i), v]).filter(([y]) => y), had = fix.map(([y]) => y.__fix);
+      try {
+        simBack = (x, dd) => (out.has(x.id) ? 999 : back0(x, dd)); fix.forEach(([y, v]) => { y.__fix = v; }); SIMC.clear();
+        const t0 = cupOf(D.rosters)[me][2], t1 = cupOf(Object.assign({}, D.rosters, { [me]: T(mine), [w.from]: T(his) }))[me][2];
+        return { ...q, t: [t0, t1] };
+      } finally { simBack = back0; fix.forEach(([y], i) => { if (had[i] == null) delete y.__fix; else y.__fix = had[i]; }); SIMC.clear(); }
+    });
+    watch.push(o);
+  }
+  return { steps, bet, risk, title, watch, debug: { trades: trades.sort((a, b) => b.score - a.score).slice(0, 14), picks: picks.sort((a, b) => b.score - a.score).slice(0, 5), stash, bets: bets.sort((a, b) => b.gain - a.gain).slice(0, 5) } };
 }
 
 // ---------- 街頭主題的圖：黑白網點人像、大窄字名字 ----------
@@ -247,26 +269,39 @@ async function art(browser, list) {
 }
 
 (async () => {
-  const prev = readJ("playoff-plan.json") || {}, browser = await chromium.launch(), page = await browser.newPage();
-  page.on("console", (m) => { if (/^(IR 候選|每日先發)/.test(m.text())) console.error(m.text()); });
+  const prev = readJ("playoff-plan.json") || {}, browser = await chromium.launch();
   const inj = {}; for (const [k, f] of Object.entries(DATA)) { const v = readJ(f); if (v) inj[k] = v; }
-  await page.addInitScript((d) => { window.__NOAUTH = true; window.__TNOTES = {}; window.__PICKN = {}; for (const [k, v] of Object.entries(d)) window[k] = v; }, inj);
-  await page.goto("file://" + path.join(DOCS, "index.html"));
-  await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && CUR.A && window.pickFacts, null, { timeout: 180000 });
-  await page.waitForTimeout(6000); // 等傷病、逐場數據進來
+  const open = async (team) => {
+    const page = await browser.newPage(); page.on("console", (m) => { if (/^(IR 候選|每日先發)/.test(m.text())) console.error(m.text()); });
+    await page.addInitScript((d) => { window.__NOAUTH = true; window.__TNOTES = {}; window.__PICKN = {}; for (const [k, v] of Object.entries(d)) window[k] = v; }, inj);
+    await page.goto("file://" + path.join(DOCS, "index.html") + "?team=" + team);
+    await page.waitForFunction((t) => typeof CUR !== "undefined" && CUR && CUR.A && CUR.me.id === t && window.pickFacts, team, { timeout: 180000 });
+    await page.waitForTimeout(6000); // 等傷病、逐場數據進來
+    return page;
+  };
   const arch = (f) => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, "../archive/2027/" + f), "utf8")); } catch (e) { return {}; } }; // 選秀順位和沒成的提案，讀整季存檔
   const moves = arch("moves.json").items || [], at = Date.now();
   const failed = moves.filter((m) => m.type === "TRADE_PROPOSAL" && at - m.at < 60 * 864e5).map((m) => { const o = m.items.filter((i) => i[0] === "TRADE"), get = o.filter((i) => i[3] === m.t); return { give: o.filter((i) => i[2] === m.t).map((i) => i[1]), get: get.map((i) => i[1]), from: get.length ? get[0][2] : 0 }; }).filter((o) => o.give.length && o.from);
   prev.offered = (prev.offered || []).filter((o) => at - Date.parse(o.at) < 14 * 864e5); prev.refused = (prev.refused || []).filter((o) => o.never || at - Date.parse(o.at) < 60 * 864e5);
   for (const o of prev.offered.slice()) if (o.from && moves.some((m) => m.type === "TRADE_DECLINE" && m.t === o.from && m.at > Date.parse(o.at))) { prev.offered.splice(prev.offered.indexOf(o), 1); prev.refused.push(Object.assign({}, o, { at: new Date().toISOString() })); console.log("對方拒絕了，移出等待中的提案"); }
-  const r = await page.evaluate(compute, { prev, failed, picks0: (arch("league.json").draft || []).map((d) => [d.id, d.n]) });
-  if (DRY) { console.log(JSON.stringify(r, null, 1)); await browser.close(); return; }
-  for (const s of r.steps.concat(r.bet || [])) { delete s.score; delete s.full; delete s.face; }
+  const picks0 = (arch("league.json").draft || []).map((d) => [d.id, d.n]), slim = (r) => { for (const s of r.steps.concat(r.bet || [])) { delete s.score; delete s.full; delete s.face; } return r; }, brief = (l) => l.map((x) => ({ id: x.id, name: x.name }));
+  const other = {}, never = (prev.refused || []).filter((o) => o.never), old1 = prev.other || {};
+  // 別隊的那幾份各開一頁同時算；算不出來就沿用昨天的（各自有更新時間，太舊網站會標）
+  const rest = Promise.all(OTHERS.map(async (id) => {
+    try {
+      const o = slim(await (await open(id)).evaluate(compute, { prev: { steps: (old1[id] || {}).steps, refused: never }, failed, picks0 }));
+      other[id] = { updated: new Date().toISOString(), steps: o.steps, bet: o.bet, risk: brief(o.risk) };
+    } catch (e) { console.log(`隊伍 ${id} 的佈局沒算成：` + e.message.split("\n")[0]); if (old1[id]) other[id] = old1[id]; }
+  }));
+  const page = await open(1), r = await page.evaluate(compute, { prev, failed, picks0 });
+  await rest;
+  if (DRY) { console.log(JSON.stringify({ ...r, other }, null, 1)); await browser.close(); return; }
+  slim(r);
   await art(browser, r.steps).catch((e) => console.log("圖沒畫成：" + e.message));
   await browser.close();
   // 冠軍機率每天記一筆（美東比賽日），網站拿來跟前幾天比；最多留 150 天
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 3 * 3600000)), old = prev.title || {}, hist = (old.hist || []).filter((h) => h[0] !== day);
   const title = r.title ? Object.assign(r.title, { hist: hist.concat([[day, r.title.t[1][2]]]).slice(-150) }) : null;
-  fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), title, steps: r.steps, bet: r.bet, risk: r.risk.map((x) => ({ id: x.id, name: x.name })), offered: prev.offered, refused: prev.refused }, null, 1) + "\n");
+  fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), title, steps: r.steps, bet: r.bet, risk: brief(r.risk), other, hold: prev.hold, watch: r.watch, offered: prev.offered, refused: prev.refused }, null, 1) + "\n");
   console.log("季後賽佈局：" + (r.steps.map((s) => `${s.name} +${s.gain}`).join("、") || "沒有值得做的") + (r.bet ? `；可賭 ${r.bet.name} +${r.bet.gain}` : ""));
 })().catch((e) => { console.error(e); process.exit(1); });
