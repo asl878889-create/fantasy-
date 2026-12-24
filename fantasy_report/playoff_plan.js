@@ -19,7 +19,7 @@
 //     另外每隊有一個整個季後賽都一樣的偏差 6%：三個月後的陣容、傷兵、狀態跟現在不同（本季前 9 週，隔三到五週的差比隔一兩週多出約 6～7%，樣本少，是抓個大概）
 //     交易前後用同一組亂數，差別只來自換人；對方換到的人也算進去
 //   季末可能少打：年紀、去年和今年缺賽多寡估的，只看季後賽淨貢獻 8 以上的人；不看球隊戰績（三月才看得出來）
-// 我已經提出的交易（ESPN 不登入看不到等待中的提案，要手動加）：寫進 docs/playoff-plan.json 的 offered（[{ give, get, from, at }]，球員 id 和對方隊伍 id），14 天內小工具會顯示「等對方回覆」；存檔裡看到那一隊之後有按拒絕，就移到 refused，60 天內不再建議。沒讀到的話手動移
+// 我已經提出的交易（ESPN 不登入看不到等待中的提案，要手動加）：寫進 docs/playoff-plan.json 的 offered（[{ give, get, from, at }]，球員 id 和對方隊伍 id），14 天內小工具會顯示「等對方回覆」；存檔裡看到那一隊之後有按拒絕，就移到 refused，60 天內不再建議。沒讀到的話手動移。對方說是非賣品就加 never: true，那位球員整季都不再建議
 // 街頭主題用的網點人像和名字圖存在 docs/widget/，沒有才畫；畫不出來小工具會改用一般照片，不影響資料
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
@@ -90,7 +90,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   const dateOf = (x) => { const r = simReturn(x, D); if (!r || r.days > 300) return null; const t = addDays(D.today, r.days); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
 
   for (const o of failed) { const g = o.give.map((i) => P.get(i)), top = g.some((y) => !y) ? null : Math.max(...g.map(offer)); if (top != null) for (const i of o.get) if (D.rosters[o.from].some((y) => y.id === i)) floor.set(i, Math.max(floor.get(i) || 0, top)); }
-  const refused = new Set((prev.refused || []).map((o) => [].concat(o.give).sort().join() + ">" + o.get)), over = Date.now() > (((D.lg.settings || {}).tradeSettings || {}).deadlineDate || Infinity);
+  const refused = new Set((prev.refused || []).map((o) => [].concat(o.give).sort().join() + ">" + o.get)), never = new Set((prev.refused || []).filter((o) => o.never).map((o) => o.get)), over = Date.now() > (((D.lg.settings || {}).tradeSettings || {}).deadlineDate || Infinity);
   // 交易和賭
   const trades = [], bets = [], chips = ros.filter((g) => !g.out && poVal(g) < 40); // 核心不拿去換；自己受傷的人先不談
   const packs = chips.map((g) => [g]), extra = chips.slice().sort((a, b) => poVal(a) - poVal(b)).slice(0, 5); // 二換一：多給的那個從貢獻最低的 5 個挑
@@ -100,6 +100,7 @@ const pickOf = new Map(picks0), floor = new Map(); // floor：每位球員被拒
   for (const t of D.teams) {
     if (t.id === me || over) continue;
     for (const x of D.rosters[t.id]) {
+      if (never.has(x.id)) continue; // 對方說非賣品
       const hurt = !!x.out, fx = ask(x); if (hurt && backP(x) > poStart + 7) continue;
       for (const g of packs) {
         const two = g.length > 1, top = Math.max(...g.map(offer)), gap = top - fx, up = lvl(x) - Math.max(...g.map(lvl)); if (gap < (two ? -3 : -1) || (two && hurt)) continue;
@@ -256,7 +257,7 @@ async function art(browser, list) {
   const arch = (f) => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, "../archive/2027/" + f), "utf8")); } catch (e) { return {}; } }; // 選秀順位和沒成的提案，讀整季存檔
   const moves = arch("moves.json").items || [], at = Date.now();
   const failed = moves.filter((m) => m.type === "TRADE_PROPOSAL" && at - m.at < 60 * 864e5).map((m) => { const o = m.items.filter((i) => i[0] === "TRADE"), get = o.filter((i) => i[3] === m.t); return { give: o.filter((i) => i[2] === m.t).map((i) => i[1]), get: get.map((i) => i[1]), from: get.length ? get[0][2] : 0 }; }).filter((o) => o.give.length && o.from);
-  prev.offered = (prev.offered || []).filter((o) => at - Date.parse(o.at) < 14 * 864e5); prev.refused = (prev.refused || []).filter((o) => at - Date.parse(o.at) < 60 * 864e5);
+  prev.offered = (prev.offered || []).filter((o) => at - Date.parse(o.at) < 14 * 864e5); prev.refused = (prev.refused || []).filter((o) => o.never || at - Date.parse(o.at) < 60 * 864e5);
   for (const o of prev.offered.slice()) if (o.from && moves.some((m) => m.type === "TRADE_DECLINE" && m.t === o.from && m.at > Date.parse(o.at))) { prev.offered.splice(prev.offered.indexOf(o), 1); prev.refused.push(Object.assign({}, o, { at: new Date().toISOString() })); console.log("對方拒絕了，移出等待中的提案"); }
   const r = await page.evaluate(compute, { prev, failed, picks0: (arch("league.json").draft || []).map((d) => [d.id, d.n]) });
   if (DRY) { console.log(JSON.stringify(r, null, 1)); await browser.close(); return; }
