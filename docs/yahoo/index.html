@@ -41,8 +41,9 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 /* 電腦等寬螢幕：自動變寬，比分和今天要做的事並排，表格不用左右滑 */
 @media (min-width: 1000px) {
   main { max-width: 1240px; padding: 24px; }
-  .top2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .top2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
   .top2 > .card { margin-top: 0; }
+  .top2 > .hero { display: flex; flex-direction: column; justify-content: space-between; } /* 兩張卡一樣高，多的高度平均分到各段 */
   .tabs button { padding: 11px 18px 13px; font-size: 16px; }
   .roster td:nth-child(1) { position: static; box-shadow: none; }
 }
@@ -315,7 +316,7 @@ table.slp { min-width: 720px; font-size: 13px; } table.slp td { vertical-align: 
 .stghero { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--hero-bg); color: var(--hero-ink); margin: 6px 0 10px; } .stghero.up { box-shadow: inset 4px 0 0 var(--ok); } .stghero.down { box-shadow: inset 4px 0 0 var(--bad); } .stghero.mid { box-shadow: inset 4px 0 0 var(--warn); } .stghero .stg-tag { display: inline-block; font-size: 22px; font-weight: 800; margin: 0 0 6px; } .stghero .stg-act { margin: 0; font-size: 15px; line-height: 1.5; color: var(--hero-ink); } .stgl { min-width: 0; } .stgring { width: 88px; height: 88px; } .stgring.up { background: conic-gradient(var(--ok) calc(var(--p) * 1%), rgba(255,255,255,.14) 0); } .stgring.down { background: conic-gradient(var(--bad) calc(var(--p) * 1%), rgba(255,255,255,.14) 0); } .stgring::before { inset: 8px; } .stgring b { font-size: 20px; } .stgalert { margin: -2px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: 13.5px; } .stgtiles3 { grid-template-columns: repeat(3, 1fr); } .stgtiles3 .tmtile b { font-size: 22px; } .stgrows { display: grid; gap: 8px; margin-top: 10px; } .stgr { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); } .stgk { font-size: 12.5px; font-weight: 800; text-align: center; padding: 2px 0; border-radius: 8px; background: var(--line); color: var(--muted); white-space: nowrap; } /* 標籤一行就好，不要斷成兩行 */ .stgv { line-height: 1.5; }
 .cbhero { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--hero-bg); color: var(--hero-ink); margin: 6px 0 10px; } .cbtot b { display: block; font-size: 38px; font-weight: 800; line-height: 1.1; } .cbtot small { opacity: .8; } .cbring { width: 84px; height: 84px; } .cbring::before { inset: 8px; } .cbring b { font-size: 19px; } .cbtop { margin: 0 0 6px; } .cbmiss { margin: 0 0 10px; } .cbrows { display: grid; gap: 8px; } .cbr { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); } .cbrank { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--line); color: var(--muted); position: relative; } .cbrank.gold, .cbrank.silver, .cbrank.bronze { font-size: 16px; font-weight: 900; box-shadow: inset 0 2px 2px rgba(255,255,255,.65), inset 0 -3px 4px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.35); } .cbrank.gold { background: radial-gradient(circle at 32% 28%, #fff3b0 0%, #f7c948 45%, #c8881a 100%); color: #4a3000; text-shadow: 0 1px 0 rgba(255,255,255,.45); } .cbrank.silver { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d5dbe8 45%, #8d98ad 100%); color: #2b3347; text-shadow: 0 1px 0 rgba(255,255,255,.55); } .cbrank.bronze { background: radial-gradient(circle at 32% 28%, #ffd9b0 0%, #dc9a62 45%, #9a5a26 100%); color: #3d1f08; text-shadow: 0 1px 0 rgba(255,255,255,.4); } .cbrank.gold::after, .cbrank.silver::after, .cbrank.bronze::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid currentColor; opacity: .25; } .cbr:nth-child(1) { border-color: #c8881a; background: linear-gradient(90deg, rgba(247,201,72,.12), var(--bg) 55%); } .cbr:nth-child(2) { border-color: #8d98ad; background: linear-gradient(90deg, rgba(213,219,232,.10), var(--bg) 55%); } .cbr:nth-child(3) { border-color: #9a5a26; background: linear-gradient(90deg, rgba(220,154,98,.10), var(--bg) 55%); } .cbr { grid-template-columns: 44px 1fr auto; } .cbr .cbrank { justify-self: center; } .cbr.top { padding-top: 12px; padding-bottom: 12px; } .cbr .medal { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); } .cbm { min-width: 0; } .cbn { overflow-wrap: anywhere; line-height: 1.3; } .cbm .tmpbar { margin-top: 5px; height: 7px; } .cbchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .cbchips .tmchip { font-size: 11.5px; padding: 1px 8px; background: var(--card); border: 1px solid var(--line); color: var(--muted); } .cbchips .tmchip.ok { color: var(--ok); border-color: var(--ok); } .cbchips .tmchip.bad { color: var(--bad); border-color: var(--bad); } .cbv { text-align: right; display: grid; line-height: 1.2; } .cbv b { font-size: 22px; }
 .hrmeta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; } .hrchip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: var(--hero-ink); white-space: normal; } .hrchip.dim { background: rgba(255,255,255,.07); color: var(--hero-muted); } .hrchip.hot { background: var(--accent); color: var(--on-accent, #1a1208); font-weight: 800; }
-.hrscore { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; margin-top: 4px; } .hrt .n { font-size: 46px; font-weight: 800; line-height: 1.05; letter-spacing: .5px; } .hrt .who { font-size: 13.5px; color: var(--hero-muted); margin-top: 4px; overflow-wrap: anywhere; } .hrvs { font-size: 12px; font-weight: 800; color: var(--hero-muted); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 9px; }
+.hrscore { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; margin-top: 4px; } .hrt .n { font-size: 46px; font-weight: 800; line-height: 1.05; letter-spacing: .5px; } .hrt .who { font-size: 13.5px; color: var(--hero-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hrvs { font-size: 12px; font-weight: 800; color: var(--hero-muted); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 9px; }
 .hrbar { display: block; height: 8px; border-radius: 5px; background: var(--c2); overflow: hidden; margin: 14px 0 12px; } .hrbar u { display: block; height: 100%; background: var(--c1); border-radius: 5px; text-decoration: none; }
 .hrstatus { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; } .hrstatus .lead { font-size: 22px; font-weight: 800; } .hrdays { display: flex; align-items: center; gap: 5px; } .hrdays small { color: var(--hero-muted); margin-right: 2px; font-size: 12.5px; } .hrdays span { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.16); font-size: 12.5px; font-weight: 700; }
 .hrchase { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(255,80,80,.16); border-left: 4px solid #ff7070; font-size: 13.5px; line-height: 1.5; } .hrchase b { display: block; color: #ff9a9a; font-size: 14px; }
@@ -627,6 +628,13 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .tsbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .tsbar select { flex: 0 1 300px; }
 .tscols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } table.simt td:last-child { white-space: nowrap; } .tscols .tmsec { margin-top: 12px; }
 .tspk { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer; min-width: 0; } .tspk > div { flex: 1; min-width: 0; } .tspk span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tspk small { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tspk em { font-style: normal; } .tspk.on span { color: var(--accent); font-weight: 700; } .tspk input { margin: 0; flex-shrink: 0; }
+.tsf { margin: 10px 0 2px; padding-top: 4px; border-top: 1px solid var(--line); } .tsf .tsfbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; } .tsf select { flex: 0 1 auto; min-width: 0; max-width: 100%; } .tsf #tsFPid { flex: 1 1 170px; } .tsf button.tsfgo { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.tsfr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 2px; cursor: pointer; } .tsfr span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } .tsfr span small { color: var(--muted); font-size: 11px; margin-right: 4px; } .tsfr b { grid-row: 1 / span 2; grid-column: 2; text-align: right; font-size: 13px; white-space: nowrap; } .tsfr b small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); } .tsfr b .up { color: var(--ok); } .tsfr b .down { color: var(--bad); }
+.thfs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; } button.thf { font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; } button.thf.on { color: var(--accent); border-color: var(--accent); }
+.tsfr2 { padding: 8px 2px 10px; border-bottom: 1px solid var(--line); } .tsfh { display: flex; align-items: center; gap: 8px; font-size: 13px; } .tsfh b { font-size: 14px; } .tsfh b.up { color: var(--ok); } .tsfh b.down { color: var(--bad); } .tsfh span { color: var(--muted); } .tsfh .tsfgo { margin-left: auto; padding: 3px 10px; font-size: 12px; } .tsfl { font-size: 13px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tsfl small { color: var(--muted); font-size: 11px; margin-right: 4px; } table.tsfx { margin-top: 6px; font-size: 12.5px; } table.tsfx td:first-child { white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+#musicBtn { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 900; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--accent); font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); } #musicBtn.on { background: var(--accent); color: #1a1208; }
+#musicBox { position: fixed; right: 14px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 900; width: min(92vw, 360px); max-height: 70vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.45); } #musicBox[hidden] { display: none; } #musicBox h3 { margin: 0 0 8px; font-size: 15px; } #musicBox .mrow { display: flex; gap: 6px; } #musicBox input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 7px 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; } #musicBox button { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; } #musicBox iframe { width: 100%; border: 0; border-radius: 10px; margin-top: 10px; background: #000; } #musicBox .msub { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; } #musicBox .merr { color: var(--bad); }
+.ph { width: 30px; height: 30px; object-fit: cover; object-position: 50% 18%; vertical-align: middle; margin-right: 7px; flex: none; } .tdcard ul.todo-n { list-style: none; padding-left: 0; margin-left: 0; } .tdcard .todo-n li:has(.ph) { padding-left: 0; margin: 4px 0; line-height: 30px; } .tdcard .todo-n li:has(.ph)::before { display: none; } @media (max-width: 430px) { .ph { width: 26px; height: 26px; margin-right: 6px; } } .hrths .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px 44px; } div.hrths.one .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px; } .wlrow:has(> .ph) { align-items: center; padding: 3px 2px; } .hrn { display: flex; align-items: center; min-width: 0; } .hrn .pname { min-width: 0; } .tsfl { white-space: normal; overflow: visible; line-height: 32px; } .tsfl small { margin-right: 4px; } #thCard .mvx { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); } #thCard .mvx::before { display: none; } #thCard .thsides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin-top: 6px; max-width: 560px; } #thCard .thsides > div { min-width: 0; } #thCard .thsides > div + div { border-left: 1px solid var(--line); padding-left: 12px; } #thCard .thtn { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #thCard .thp { display: flex; align-items: center; min-width: 0; height: 32px; font-size: 13.5px; } @media (max-width: 430px) { #thCard .mvb { padding-right: 6px; } #thCard .thsides { gap: 0 6px; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); } #thCard .thsides > div + div { padding-left: 8px; } #thCard .thp { font-size: 12.5px; letter-spacing: -.2px; } #thCard .thp .ph { width: 24px; height: 24px; margin-right: 5px; } } #thCard .thp .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tsOut { margin-top: 10px; } .ac2-gain.down { color: var(--bad) !important; } .ac2-gain.up { color: var(--ok) !important; }
 .rrvs { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--muted); margin: 2px 0 -2px; } .rrvs button { font: inherit; font-size: 11px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; cursor: pointer; } .rrvs button.on { color: var(--accent); border-color: var(--accent); }
 .rr2:has(.rrval.two) { grid-template-columns: 112px 54px minmax(0, 1fr) !important; } .rr2 .rrval.two { display: grid; grid-template-columns: 50px 50px; gap: 6px; white-space: nowrap; } .rr2 .rrval.two i { font-style: normal; } .rr2 .rrval.two b.up { color: var(--ok); } .rr2 .rrval.two b.down { color: var(--bad); } .rrmy .rr2 .rrval.two b { margin-left: 4px; } .ac2-gain.g2 { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 600; color: var(--ink); } .ac2-gain.g2 .k2 { color: var(--muted); font-weight: 500; }
@@ -955,15 +963,17 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .potm, .popr { display: grid; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .potm:last-of-type, .popr:last-of-type { border-bottom: 0; }
 .potm { grid-template-columns: minmax(0, 1fr) 30px 40px 38px 52px; } .popr { grid-template-columns: minmax(0, 1fr) 44px 44px 52px 44px; gap: 6px; }
 .potm > span, .popr > span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popr > span { font-weight: 600; } .popr > b { font-size: 16px; } .potm em, .popr em { font-style: normal; color: var(--muted); font-size: 13px; } .popr > em { color: var(--ink); font-size: 14px; } .popr small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.3; } .popr span em { color: var(--bad); font-size: 11.5px; }
+@media (max-width: 430px) { .potm { grid-template-columns: minmax(0, 1fr) 26px 36px 34px 46px; gap: 4px; font-size: 13px; } }
 .potm.poh, .popr.poh { padding: 0 0 4px; } .poh small { color: var(--muted); font-size: 12px; white-space: nowrap; } .potm.mine > span { color: var(--core); font-weight: 700; }
 .popout { margin: 10px 0 0; } .pocat { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px 30px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; } .pocat b { text-align: right; font-variant-numeric: tabular-nums; } .pocat small { color: var(--muted); font-size: 12px; }
 .popt { display: grid; grid-template-columns: minmax(0, 1fr) 56px 48px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .popt > span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popt em { font-style: normal; color: var(--muted); } .popt.mine > span { color: var(--core); font-weight: 700; } .popt.cut { border-bottom-color: var(--accent); } .popt.poh { padding: 0 0 4px; }
-.lg2.two { grid-template-columns: 1fr 1fr; }
+.lg2 .lgm b { white-space: nowrap; }
 /* v3.64 冠軍機率 */
 .podays { margin: 6px 0 0; text-align: center; font-size: 13px; color: var(--hero-muted); } .popath.cup .pord { grid-template-columns: 64px minmax(0, 1fr) 74px; } .pord > b small { display: block; font-weight: 400; }
 .pocup { grid-column: 2 / -1; margin-top: -8px; font-size: 13.5px; color: var(--muted); } .pocup b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .potm.cup { grid-template-columns: minmax(0, 1fr) 40px 40px 38px 52px; } .potm.cup > b { font-variant-numeric: tabular-nums; }
-@media (min-width: 1000px) { .pogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; } .pocol { min-width: 0; } }
+.pogrid { display: flex; flex-direction: column; } .pocol { display: contents; } .pohero { order: 0; } #poPlan { order: 1; } .poroster { order: 2; } .poteams { order: 3; }
+@media (min-width: 1000px) { .pocol { display: block; } .pohero, #poPlan, .poroster, .poteams { order: 0; } .pogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; } .pocol { min-width: 0; } }
 .c9t{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.c9t th,.c9t td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}.c9t th{font-weight:600;color:var(--muted)}.c9t td i{display:block;font-style:normal;font-size:10px;opacity:.6}
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
@@ -2241,7 +2251,7 @@ function teamReportBase(v, D, views) {
   else cards.push({ c: "", h: "一線球員", b: "沒有", s: "靠平均分散" });
   if (mid.length) cards.push({ c: "", h: "其他主力", b: lo === hi ? `${lo}` : `${lo}–${hi}`, s: "每場 分" });
   if (hurt.length) cards.push({ c: "bad", h: "傷停中", b: hurt.map(nm1).join("、"), s: "回來後陣容更深" });
-  for (const x of down) cards.push({ c: "warn", h: "低於去年", b: nm1(x), s: `今年 ${fp(x.avg)}，去年 ${fp(x.lastYear)}` });
+  for (const x of down) cards.push({ c: "warn", h: "低於去年", b: nm1(x), s: `${fp(x.avg)}／去年 ${fp(x.lastYear)}` });
   for (const x of hot) cards.push({ c: "ok", h: "手感正熱", b: nm1(x), s: `近 7 天 ${fp(x.last7)}，平常 ${fp(x.avg)}` });
   cards.push({ c: pfRank <= 3 ? "ok" : "", h: "總得分排名", b: `第 ${pfRank}`, s: pfRank - winRank >= 3 ? `戰績 ${o.wins}-${o.losses} 偏好看，可能往下掉` : winRank - pfRank >= 3 ? `實力比戰績 ${o.wins}-${o.losses} 好` : `戰績 ${o.wins}-${o.losses}` });
   if (m && m.away) { const me = m.home.teamId === v.t.id ? m.home : m.away, op = m.home.teamId === v.t.id ? m.away : m.home, dd = (me.totalPointsLive ?? me.totalPoints ?? 0) - (op.totalPointsLive ?? op.totalPoints ?? 0);
@@ -2614,6 +2624,71 @@ function mvApply(sec) { // 聯盟動態：依篩選和「看更多」顯示/隱�
   sec.querySelectorAll(".mvf button").forEach((b) => b.classList.toggle("on", b.dataset.f === f));
   const mb = sec.querySelector(".mvmore"); if (mb) mb.hidden = f !== "all" || open || !sec.querySelector(".mvx.more");
   const em = sec.querySelector(".mvempty"); if (em) em.hidden = shown > 0;
+}
+// ---------- 交易歷史：整季所有交易提案（成交、被拒絕、沒成交）。66 天一天一天讀，所以按了才讀 ----------
+let TH = { state: "idle", list: null, filter: "all", err: "" };
+const thStamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)), g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")} ${g("hour")}:${g("minute")}`; };
+async function thLoad() {
+  const D = CUR; if (!D || TH.state === "loading") return;
+  TH.state = "loading"; TH.err = ""; thRedraw();
+  try {
+    const flt = { transactions: { filterType: { value: ["TRADE_PROPOSAL", "TRADE_ACCEPT", "TRADE_DECLINE"] } } }, seen = new Map();
+    const ps = Array.from({ length: D.period }, (_, i) => i + 1);
+    for (let i = 0; i < ps.length; i += 8) await Promise.all(ps.slice(i, i + 8).map(async (x) => {
+      try { const r = await get(`${LEAGUE}?${qs({ view: "mTransactions2", scoringPeriodId: x })}`, flt); for (const t of r.transactions || []) if (!seen.has(t.id)) seen.set(t.id, t); } catch (e) { /* 那天讀不到就跳過 */ }
+    }));
+    const all = [...seen.values()], props = all.filter((t) => t.type === "TRADE_PROPOSAL" && (t.items || []).length).sort((a, b) => a.proposedDate - b.proposedDate), used = new Set();
+    // 成交的交易：ESPN 的「接受」紀錄沒有球員明細，用各隊現在陣容裡「用交易取得」的時間對（差 2 分鐘內）；對不到才找前面最近的提案
+    let acq = []; try { const rs = await get(`${LEAGUE}?${qs({ view: "mRoster", scoringPeriodId: D.period })}`); acq = (rs.teams || []).flatMap((tm) => tm.roster.entries.filter((e) => e.acquisitionType === "TRADE").map((e) => ({ teamId: tm.id, playerId: e.playerId, at: e.acquisitionDate }))); } catch (e) { acq = []; }
+    const out = [], near = (t, hrs, who) => props.filter((q) => !used.has(q.id) && q.teamId !== who && q.proposedDate <= t.proposedDate && t.proposedDate - q.proposedDate <= hrs * 3600000 && q.items.some((i) => i.toTeamId === who || i.fromTeamId === who)).sort((a, b) => b.proposedDate - a.proposedDate)[0];
+    for (const t of all.filter((x) => x.type === "TRADE_ACCEPT" && x.status === "EXECUTED")) {
+      const got = acq.filter((a) => Math.abs(a.at - t.proposedDate) <= 120000), teams = [...new Set(got.map((a) => a.teamId))];
+      if (got.length && teams.length <= 2) { const other = teams.find((x) => x !== t.teamId) ?? teams[0], pair = [t.teamId, other];
+        out.push({ at: t.proposedDate, st: "ok", from: other, to: t.teamId, items: got.map((a) => ({ fromTeamId: pair.find((x) => x !== a.teamId), toTeamId: a.teamId, playerId: a.playerId })) }); continue; }
+      const q = near(t, 48, t.teamId); if (q) used.add(q.id);
+      out.push({ at: t.proposedDate, st: "ok", from: q ? q.teamId : null, to: t.teamId, items: q ? q.items : [] });
+    }
+    for (const t of all.filter((x) => x.type === "TRADE_DECLINE")) { const q = near(t, 72, t.teamId); if (q) used.add(q.id); out.push({ at: t.proposedDate, st: "no", from: q ? q.teamId : null, to: t.teamId, items: q ? q.items : [] }); }
+    for (const q of props) if (!used.has(q.id)) out.push({ at: q.proposedDate, st: "x", from: q.teamId, to: null, items: q.items });
+    // 球員名字：現在有名單的直接用，其他的向 ESPN 補
+    const ids = [...new Set(out.flatMap((e) => e.items.map((i) => i.playerId)))], nm = {};
+    for (const t of D.teams) for (const x of D.rosters[t.id] || []) nm[x.id] = x.name;
+    for (const x of D.fas || []) nm[x.id] = x.name; for (const k of Object.keys(EXTRA)) nm[k] = EXTRA[k].name;
+    const need = ids.filter((id) => !nm[id]);
+    for (let i = 0; i < need.length; i += 80) { try { const r = await get(`${LEAGUE}?${qs({ view: "kona_player_info", scoringPeriodId: D.period })}`, { players: { filterIds: { value: need.slice(i, i + 80) } } }); for (const x of r.players || []) nm[x.player.id] = x.player.fullName; } catch (e) { /* 補不到就顯示「某位球員」 */ } }
+    TH.list = out.sort((a, b) => b.at - a.at).map((e) => ({ ...e, items: e.items.map((i) => ({ ...i, name: noDot(nm[i.playerId] || "某位球員") })) })); TH.state = "done";
+  } catch (e) { TH.state = "idle"; TH.err = String(e.message || e); }
+  thRedraw();
+}
+function tradeHistCard(D) {
+  const team = (id) => (D.teams.find((t) => t.id === id) || {}).name || "";
+  const lab = { ok: ["ok", "成交"], no: ["warn", "被拒絕"], x: ["", "沒成交"] };
+  let body;
+  if (TH.state === "loading") body = `<p class="sub">正在讀整季的交易紀錄（約 10 秒）…</p>`;
+  else if (!TH.list) body = `<p class="sub">整季所有交易提案：成交、被拒絕、沒成交的都列出來。${TH.err ? `<span class="warn-t">讀取失敗：${esc(TH.err)}</span>` : ""}</p><button type="button" class="tsfgo" data-thload>讀取全季交易</button>`;
+  else {
+    const L = TH.list, f = TH.filter, mineOf = (e) => e.from === D.me.id || e.to === D.me.id;
+    const shown = L.filter((e) => f === "all" || (f === "mine" ? mineOf(e) : e.st === f));
+    const cnt = { all: L.length, ok: L.filter((e) => e.st === "ok").length, no: L.filter((e) => e.st === "no").length, x: L.filter((e) => e.st === "x").length, mine: L.filter(mineOf).length };
+    const btn = (k, t) => `<button type="button" class="thf${f === k ? " on" : ""}" data-thf="${k}">${t} ${cnt[k]}</button>`;
+    body = `<div class="thfs">${btn("all", "全部")}${btn("ok", "成交")}${btn("no", "被拒絕")}${btn("x", "沒成交")}${btn("mine", "我的")}</div>`
+      + (shown.map((e) => {
+        const teams = [...new Set(e.items.map((i) => i.fromTeamId).concat([e.from, e.to]).filter((x) => x != null))].sort((a, b) => (b === D.me.id) - (a === D.me.id)), side = (id) => e.items.filter((i) => i.fromTeamId === id).map((i) => `<span class="thp"><span class="pname" data-pid="${i.playerId}">${esc(i.name.length > 14 ? i.name.replace(/^(\S)\S*\s+/, "$1.") : i.name)}</span></span>`).join("") || "—";
+        const st = thStamp(e.at).split(" "), badge = e.st === "ok" ? '<em class="mvgd">成交</em>' : e.st === "no" ? '<em class="mvgd dr">被拒絕</em>' : '<em class="mvv">沒成交</em>';
+        const why = e.st === "no" && e.to != null ? `${esc(team(e.to))} 拒絕` : e.st === "x" ? "撤回或被取代" : "";
+        return `<div class="mvx trade${mineOf(e) ? " mine" : ""}"><span class="mvtm">${st[1] || ""}</span><div class="mvb"><div class="mvhd"><b class="tn">${st[0]}</b>${badge}${mineOf(e) ? '<em class="mvme">你</em>' : ""}${why ? `<span class="sub">${why}</span>` : ""}</div>`
+          + (e.items.length ? `<div class="thsides">${teams.map((id) => `<div><b class="thtn">${esc(team(id))}</b>${side(id)}</div>`).join("")}</div>` : `<div class="sub">${esc(team(e.from) || "？")} ⇄ ${esc(team(e.to) || "？")}（球員內容讀不到）</div>`) + `</div></div>`;
+      }).join("") || `<p class="sub">沒有符合的交易。</p>`);
+  }
+  return `<section class="card foldable" id="thCard"><h2>交易歷史 <small>整季所有提案・列各隊給出的人</small></h2>${body}</section>`;
+}
+function thRedraw() { const c = $("#thCard"); if (c && CUR) c.outerHTML = tradeHistCard(CUR); }
+if (!window.__thBound) {
+  window.__thBound = true;
+  document.addEventListener("click", (e) => {
+    const q = e.target.closest && e.target.closest("#thCard [data-thload], #thCard [data-thf]"); if (!q) return;
+    if (q.dataset.thload != null) thLoad(); else { TH.filter = q.dataset.thf; thRedraw(); }
+  });
 }
 function movesCard(D, A) {
   if (!D.moves.length) return "";
@@ -3387,7 +3462,7 @@ function injuryCard(D) {
     const tone = dd == null ? "na" : dd <= 1 ? "soon" : dd <= 7 ? "mid" : "far";
     // 版面：左邊圓形倒數（越接近回歸圈越滿，顏色跟遠近走），右邊名字、狀態、回歸日和傷況、新聞
     return `<div class="ijc ijc2 ${out ? "out" : "dtd"} t-${tone}"><div class="ijr" style="--p:${pct}" title="距離回歸越近圈越滿（14 天以上只剩一小截）"><b class="${/\d/.test(big) ? "" : "txt"}">${big}</b></div><div class="ijm">
-      <div class="ijt2"><span class="iname"><span class="pname" data-pid="${f.id}">${esc(f.name)}</span></span><span class="ib ${out ? "out" : "dtd"}">${out ? "OUT" : "DTD"}</span></div>
+      <div class="ijt2"><span class="iname"><span class="pname" data-pid="${f.id}">${esc(f.name.length > 16 ? f.name.replace(/^(\S)\S*\s+/, "$1. ") : f.name)}</span></span><span class="ib ${out ? "out" : "dtd"}">${out ? "OUT" : "DTD"}</span></div>
       ${(() => { const oi = px && nbaInj(px, D.today) || nbaInj({ name: f.name }, D.today); return oi ? `<div class="inba ${NBA_ST[oi.st][0]}" title="NBA 官方傷病報告 ${esc(NBAINJ.report || "")}（美東時間）：${esc(oi.st)} · ${esc(oi.why)}">${esc(nbaInjTxt(oi))}</div>` : ""; })()}
       <div class="inote"><b class="iret">${sub}</b>${meta ? ` · ${esc(meta)}` : ""}${sr && /用新聞/.test(sr.why) && retD ? ` · ESPN 寫 ${retD.getUTCMonth() + 1}/${retD.getUTCDate()}，比新聞樂觀` : ""}</div>${zh ? `<div class="izh">${esc(zh)}</div>` : f.comment ? `<div class="injnews">${esc(f.comment)}</div>` : ""}${whenTxt ? `<div class="iwhen">${whenTxt}</div>` : ""}</div></div>`; };
   const part = (title, list, open) => list.length ? `<details class="ijd"${open ? " open" : ""}><summary class="injh">${title} <small>${list.length} 人 · OUT ${list.filter((z) => z.f.status === "Out").length}</small></summary><div class="ijl">${list.map(row).join("")}</div></details>` : "";
@@ -3738,7 +3813,7 @@ function poPlayers(D) {
 }
 function poRosterCard(D) {
   const sn = (x) => { const n = shortN(x.name), w = n.split(" "); return n.length <= 12 || w.length < 2 ? n : `${w[0][0]}. ${w.slice(1).join(" ")}`; };
-  return `<section class="card"><h2>我的球員 <small>季後賽預估幫你拿幾分</small></h2>
+  return `<section class="card poroster"><h2>我的球員 <small>季後賽預估幫你拿幾分</small></h2>
       <div class="popr poh"><span></span><small>第 1 輪</small><small>第 2 輪</small><small>決賽兩週</small><small>合計</small></div>
       ${poPlayers(D).map((o) => `<div class="popr"><span><span class="pname" data-pid="${o.x.id}">${esc(sn(o.x))}</span>${o.x.out ? " <em>傷</em>" : ""}<small>${o.g} 場${o.s < o.g ? `，排得進 ${o.s} 場` : "都排得進"}</small></span>${o.r.map((c) => `<em>${r0(c.v)}<small>${c.g} 場</small></em>`).join("")}<b>${r0(o.v)}</b></div>`).join("")}
       <p class="note">每場預估 × 排得進先發的比賽，用現在的陣容每天排最佳先發。同一天太多人比賽、排不進去的場次不算分，所以場數多不一定分數多。傷兵從預計回歸日開始算；決賽最後一週常有人排休，每場 27 分 以上的人打約八折。</p></section>`;
@@ -3750,16 +3825,15 @@ function playoffPane(D, A) {
     const tm = D.teams.map((t) => ({ t, s: simStrength(D, D.rosters[t.id]) })).sort((a, b) => b.s.po - a.s.po), mx = tm[0].s.po, mn = tm[tm.length - 1].s.po - 120;
     const tl = (t) => `<span class="tlink" data-tid="${t.id}">${esc(shortTeam(t.name))}</span>`;
     const T = poTitle(), my = T && T[D.me.id], big = (v) => poPct(v).replace("%", "<em>%</em>"), ld = T && D.teams.filter((t) => T[t.id]).sort((a, b) => T[b.id][2] - T[a.id][2])[0], left = R.days > 0 ? `離季後賽 ${R.days} 天` : "季後賽開打了";
-    return `<section class="card pohero"><div class="pok">${my ? `<div><small>冠軍機率</small><b>${big(my[2])}</b></div>` : `<div><small>離季後賽</small><b>${R.days > 0 ? `${R.days}<em>天</em>` : "開打"}</b></div>`}<div><small>預估種子</small><b>${R.seed}</b></div><div><small>榜首率</small><b>${big(R.first)}</b></div></div>${my ? `
+    const hero = `<section class="card pohero"><div class="pok">${my ? `<div><small>冠軍機率</small><b>${big(my[2])}</b></div>` : `<div><small>離季後賽</small><b>${R.days > 0 ? `${R.days}<em>天</em>` : "開打"}</b></div>`}<div><small>預估種子</small><b>${R.seed}</b></div><div><small>榜首率</small><b>${big(R.first)}</b></div></div>${my ? `
       <p class="podays">${left}，${ld.id === D.me.id ? "奪冠機會全聯盟最高" : `${esc(shortTeam(ld.name))} 奪冠機會最高，${poPct(T[ld.id][2])}`}</p>` : ""}
       <div class="popath${my ? " cup" : ""}">${R.rounds.map((r, i) => `<div class="pord"><div class="pord1"><b>${r.name}</b><small>${r.dates}</small></div>${r.opp ? `<div><div class="porvs"><small>${r.real ? "對手" : r.only ? "預估對手" : "可能碰到"}</small> ${tl(r.opp.t)}</div><i class="nx2bar"><u style="width:${Math.round(r.my / Math.max(r.my + r.opp.v, 1) * 100)}%"></u></i><div class="pors"><b>${r0(r.my)}</b><span>${r0(r.opp.v)}</span></div></div><b class="${sgnCls(r.my - r.opp.v)}">${sgn0(r.my - r.opp.v)}${my ? `<small>${["過關", "進決賽", "奪冠"][i]} ${poPct(my[i])}</small>` : ""}</b>` : `<div class="pors"><span>預估進不了季後賽</span></div><b></b>`}</div>`).join("")}</div>
-      <p class="note">日期是美東。左邊是你、右邊是對手，都是每週預估幾 分（決賽兩週也換算成一週）。對手照現在的預估戰績排種子推出來，可能碰到不只一隊時，列那一輪最強的。${my ? "冠軍機率每天算一次：把剩下的例行賽和三輪季後賽模擬 2 萬次，每週手感起伏、之後陣容可能變動都算進去。" : ""}</p></section>
-    <div class="pogrid"><div class="pocol">${poPlanCard(D)}
-    <section class="card"><h2>各隊季後賽實力 <small>每週預估 分</small></h2>
+      <p class="note">日期是美東。左邊是你、右邊是對手，都是每週預估幾 分（決賽兩週也換算成一週）。對手照現在的預估戰績排種子推出來，可能碰到不只一隊時，列那一輪最強的。${my ? "冠軍機率每天算一次：把剩下的例行賽和三輪季後賽模擬 2 萬次，每週手感起伏、之後陣容可能變動都算進去。" : ""}</p></section>`;
+    const teams = `<section class="card poteams"><h2>各隊季後賽實力 <small>每週預估 分</small></h2>
       <div class="potm poh${T ? " cup" : ""}"><span></span><small>${T ? "奪冠" : ""}</small><small>季後</small><small>例行</small><small>進季後賽</small></div>
       ${tm.map((o, i) => `<div class="potm${T ? " cup" : ""}${o.t.id === D.me.id ? " mine" : ""}"><span>${i + 1}. ${tl(o.t)}</span>${T ? `<b>${T[o.t.id] ? T[o.t.id][2] < 0.005 ? "<1%" : poPct(T[o.t.id][2]) : ""}</b>` : `<i class="hbar"><u style="width:${Math.round((o.s.po - mn) / Math.max(mx - mn, 1) * 100)}%"></u></i>`}<b>${r0(o.s.po)}</b><em>${r0(o.s.reg)}</em><em>${poPct(po[o.t.id])}</em></div>`).join("")}
-      <p class="note">用 NBA 真實賽程每天排最佳先發，傷兵回歸、IR、決賽最後一週排休都算。前 ${A.odds.spots} 名進季後賽，機率是把剩下的例行賽模擬 4000 次算的。</p></section></div>
-    <div class="pocol">${poRosterCard(D)}</div></div>`;
+      <p class="note">用 NBA 真實賽程每天排最佳先發，傷兵回歸、IR、決賽最後一週排休都算。前 ${A.odds.spots} 名進季後賽，機率是把剩下的例行賽模擬 4000 次算的。</p></section>`;
+    return `<div class="pogrid"><div class="pocol po-l">${poPlanCard(D)}${teams}</div><div class="pocol po-r">${hero}${poRosterCard(D)}</div></div>`;
   } catch (e) { console.error(e); return '<section class="card"><h2>季後賽</h2><p class="sub">季後賽資料暫時算不出來，等下次更新。</p></section>'; }
 }
 
@@ -3786,7 +3860,7 @@ function leagueCard(D, A) {
     const cells = COLS.map(([k, lab]) => { const v = t.valuesByStat ? Number(t.valuesByStat[k]) || 0 : null; return v == null ? "" : `<div class="lgs${cl(v, k)}"><small>${lab}</small><b>${r0(v)}</b></div>`; }).join("");
     return `<div class="lgc${t.id === D.me.id ? " me" : ""}${t.id === D.opp.id ? " opp" : ""}" data-po="${x.po}" data-w="${x.w}" data-fin="${w.fin}" data-pow="${l.power}" data-hot="${l.hot}" data-pf="${pf}">
       <div class="lg1"><span class="lgn">${i + 1}</span><span class="tname tlink" data-tid="${t.id}">${esc(t.name)}</span>${t.id === D.me.id ? '<span class="tag ok">你</span>' : ""}${t.id === D.opp.id ? '<span class="tag bad">本週對手</span>' : ""}<b class="lgrec">${rec(t)}</b></div>
-      <div class="lg2${PO_TAB ? " two" : ""}">${PO_TAB ? "" : `<div class="lgm"><small>進季後賽</small><b>${pct(x.po)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.po * 100))}%"></u></i></div>`}
+      <div class="lg2"><div class="lgm"><small>進季後賽</small><b>${pct(x.po)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.po * 100))}%"></u></i></div>
         <div class="lgm"><small>榜首率</small><b>${pct(x.first)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.first * 100))}%"></u></i></div>
         <div class="lgm"><small>預估戰績</small><b><span class="rec2" role="button" tabindex="0" data-rec="${t.id}">${r0(x.w)}-${r0(x.l)}</span></b></div></div>
       <div class="lg3"><div class="lgw"><small>本週</small><span><b>${r0(w.now)}</b> <em>(${nr})</em> → 預估 <b class="${bonus && fr <= half ? "up" : ""}">${r0(w.fin)}</b> <em>第 ${fr}</em></span></div>
@@ -3797,7 +3871,7 @@ function leagueCard(D, A) {
     <h2>聯盟 <small>第 ${D.week} 週・點預估戰績看每週</small></h2>
     <div class="lgsort" id="lgSort"><span>排序</span>${PO_TAB ? '<button type="button" class="on" data-k="w">預估戰績</button>' : '<button type="button" class="on" data-k="po">進季後賽</button>'}<button type="button" data-k="fin">本週預估</button></div>
     <div class="lgcards" id="lgCards">${items}</div>
-    <p class="note">${PO_TAB ? "進季後賽機率在「季後賽」分頁；預估戰績和榜首率是" : `前 ${A.odds.spots} 名進季後賽；預估戰績和機率是`}把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
+    <p class="note">前 ${A.odds.spots} 名進季後賽；進季後賽、榜首率和預估戰績是把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
   </section>`;
 }
 
@@ -4306,7 +4380,12 @@ function todoHead(t, LK = (h) => h) { // 好幾個人用頓號串在一起的標
   const pk = String(t).match(/^(.*?)撿 (.+?)、丟 (.+)$/);
   if (pk) return `<b>${LK(todoNw(pk[1].trim()))}</b><ul class="todo-n"><li>撿 ${LK(todoNw(pk[2]))}</li><li>丟 ${LK(todoNw(pk[3]))}</li></ul>`;
   const m = String(t).match(/^(.*?)把 (.+) 換上先發$/) || String(t).match(/^(.*?先發有傷兵)：(.+)$/);
-  if (!m || !m[2].includes("、")) return `<b>${LK(todoNw(t))}</b>`;
+  if (!m) { // 只有一位球員的提醒也用同一種格式：標題一行、名字一行
+    const one = String(t).match(/^([^\u4e00-\u9fff\d（]+?)（(.+?)）(能不能打)$/), back = String(t).match(/^([^\u4e00-\u9fff\d（]+?) ((?:\d|[\u4e00-\u9fff]).*回歸.*)$/);
+    if (one) return `<b>開打前確認${one[3]}</b><ul class="todo-n"><li>${LK(todoNw(one[1]))}（${esc(one[2])}）</li></ul>`;
+    if (back) return `<b>${todoNw(back[2])}</b><ul class="todo-n"><li>${LK(todoNw(back[1]))}</li></ul>`;
+    return `<b>${LK(todoNw(t))}</b>`;
+  }
   const head = m[0].includes("換上先發") ? `${m[1].trim()} 換上先發` : m[1];
   return `<b>${LK(todoNw(head))}</b><ul class="todo-n">${m[2].split("、").map((x) => `<li>${LK(todoNw(x))}</li>`).join("")}</ul>`;
 }
@@ -5345,6 +5424,101 @@ function tsResult(D, R, oname) {
     ${SIM_MODELS.map(([m, l]) => `<tr><td>${l}</td>${cell(R.me[m].reg)}${cell(R.me[m].po)}${cell(R.them[m].reg)}${cell(R.them[m].po)}</tr>`).join("")}</table>
     ${tips.concat(fl, fg).length ? `<ul class="simsum">${tips.concat(fl, fg).map((t) => `<li>${t}</li>`).join("")}</ul>` : ""}`;
 }
+// ---------- 交易模擬：選一個人，找可以換誰（我要賣＝選自己的人；我想買＝選別隊的人；1 換 1 到 3 換 3） ----------
+let TSF = { mode: "sell", tid: null, pid: null, shape: "1-1", run: 0, res: null, msg: "", showBad: false };
+const TSF_SHAPES = ["1-1", "1-2", "2-1", "2-2", "2-3", "3-2", "3-3"];
+function tsfCombos(arr, k) { const out = [], go = (st, cur) => { if (cur.length === k) { out.push(cur.slice()); return; } for (let i = st; i < arr.length; i++) { cur.push(arr[i]); go(i + 1, cur); cur.pop(); } }; go(0, []); return out; }
+const tsfScore = (d) => SIM_MODELS.reduce((a, [m]) => a + (d[m].reg + d[m].po) / 2, 0) / SIM_MODELS.length; // 兩種估法、例行賽和季後賽平均，每週多或少幾 分
+// 先用每場平均粗篩（雙方差距不要太大），留 40 組再用完整模擬算
+function tsfCands(D) {
+  const [n, m] = TSF.shape.split("-").map(Number), mine = D.rosters[D.me.id] || [], sum = (a) => a.reduce((t, x) => t + x.avg, 0);
+  // 核心不賣：少了他季後賽每週少 40 分 以上（你自己指定要賣的人除外）；對方只看每場 20 分以上的人（你指定要買的人除外）
+  let core = new Set(); try { const rv = simRosterValue(D, mine); core = new Set(mine.filter((x) => rv[x.id] && -SIM_MODELS.reduce((t, [k]) => t + rv[x.id][k].po, 0) / SIM_MODELS.length >= 40).map((x) => x.id)); } catch (e) { core = new Set(); }
+  const sellable = (x) => !core.has(x.id), worth = (x) => x.avg >= 20;
+  const teams = D.teams.filter((t) => t.id !== D.me.id).map((t) => ({ id: t.id, ros: D.rosters[t.id] || [] })), out = [];
+  if (TSF.mode === "sell") {
+    const a = mine.find((x) => x.id === TSF.pid); if (!a) return out;
+    const gs = tsfCombos(mine.filter((x) => x !== a && sellable(x)), n - 1).map((g) => [a, ...g]);
+    for (const t of teams) for (const get of tsfCombos(t.ros.filter(worth), m)) for (const give of gs) out.push({ tid: t.id, give, get });
+  } else {
+    const t = teams.find((x) => x.ros.some((y) => y.id === TSF.pid)); if (!t) return out;
+    const a = t.ros.find((y) => y.id === TSF.pid), gs = tsfCombos(t.ros.filter((y) => y !== a && worth(y)), m - 1).map((g) => [a, ...g]);
+    for (const give of tsfCombos(mine.filter(sellable), n)) for (const get of gs) out.push({ tid: t.id, give, get });
+  }
+  out.forEach((c) => { c.p = sum(c.get) - sum(c.give); });
+  return out.filter((c) => c.p >= -15 && c.p <= 25).sort((x, y) => Math.abs(x.p - 8) - Math.abs(y.p - 8)).slice(0, 40);
+}
+// 一邊的前後：不換（A0）、換了（A1）的陣容，算每週差幾分；abs 是兩種估法各自「不換／換了」每週預估（例行賽和季後賽平均）
+function tsfSide(D, ros, outIds, inPlayers) {
+  const A0 = simTrim(D, ros), A1 = simTrim(D, ros.filter((x) => !outIds.includes(x.id)).concat(inPlayers));
+  return { d: simDelta(D, A0.r, A1.r), A0, A1 };
+}
+function tsfAbs(D, A0, A1) {
+  const W = simWindows(D), wk = (r, m) => (simTeam(D, r, m, W.reg, simFA(D, m)).perWeek + simTeam(D, r, m, W.po, simFA(D, m)).perWeek) / 2;
+  return SIM_MODELS.map(([m, l]) => ({ l, b: wk(A0.r, m), a: wk(A1.r, m) }));
+}
+function tsfOutHtml(D) {
+  if (TSF.msg && !(TSF.res && TSF.res.length)) return `<p class="sub">${TSF.msg}</p>`;
+  if (!TSF.res) return `<p class="sub">選一位球員和換法，按「找」。會先粗挑一批，再用完整模擬算每週的分數。</p>`;
+  if (!TSF.res.length) return `<p class="sub">這個換法找不到差距夠小的組合，換個人數或球員試試。</p>`;
+  const tn = (id) => (D.teams.find((t) => t.id === id) || {}).name || "", nm = (a) => a.map((x) => `<span class="nw"><span class="pname" data-pid="${x.id}">${esc(x.name.length > 16 ? x.name.replace(/^(\S)\S*\s+/, "$1.") : x.name)}</span></span>`).join("、");
+  const word = (v, who) => v > 5 ? `${who}賺` : v < -5 ? `${who}虧` : `${who}差不多`;
+  const ok = TSF.res.filter((c) => c.them >= -5 && c.me > -5).sort((a, b) => b.me - a.me), bad = TSF.res.filter((c) => c.them < -5 && c.me > -5).sort((a, b) => b.me - a.me);
+  const rows = (TSF.showBad ? ok.concat(bad) : ok).slice(0, 6);
+  const cellv = (r) => `<td class="n">${f1(r.b)}</td><td class="n ${sgnCls(r.a - r.b)}">${f1(r.a)}</td>`;
+  const tbl = (c) => `<table class="vs simt tsfx"><tr><th>每週預估 分</th><th class="n">不換</th><th class="n">換了</th></tr>`
+    + c.meAbs.map((r) => `<tr><td>你・${r.l}</td>${cellv(r)}</tr>`).join("") + c.themAbs.map((r) => `<tr><td>${esc(tn(c.tid))}・${r.l}</td>${cellv(r)}</tr>`).join("") + `</table>`;
+  const head = (TSF.msg ? `<p class="sub">${TSF.msg}</p>` : "") + (!rows.length && !TSF.msg ? `<p class="sub">找不到「對方也能接受」的組合（對方不吃虧、你不虧）。${bad.length ? `有 ${bad.length} 組你賺但對方會吃虧，談成的機會低。` : ""}</p>` : "");
+  const tog = bad.length ? `<p class="sub"><button type="button" class="tsfgo" data-tsfbad>${TSF.showBad ? "只看對方能接受的" : `也看對方會吃虧的（${bad.length} 組）`}</button></p>` : "";
+  return head + rows.map((c) => `<div class="tsfr2"><div class="tsfh"><b class="${sgnCls(c.me)}">${word(c.me, "你")}</b><span>${word(c.them, "對方")}</span><button type="button" class="tsfgo" data-tsfpick="${TSF.res.indexOf(c)}">帶進模擬</button></div>
+    <div class="tsfl"><small>送出</small>${nm(c.give)}</div><div class="tsfl"><small>拿到</small>${nm(c.get)}<small> · ${esc(tn(c.tid))}</small></div>${tbl(c)}${c.worst != null ? `<p class="sub tsfw"><b class="${sgnCls(c.worst)}">最壞情況</b>：${esc(c.hurt.join("、"))} 整季不回，你每週 <b class="${sgnCls(c.worst)}">${sgn0(c.worst)}</b>${c.worst < -5 ? "（會虧，風險高）" : ""}</p>` : ""}</div>`).join("")
+    + `<p class="note">表格是剩下球季每週平均（例行賽和季後賽平均）的預估分數，綠字＝換了比較高、紅字＝比較低。兩種估法都列出來：每場預估看近況，長期水準看整季實力。不列你的核心（少他季後賽每週少 40 分 以上，你自己指定的除外）和對方每場不到 20 分的人（你指定的除外）。拿到的人有傷時，多列一行「整季不回」的最壞情況。預設只列「對方也能接受」的（對方不吃虧、你不虧），再依你賺多少排；對方會吃虧的組合可以按鈕展開看，但對方多半不會答應。</p>` + tog;
+}
+function tsfPaint() { const el = $("#tsFout"); if (el && CUR) el.innerHTML = tsfOutHtml(CUR); }
+const TSF_CACHE = new Map();
+async function tsfRun() {
+  const D = CUR; if (!D || TSF.pid == null) return;
+  const my = ++TSF.run, ck = `${D.period}|${TSF.mode}|${TSF.pid}|${TSF.shape}`;
+  if (TSF_CACHE.has(ck)) { TSF.res = TSF_CACHE.get(ck); TSF.msg = ""; tsfPaint(); return; }
+  const cands = tsfCands(D), mine = D.rosters[D.me.id] || [], tick = () => new Promise((r) => setTimeout(r, 0));
+  TSF.res = null; TSF.msg = "";
+  // 第 1 步：只算你這邊，留下你賺最多的前 24 組；第 2 步：只對這 12 組算對方，結果一組一組出現
+  const a = [];
+  for (let i = 0; i < cands.length; i++) {
+    if (TSF.run !== my) return;
+    TSF.msg = `第 1 步：先看你賺不賺 ${i + 1} / ${cands.length}…`; tsfPaint(); await tick();
+    const c = cands[i];
+    try { const S = tsfSide(D, mine, c.give.map((x) => x.id), c.get); a.push({ ...c, me: tsfScore(S.d), S }); } catch (e) { /* 算不出來的組合跳過 */ }
+  }
+  const top = a.sort((x, y) => y.me - x.me).slice(0, 24), out = [];
+  for (let i = 0; i < top.length; i++) {
+    if (TSF.run !== my) return;
+    TSF.msg = `第 2 步：看對方吃不吃虧 ${i + 1} / ${top.length}…`; TSF.res = out; tsfPaint(); await tick();
+    const c = top[i];
+    try {
+      const B = D.rosters[c.tid] || [], T = tsfSide(D, B, c.get.map((x) => x.id), c.give);
+      // 最壞情況：拿到的人有傷的話，假設他們整季不回（不上場），你每週變多少
+      const hurt = c.get.filter((x) => x.injury && x.injury !== "ACTIVE"); let worst = null;
+      if (hurt.length) { try { worst = tsfScore(tsfSide(D, mine, c.give.map((x) => x.id), c.get.filter((x) => !hurt.includes(x))).d); } catch (e) { worst = null; } }
+      out.push({ tid: c.tid, give: c.give, get: c.get, p: c.p, me: c.me, them: tsfScore(T.d), meAbs: tsfAbs(D, c.S.A0, c.S.A1), themAbs: tsfAbs(D, T.A0, T.A1), hurt: hurt.map((x) => x.name), worst });
+    } catch (e) { /* 跳過 */ }
+  }
+  if (TSF.run !== my) return;
+  TSF.res = out; TSF.msg = ""; TSF_CACHE.set(ck, out); tsfPaint();
+}
+function tsFindHtml(D) {
+  const mine = [...(D.rosters[D.me.id] || [])].sort((a, b) => b.avg - a.avg), opt = (x) => `<option value="${x.id}"${x.id === TSF.pid ? " selected" : ""}>${esc(x.name)}（${zf(x.avg)}）</option>`;
+  const others = D.teams.filter((t) => t.id !== D.me.id), buy = TSF.mode === "buy";
+  if (buy && TSF.tid != null && !others.some((t) => t.id === TSF.tid)) TSF.tid = null;
+  const list = !buy ? mine.map(opt).join("") : TSF.tid == null ? "" : [...(D.rosters[TSF.tid] || [])].sort((a, b) => b.avg - a.avg).map(opt).join("");
+  return `<div class="tsf"><div class="tmsec">找換誰</div>
+    <div class="tsfbar"><select id="tsFMode" class="msel" aria-label="賣出或買入"><option value="sell"${!buy ? " selected" : ""}>我要賣</option><option value="buy"${buy ? " selected" : ""}>我想買</option></select>
+    ${buy ? `<select id="tsFTeam" class="msel" aria-label="對方隊伍"><option value="">先選隊伍</option>${others.map((t) => `<option value="${t.id}"${t.id === TSF.tid ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select>` : ""}
+    <select id="tsFPid" class="msel" aria-label="球員"${buy && TSF.tid == null ? " disabled" : ""}><option value="">${!buy ? "選你要賣的人" : TSF.tid == null ? "先選隊伍" : "選你想買的人"}</option>${list}</select>
+    <select id="tsFShape" class="msel" aria-label="人數">${TSF_SHAPES.map((x) => `<option value="${x}"${x === TSF.shape ? " selected" : ""}>你送 ${x.split("-")[0]} 拿 ${x.split("-")[1]}</option>`).join("")}</select>
+    <button type="button" class="tsfgo" data-tsfind>找</button></div>
+    <div id="tsFout">${tsfOutHtml(D)}</div></div>`;
+}
 function tradeSimCard(D) {
   const others = D.teams.filter((t) => t.id !== D.me.id);
   if (TS.tid != null && !others.some((t) => t.id === TS.tid)) TS = { tid: null, give: [], get: [] };
@@ -5355,6 +5529,8 @@ function tradeSimCard(D) {
   if (TS.tid != null && TS.give.length && TS.get.length) { try { res = tsResult(D, simTrade(D, D.me.id, TS.tid, TS.give, TS.get), oname); } catch (e) { res = `<p class="sub">算不出來：${esc(e.message || e)}</p>`; } }
   return `<section class="card" id="tsCard">
     <h2>交易模擬 <small>剩下球季每天排最佳先發</small></h2>
+    ${tsFindHtml(D)}
+    <div class="tsf manual"><div class="tmsec">自己挑</div></div>
     <div class="tsbar"><select id="tsTeam" class="msel" aria-label="對方隊伍"><option value="">選對方隊伍</option>${others.map((t) => `<option value="${t.id}"${t.id === TS.tid ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select>${TS.give.length || TS.get.length ? `<button type="button" class="linkbtn" data-tsclear="1">清除勾選</button>` : ""}</div>
     ${TS.tid != null ? `<div class="tscols"><div><div class="tmsec">你送出</div>${pick(D.myRoster, "give", TS.give)}</div><div><div class="tmsec">你拿到</div>${pick(theirs, "get", TS.get)}</div></div>` : ""}
     <div id="tsOut">${res}</div>
@@ -5434,8 +5610,19 @@ if (!window.__tsBound) {
   window.__tsBound = true;
   document.addEventListener("change", (e) => {
     const t = e.target; if (!CUR || !t.closest || !t.closest("#tsCard")) return;
-    if (t.id === "tsTeam") { TS = { tid: t.value ? Number(t.value) : null, give: TS.give, get: [] }; tsRedraw(); }
+    if (t.id === "tsFMode") { TSF = { ...TSF, mode: t.value, tid: null, pid: null, res: null, msg: "", run: TSF.run + 1 }; tsRedraw(); }
+    else if (t.id === "tsFTeam") { TSF = { ...TSF, tid: t.value ? Number(t.value) : null, pid: null, res: null, msg: "", run: TSF.run + 1 }; tsRedraw(); }
+    else if (t.id === "tsFPid") { TSF = { ...TSF, pid: t.value ? Number(t.value) : null, res: null, msg: "", run: TSF.run + 1 }; tsRedraw(); }
+    else if (t.id === "tsFShape") { TSF = { ...TSF, shape: t.value, res: null, msg: "", run: TSF.run + 1 }; tsRedraw(); }
+    else if (t.id === "tsTeam") { TS = { tid: t.value ? Number(t.value) : null, give: TS.give, get: [] }; tsRedraw(); }
     else if (t.dataset.ts) { const k = t.dataset.ts, id = Number(t.value); TS[k] = t.checked ? [...new Set(TS[k].concat(id))] : TS[k].filter((x) => x !== id); tsRedraw(); }
+  });
+  document.addEventListener("click", (e) => {
+    const q = e.target.closest && e.target.closest("#tsCard [data-tsfind], #tsCard [data-tsfpick], #tsCard [data-tsfbad]"); if (!q || !CUR) return;
+    if (q.dataset.tsfbad != null) { TSF.showBad = !TSF.showBad; tsfPaint(); return; }
+    if (q.dataset.tsfind != null) { if (TSF.pid == null) { TSF.msg = "先選一位球員。"; tsfPaint(); } else tsfRun(); return; }
+    const c = TSF.res && TSF.res[Number(q.dataset.tsfpick)]; if (!c) return;
+    TS = { tid: c.tid, give: c.give.map((x) => x.id), get: c.get.map((x) => x.id) }; tsRedraw(); const o = $("#tsOut"); if (o) o.scrollIntoView({ block: "center", behavior: "smooth" });
   });
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-tsclear]")) { TS = { tid: TS.tid, give: [], get: [] }; tsRedraw(); } });
 }
@@ -5504,15 +5691,15 @@ function render(D, A) {
     <h1>${esc(D.me.name)} 日報</h1>
     <div class="hrmeta"><span class="hrchip">第 ${D.week} 週 · ${D.monday.getUTCMonth() + 1}/${D.monday.getUTCDate()}–${end.getUTCMonth() + 1}/${end.getUTCDate()}</span><span class="hrchip">戰績 ${rec(D.me)}</span></div>
     <div class="hrscore">
-      <div class="hrt me"><div class="n">${r0(D.myScore)}</div><div class="who">${esc(D.me.name)}</div></div>
+      <div class="hrt me"><div class="n">${r0(D.myScore)}</div><div class="who">${esc(shortTeam(D.me.name))}</div></div>
       <div class="hrvs">VS</div>
-      <div class="hrt op"><div class="n">${r0(D.oppScore)}</div><div class="who">${esc(D.opp.name)}</div></div>
+      <div class="hrt op"><div class="n">${r0(D.oppScore)}</div><div class="who">${esc(shortTeam(D.opp.name))}</div></div>
     </div>
     <i class="hrbar"><u style="width:${Math.round((D.myScore / Math.max(D.myScore + D.oppScore, 1)) * 100)}%"></u></i>
     <div class="hrstatus"><b class="lead ${diff > 0 ? "win" : diff < 0 ? "lose" : "tie"}">${diff > 0 ? "領先 +" : diff < 0 ? "落後 −" : "平手 "}${r0(Math.abs(diff))} 類</b><span class="hrdays"><small>剩餘</small>${A.days.map((d) => `<span>${esc(d.label.split(" ")[0].replace(/^週/, ""))}</span>`).join("") || "<span>無</span>"}</span></div>
     ${(() => { const C = A.chase, g = A.final; return C && g > 0 && C.oppLeft && C.opp.total >= 3 && g - C.opp.total <= 0 ? `<div class="hrchase"><b>小心被反超</b>對手還剩 ${C.oppLeft} 次撿人，<span class="nw">撿滿最多追 ${r0(C.opp.total)} 分</span><span class="nw">（你預估贏 ${r0(g)}）</span></div>` : ""; })()}
     ${D.habits && D.habits[D.opp.id] ? (() => { const h = D.habits[D.opp.id]; return `<div class="hrsec">對手習慣</div><div class="hrhab"><span class="hrchip hot rec2" role="button" tabindex="0" data-hab="${D.opp.id}">${esc(h.style)}型</span>${h.limit ? `<span class="hrchip">本週撿 ${h.used}/${h.limit}</span>` : ""}<span class="hrchip dim">整季 ${h.adds} 人</span></div>`; })() : ""}
-    ${A.threats.length ? ((T, one) => `<div class="hrsec">對手主力${one ? `<small>剩 ${T[0].n} 場</small>` : ""}</div><div class="hrths${one ? " one" : ""}">${T.map(({ x, n }) => `<div class="hrth"><span class="pname" data-pid="${x.id}">${esc(((nm) => (nm.length > 16 ? nm.replace(/^(\S)\S*\s+/, "$1.") : nm))(noDot(x.name)))}</span><i class="hrtb"><u style="width:${Math.max(6, Math.min(100, Math.round(((x.avg || 0) / 70) * 100)))}%"></u></i><b>${esc(c9Top(x.id))}</b>${one ? "" : `<small>剩 ${n} 場</small>`}</div>`).join("")}</div>`)([...A.threats].sort((a, b) => (b.x.avg || 0) - (a.x.avg || 0)), A.threats.every((t) => t.n === A.threats[0].n)) : ""}
+    ${A.threats.length ? ((T, one) => `<div class="hrsec">對手主力${one ? `<small>剩 ${T[0].n} 場</small>` : ""}</div><div class="hrths${one ? " one" : ""}">${T.map(({ x, n }) => `<div class="hrth"><span class="hrn"><span class="pname" data-pid="${x.id}">${esc(((nm) => (nm.length > 16 ? nm.replace(/^(\S)\S*\s+/, "$1.") : nm))(noDot(x.name)))}</span></span><i class="hrtb"><u style="width:${Math.max(6, Math.min(100, Math.round(((x.avg || 0) / 70) * 100)))}%"></u></i><b>${esc(c9Top(x.id))}</b>${one ? "" : `<small>剩 ${n} 場</small>`}</div>`).join("")}</div>`)([...A.threats].sort((a, b) => (b.x.avg || 0) - (a.x.avg || 0)), A.threats.every((t) => t.n === A.threats[0].n)) : ""}
   </section>
 
   <section class="card tdcard">
@@ -5534,7 +5721,7 @@ function render(D, A) {
   <div class="pane" id="p5">${c9TradeCard(D, A)}${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>
   <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>
 
-  <div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}${movesCard(D, A)}${habitCard(D)}${historyCard(D)}
+  <div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}${movesCard(D, A)}${tradeHistCard(D)}${habitCard(D)}${historyCard(D)}
 
   </div>`;
 
@@ -5892,6 +6079,53 @@ async function authInit() {
   if (AUTHED.role === "team") $("#team").hidden = true; // 朋友只能看自己那一隊，不能切換
 }
 $("#logout").addEventListener("click", () => { store("auth", ""); location.reload(); });
+
+// ---------- 音樂：貼上你自己的 YouTube／SoundCloud／Spotify 歌單連結，網址只存在這台裝置；按開才載入播放器，不影響網站載入 ----------
+function musicEmbed(url) {
+  let u; try { u = new URL(String(url).trim()); } catch (e) { return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, "");
+  if (h === "youtube.com" || h === "music.youtube.com" || h === "youtu.be") {
+    const list = u.searchParams.get("list"), id = h === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+    if (list && !id) return { src: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}`, h: 220 };
+    if (id) return { src: `https://www.youtube.com/embed/${encodeURIComponent(id)}${list ? `?list=${encodeURIComponent(list)}` : ""}`, h: 220 };
+  }
+  if (h === "soundcloud.com") return { src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(u.href)}&auto_play=false`, h: 300 };
+  if (h === "open.spotify.com") { const m = u.pathname.match(/\/(playlist|album|track|episode|show)\/([A-Za-z0-9]+)/); if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}`, h: m[1] === "track" || m[1] === "episode" ? 152 : 352 }; }
+  return null;
+}
+function musicInit() {
+  if ($("#musicBtn")) return;
+  const btn = document.createElement("button"); btn.id = "musicBtn"; btn.type = "button"; btn.setAttribute("aria-label", "音樂"); btn.textContent = "♪";
+  const box = document.createElement("div"); box.id = "musicBox"; box.hidden = true;
+  box.innerHTML = `<h3>音樂</h3><div class="mrow"><input id="musicUrl" type="url" inputmode="url" placeholder="貼上你的歌單連結" autocomplete="off"><button type="button" id="musicSave">播放</button></div><div id="musicPl"></div><p class="msub" id="musicMsg">支援 YouTube、SoundCloud、Spotify 的歌單或歌曲連結。連結只存在這台裝置。要自己按播放，瀏覽器不讓網頁自動出聲。</p>`;
+  document.body.append(box, btn);
+  const load = (url) => { const e = musicEmbed(url), pl = $("#musicPl"), msg = $("#musicMsg"); if (!e) { const chan = /(^|\/)(@[^/?]+|channel\/|c\/|user\/)/.test((() => { try { return new URL(String(url).trim()).pathname; } catch (x) { return ""; } })()); msg.innerHTML = chan ? '<span class="merr">這是歌手（頻道）頁，網頁放不進去。請改貼「一首歌」或「播放清單」的連結：在 YouTube／YouTube Music 打開那首歌或播放清單，按分享、複製連結（網址裡會有 v= 或 list=）。</span>' : '<span class="merr">這個連結看不懂，請貼 YouTube、SoundCloud 或 Spotify 的歌曲或播放清單網址。</span>'; return false; }
+    pl.innerHTML = `<iframe src="${esc(e.src)}" height="${e.h}" allow="autoplay; encrypted-media; clipboard-write; picture-in-picture" loading="lazy" title="音樂播放器"></iframe><p class="msub"><button type="button" id="musicClear">換一首／清除</button></p>`; msg.textContent = ""; return true; };
+  let loaded = false;
+  const saved = store("musicUrl"); if (saved) $("#musicUrl").value = saved;
+  btn.addEventListener("click", () => { box.hidden = !box.hidden; btn.classList.toggle("on", !box.hidden); if (!box.hidden && !loaded && saved) { loaded = load(saved); } });
+  box.addEventListener("click", (e) => {
+    if (e.target.id === "musicSave") { const v = $("#musicUrl").value.trim(); if (load(v)) { store("musicUrl", v); loaded = true; } }
+    else if (e.target.id === "musicClear") { store("musicUrl", ""); $("#musicPl").innerHTML = ""; $("#musicUrl").value = ""; $("#musicMsg").textContent = "已清除。"; loaded = false; }
+  });
+  $("#musicUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#musicSave").click(); });
+}
+musicInit();
+
+// ---------- 球員大頭貼（風格 B：圓角方形）：名字旁邊加 ESPN 的照片；只加在下面列出的卡片，其他卡片一律不加（避免把版面撐歪）；畫面重畫後自動補上 ----------
+const PH_CARDS = /^(今天要做的事|補強建議|聯盟動態|交易歷史|傷兵快報|整週出賽陣容|交易模擬)/; // 另外：本週對手主力（.hrth）
+function addHeads() {
+  const ok = (el) => { if (el.closest(".hrth")) return true; const sec = el.closest("section.card"), h = sec && sec.querySelector(":scope > h2"); return !!h && PH_CARDS.test(h.textContent.trim()); };
+  for (const n of document.querySelectorAll(".pname[data-pid]")) {
+    if (n.dataset.ph || n.closest("p, .todo-l, .note, .sub, h1, h2, h3, h4, .posd, .popl, .hc, .jc, .ijg-p, .ijg-later, button, .tspk, .rotbox, .rrmy") || !ok(n)) continue;
+    n.dataset.ph = "1";
+    const prev = n.previousElementSibling; if (prev && prev.classList.contains("ph")) continue;
+    const im = document.createElement("img"); im.className = "ph"; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.width = 30; im.height = 30;
+    im.src = `https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${n.dataset.pid}.png&w=140&h=100`; im.onerror = () => im.remove();
+    n.parentNode.insertBefore(im, n);
+  }
+}
+{ let t = 0; new MutationObserver((ms) => { if (ms.every((m) => [...m.addedNodes].every((x) => x.nodeType === 1 && x.classList.contains("ph")))) return; clearTimeout(t); t = setTimeout(addHeads, 150); }).observe(document.body, { childList: true, subtree: true }); }
 
 // ---------- 網頁有新版本就自動換新 ----------
 // 資料每 2 分鐘會自己更新，但網頁本身（版面、功能）不會；開著的分頁、加到主畫面的 App 常常一直用舊版。
