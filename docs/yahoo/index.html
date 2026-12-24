@@ -970,6 +970,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .c9wr{display:flex;align-items:baseline;gap:10px;margin-top:4px;color:var(--muted);font-size:13px}.c9wr b{font-size:34px;line-height:1.1;color:var(--ink)}.c9wr b.up{color:var(--ok)}
 .c9wk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:14px 0 6px;text-align:center;max-width:560px}.c9wk small{display:block;color:var(--muted);font-size:11px}.c9wk .c9f{width:100%;height:42px;margin:6px 0 5px;display:flex;justify-content:center}.c9wk .c9f img{width:56px;margin:0;flex:none}.c9wk .pname{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c9wk .k .c9f{opacity:.35}.c9wk .k span{display:block;font-size:11px;color:var(--muted)}.c9wk .past{opacity:.35}
 .c9tr{padding:14px 0;border-bottom:1px solid var(--line)}.c9tr>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.c9tr>div>span{display:flex;gap:6px}.c9tr em{font-style:normal;color:var(--accent);font-size:20px}.c9tr .m{font-weight:700;font-size:14.5px;margin:7px 0 5px;white-space:nowrap}.c9tr .m>span{gap:0;min-width:0}.c9tr small{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}.c9tr small b{font-weight:600}
+.c9why{margin-top:14px;border-top:1px solid var(--hero-line,#5a3820);padding-top:10px}.c9why h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 4px;font-size:15px}.c9why h3 b{font-size:22px;white-space:nowrap}.c9why small{color:var(--hero-muted);font-size:12px;font-weight:400}.c9y{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.c9y:last-child{border-bottom:0}.c9y span{min-width:0}.c9y small{display:block;margin-top:1px}.c9y i{font-style:normal;display:inline-block}.c9y b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}.c9y.o,.c9y.o b{color:var(--hero-muted)}.c9y.o b.up{color:var(--ok)}.c9y.o b.down{color:var(--bad)}
 @media(min-width:900px){.c9trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}}
 </style>
 
@@ -2683,7 +2684,7 @@ function movesCard(D, A) {
 // ---------- 更新紀錄（新的在最上面；true = 試做中，還沒放到即時版） ----------
 const verName = (n) => `v${Math.floor(n / 100)}.${n % 100}`; // 版本號：前 100 版是 v0.1～v0.99，第 100 版起是 v1.0；第三個值 300 = v3.0
 // 每一條的版本號：從最舊的往上數；有寫第三個值的就用那個版本號（例如幾版整合成一版）
-const CHANGES = [["每天自動算交易和撿人建議\n「本週」多一張輪流撿人：用陣容最後一格，一週裡哪天換誰、勝率會變多少。「補強」多一張可以談的交易：找你變強、對方也可能收的，看進季後賽機率和哪幾類會變多變少。只算 Sz fantasy，每天重算一次；原本的長期換人併到交易卡最下面", false], ["勝率算進傷兵回來的日子\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
+const CHANGES = [["季後賽機率說明為什麼變\n「季後賽」最上面多一段：進季後賽機率比前一天多或少幾 %，是因為誰的近況、傷兵、換人還是本週對戰。只看 Sz fantasy，每天重算一次", false], ["每天自動算交易和撿人建議\n「本週」多一張輪流撿人：用陣容最後一格，一週裡哪天換誰、勝率會變多少。「補強」多一張可以談的交易：找你變強、對方也可能收的，看進季後賽機率和哪幾類會變多變少。只算 Sz fantasy，每天重算一次；原本的長期換人併到交易卡最下面", false], ["勝率算進傷兵回來的日子\n本週和下週對戰以前把現在受傷的人整週當成不打，現在兩邊都從預計回歸日起算；IL 的人回來會佔名額，超過就當作丟掉價值最低的人。下週準備會列出兩邊誰預計回來", false], ["Yahoo 類別盟版\n照 ESPN 日報的版面和卡片做成類別盟版：本週對決改成逐類別勝率，撿人建議看能多贏幾類，季後賽機率逐類別模擬。球員的「分」是各類別換算的價值分，不是 fpts。", false, 1]];
 const VER_NO = (() => { const n = []; let v = 0; for (let k = CHANGES.length - 1; k >= 0; k--) { v = CHANGES[k][2] || v + 1; n[k] = v; } return n; })();
 // 更新紀錄：頁面最下面一行字，點了才畫出來、整頁打開（跟排行榜一樣）
 const changesHtml = () => `<section class="card rkcard"><button class="rkback" id="logBack" type="button" aria-label="關閉更新紀錄" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -6506,6 +6507,24 @@ function c9WeekMatch(D, a, b, L) {
   const save = D.week; D.week = -1; // 不算本週已打完的數據
   try { return catMatch(D, a, b, L[a], L[b]); } finally { D.week = save; }
 }
+// 進季後賽機率比前一次變多少、因為什麼（plan.json 的 why，算法在 fantasy_report/yahoo_why.js）
+function c9WhyHtml(D) {
+  const pl = c9Plan(D), w = pl && (pl.why || []).slice(-1)[0]; if (!w || !w.items) return "";
+  const pc = (v) => Math.round(v * 100), tot = pc(w.po) - pc(w.d0), nm = (t) => { const o = D.teams.find((x) => x.id === t); return o ? esc(shortTeam(o.name)) : "別隊"; }, md = (d) => d.slice(5).split("-").map(Number).join("/");
+  const near = new Date(w.d) - new Date(w.from) <= 86400000, sg = (n) => (n > 0 ? "+" : "−") + Math.abs(n) + "%", ppl = (a) => esc(a.map(noDot).join("、"));
+  const txt = (o) => { const up = o.v > 0, mine = o.t === D.me.id, who = o.n ? esc(noDot(o.n)) : "";
+    if (o.k === "week") return ["本週對戰" + (up ? "變好" : "變差"), o.x ? `預估贏 ${f1(o.x[0])} 類 → ${f1(o.x[1])} 類` : ""];
+    if (o.k === "weekN") return ["上週打完了", "全聯盟的戰績和新一週的對戰一起算"];
+    if (o.k === "weekO") return ["本週別隊的對戰", up ? "結果對你有利" : "結果對你不利"];
+    if (o.k === "lvl") return [`${who} 最近${up ? "打得好" : "打得差"}`, o.x ? `近 15 天${o.x <= 4 ? `只有 ${o.x} 場，還會再變` : ` ${o.x} 場`}` : ""];
+    if (o.k === "lvlT") return [`${nm(o.t)} ${up ? "近況變差" : "近況變好"}`, "整隊球員的最近表現"];
+    if (o.k === "inj") { const [a, b] = o.x, t = (d) => (d === "季末" ? "本季不會回來" : `預計 ${d} 回來`); return [`${who} ${!b ? "傷癒" : !a ? "受傷" : "回歸日改了"}`, [mine ? "" : nm(o.t), !b ? "" : !a || a === "季末" || b === "季末" ? t(b) : `${a} → ${b}`].filter(Boolean).join("，")]; }
+    if (o.k === "move") return [`${mine ? "你" : nm(o.t)}換人`, [["走", o.x[0]], ["來", o.x[1]]].filter((q) => q[1].length).map((q) => `<i>${q[0]} ${ppl(q[1])}</i>`).join("　")];
+    return null; };
+  const show = w.items.filter((o) => o.k !== "rest" && Math.abs(pc(o.v)) >= 1 && txt(o)).slice(0, 4), other = tot - show.reduce((s, o) => s + pc(o.v), 0);
+  const row = (h, sub, n, c = "") => `<div class="c9y${c}"><span>${h}${sub ? `<small>${sub}</small>` : ""}</span><b class="${n > 0 ? "up" : n < 0 ? "down" : ""}">${n ? sg(n) : "差不多"}</b></div>`;
+  return `<div class="c9why"><h3><span>${near ? "比前一天" : `比 ${md(w.from)}`} <small>${md(w.d)} 算的，${pc(w.d0)}% → ${pc(w.po)}%</small></span><b class="${tot > 0 ? "up" : tot < 0 ? "down" : ""}">${tot ? sg(tot) : "沒變"}</b></h3>${Math.abs(tot) < 2 && !show.some((o) => Math.abs(pc(o.v)) >= 2) ? "" : show.map((o) => row(...txt(o), pc(o.v))).join("") + (show.length || other ? row("其他加起來", "", other, " o") : "")}</div>`;
+}
 function c9PlayoffPane(D, A) {
   const O = A.odds; if (!O || !O.rows.length) return '<section class="card"><h2>季後賽</h2><p class="sub">還算不出季後賽機率，等下次更新。</p></section>';
   const me = D.me.id, rows = [...O.rows].sort((a, b) => b.w - a.w), seed = rows.findIndex((r) => r.t.id === me) + 1, my = rows[seed - 1], left = Y.poW - D.week, M = {};
@@ -6522,8 +6541,8 @@ function c9PlayoffPane(D, A) {
   // 每一類對上預估會進季後賽的其他隊，平均贏的機率
   const riv = rows.slice(0, O.spots).filter((r) => r.t.id !== me), cats = CATM.cats.map((c, i) => ({ c, p: riv.reduce((s, r) => { const x = M[r.t.id].rows[i]; return s + x.pw + x.pt / 2; }, 0) / Math.max(1, riv.length) })).sort((a, b) => b.p - a.p);
   return `<section class="card pohero"><div class="pok"><div><small>離季後賽</small><b>${left > 0 ? `${left}<em>週</em>` : "開打"}</b></div><div><small>預估種子</small><b>${seed}</b></div><div><small>進季後賽</small><b>${poPct(my.po).replace("%", "<em>%</em>")}</b></div></div>
-      <div class="popath">${path}</div>
-      <p class="note">右邊是照現在陣容、季後賽打一週的勝率（傷兵從預計回歸日算起），下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。</p></section>
+      ${c9WhyHtml(D)}<div class="popath">${path}</div>
+      <p class="note">右邊是照現在陣容、季後賽打一週的勝率（傷兵從預計回歸日算起），下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。${c9WhyHtml(D) ? "機率變動每天台灣傍晚算一次：把前一天和今天的差別一樣一樣換過去重算，看各影響多少；最上面的機率是打開當下算的，比賽打完會先變，原因等傍晚才更新。" : ""}</p></section>
     <div class="pogrid"><div class="pocol"><section class="card"><h2>季後賽每一類 <small>對其他 ${riv.length} 隊平均</small></h2>
       ${cats.map(({ c, p }) => { const [cl, tg] = catTag(p); return `<div class="pocat"><span>${esc(c.zh)}</span><i class="hbar"><u style="width:${Math.max(3, Math.round(p * 100))}%"></u></i><b class="${cl}">${catPct(p)}</b><small>${tg}</small></div>`; }).join("")}
       <p class="note">對上預估會進季後賽的其他隊，這一類平均贏的機率。拉鋸的類別最值得補強。</p></section></div>

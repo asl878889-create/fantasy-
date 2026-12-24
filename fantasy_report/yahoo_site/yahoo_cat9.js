@@ -166,6 +166,24 @@ function c9WeekMatch(D, a, b, L) {
   const save = D.week; D.week = -1; // 不算本週已打完的數據
   try { return catMatch(D, a, b, L[a], L[b]); } finally { D.week = save; }
 }
+// 進季後賽機率比前一次變多少、因為什麼（plan.json 的 why，算法在 fantasy_report/yahoo_why.js）
+function c9WhyHtml(D) {
+  const pl = c9Plan(D), w = pl && (pl.why || []).slice(-1)[0]; if (!w || !w.items) return "";
+  const pc = (v) => Math.round(v * 100), tot = pc(w.po) - pc(w.d0), nm = (t) => { const o = D.teams.find((x) => x.id === t); return o ? esc(shortTeam(o.name)) : "別隊"; }, md = (d) => d.slice(5).split("-").map(Number).join("/");
+  const near = new Date(w.d) - new Date(w.from) <= 86400000, sg = (n) => (n > 0 ? "+" : "−") + Math.abs(n) + "%", ppl = (a) => esc(a.map(noDot).join("、"));
+  const txt = (o) => { const up = o.v > 0, mine = o.t === D.me.id, who = o.n ? esc(noDot(o.n)) : "";
+    if (o.k === "week") return ["本週對戰" + (up ? "變好" : "變差"), o.x ? `預估贏 ${f1(o.x[0])} 類 → ${f1(o.x[1])} 類` : ""];
+    if (o.k === "weekN") return ["上週打完了", "全聯盟的戰績和新一週的對戰一起算"];
+    if (o.k === "weekO") return ["本週別隊的對戰", up ? "結果對你有利" : "結果對你不利"];
+    if (o.k === "lvl") return [`${who} 最近${up ? "打得好" : "打得差"}`, o.x ? `近 15 天${o.x <= 4 ? `只有 ${o.x} 場，還會再變` : ` ${o.x} 場`}` : ""];
+    if (o.k === "lvlT") return [`${nm(o.t)} ${up ? "近況變差" : "近況變好"}`, "整隊球員的最近表現"];
+    if (o.k === "inj") { const [a, b] = o.x, t = (d) => (d === "季末" ? "本季不會回來" : `預計 ${d} 回來`); return [`${who} ${!b ? "傷癒" : !a ? "受傷" : "回歸日改了"}`, [mine ? "" : nm(o.t), !b ? "" : !a || a === "季末" || b === "季末" ? t(b) : `${a} → ${b}`].filter(Boolean).join("，")]; }
+    if (o.k === "move") return [`${mine ? "你" : nm(o.t)}換人`, [["走", o.x[0]], ["來", o.x[1]]].filter((q) => q[1].length).map((q) => `<i>${q[0]} ${ppl(q[1])}</i>`).join("　")];
+    return null; };
+  const show = w.items.filter((o) => o.k !== "rest" && Math.abs(pc(o.v)) >= 1 && txt(o)).slice(0, 4), other = tot - show.reduce((s, o) => s + pc(o.v), 0);
+  const row = (h, sub, n, c = "") => `<div class="c9y${c}"><span>${h}${sub ? `<small>${sub}</small>` : ""}</span><b class="${n > 0 ? "up" : n < 0 ? "down" : ""}">${n ? sg(n) : "差不多"}</b></div>`;
+  return `<div class="c9why"><h3><span>${near ? "比前一天" : `比 ${md(w.from)}`} <small>${md(w.d)} 算的，${pc(w.d0)}% → ${pc(w.po)}%</small></span><b class="${tot > 0 ? "up" : tot < 0 ? "down" : ""}">${tot ? sg(tot) : "沒變"}</b></h3>${Math.abs(tot) < 2 && !show.some((o) => Math.abs(pc(o.v)) >= 2) ? "" : show.map((o) => row(...txt(o), pc(o.v))).join("") + (show.length || other ? row("其他加起來", "", other, " o") : "")}</div>`;
+}
 function c9PlayoffPane(D, A) {
   const O = A.odds; if (!O || !O.rows.length) return '<section class="card"><h2>季後賽</h2><p class="sub">還算不出季後賽機率，等下次更新。</p></section>';
   const me = D.me.id, rows = [...O.rows].sort((a, b) => b.w - a.w), seed = rows.findIndex((r) => r.t.id === me) + 1, my = rows[seed - 1], left = Y.poW - D.week, M = {};
@@ -182,8 +200,8 @@ function c9PlayoffPane(D, A) {
   // 每一類對上預估會進季後賽的其他隊，平均贏的機率
   const riv = rows.slice(0, O.spots).filter((r) => r.t.id !== me), cats = CATM.cats.map((c, i) => ({ c, p: riv.reduce((s, r) => { const x = M[r.t.id].rows[i]; return s + x.pw + x.pt / 2; }, 0) / Math.max(1, riv.length) })).sort((a, b) => b.p - a.p);
   return `<section class="card pohero"><div class="pok"><div><small>離季後賽</small><b>${left > 0 ? `${left}<em>週</em>` : "開打"}</b></div><div><small>預估種子</small><b>${seed}</b></div><div><small>進季後賽</small><b>${poPct(my.po).replace("%", "<em>%</em>")}</b></div></div>
-      <div class="popath">${path}</div>
-      <p class="note">右邊是照現在陣容、季後賽打一週的勝率（傷兵從預計回歸日算起），下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。</p></section>
+      ${c9WhyHtml(D)}<div class="popath">${path}</div>
+      <p class="note">右邊是照現在陣容、季後賽打一週的勝率（傷兵從預計回歸日算起），下面是兩邊預估各贏幾類。對手照預估戰績排種子推出來，可能碰到不只一隊時列最難打的。Yahoo 沒給季後賽每週的日期，所以只寫第幾週，也沒算那幾週誰比賽多。${c9WhyHtml(D) ? "機率變動每天台灣傍晚算一次：把前一天和今天的差別一樣一樣換過去重算，看各影響多少；最上面的機率是打開當下算的，比賽打完會先變，原因等傍晚才更新。" : ""}</p></section>
     <div class="pogrid"><div class="pocol"><section class="card"><h2>季後賽每一類 <small>對其他 ${riv.length} 隊平均</small></h2>
       ${cats.map(({ c, p }) => { const [cl, tg] = catTag(p); return `<div class="pocat"><span>${esc(c.zh)}</span><i class="hbar"><u style="width:${Math.max(3, Math.round(p * 100))}%"></u></i><b class="${cl}">${catPct(p)}</b><small>${tg}</small></div>`; }).join("")}
       <p class="note">對上預估會進季後賽的其他隊，這一類平均贏的機率。拉鋸的類別最值得補強。</p></section></div>

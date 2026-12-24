@@ -1,8 +1,8 @@
 // Yahoo 進季後賽機率「今天為什麼變」：每天留一份底，隔天把昨天和今天的差別一樣一樣換過去重算，看是誰造成的。不用 AI。
 // yahoo_plan.js 每天算建議時一起跑；結果寫進 docs/yahoo/plan.json 的 why 給網站讀，留底寫進 archive/2027/yahoo-state.json（網站不讀，只留最近一天）。
-//   why：[{ d 美東日期, po 進季後賽機率, from 前一次的日期, d0 前一次的機率, items: [[種類, 影響, 隊伍 id, 球員 id, 補充]…] }…]，新的在後面，最多 60 天
-//     種類：week 本週對戰（自己那組）、weekO 本週別組的對戰、inj 傷兵（補充＝[之前, 之後] 預計回歸日，null＝沒受傷）、
-//           lvl 近況（球員最近的數據）、lvlT 一整隊的近況、move 換人（補充＝[走的人, 來的人] 名字）、rest 剩下太零碎的
+//   why：[{ d 美東日期, po 進季後賽機率, from 前一次的日期, d0 前一次的機率, items: [{ k 種類, v 影響, t 隊伍 id, id 球員 id, n 名字, x 補充 }…] }…]，新的在後面，最多 60 天
+//     種類：week 本週對戰（自己那組；x＝[之前, 之後] 預估贏幾類）、weekN 換到新的一週（上週打完）、weekO 本週別組的對戰、inj 傷兵（x＝[之前, 之後] 預計回來的日期，null＝沒受傷）、
+//           lvl 自己球員的近況（x＝近 15 天打幾場）、lvlT 別隊整隊的近況、move 換人（x＝[走的人, 來的人] 名字）、rest 剩下太零碎的
 // 做法：
 //   機率用固定的一組亂數模擬 4 萬次，每組對戰只抽一次（贏幾類的分布先算好），所以兩天比起來幾乎沒有抽樣誤差
 //   每一項算兩次再平均：「昨天的樣子只換這一項」和「今天的樣子只退回這一項」；加起來跟總變化差一點的部分歸到 rest，不硬塞
@@ -50,7 +50,7 @@ function whyLib() {
   // 贏幾類的累積分布，抽一個數字就知道贏幾類（同一個亂數，勝率高的世界贏的類別不會比較少，兩邊才比得準）
   const cdf = (ps) => { let q = [1]; for (const p of ps) { const n = new Array(q.length + 1).fill(0); q.forEach((v, i) => { n[i] += v * (1 - p); n[i + 1] += v * p; }); q = n; } let s = 0; return q.map((v) => (s += v)); };
   const M = sched.filter((m) => m.w >= D.week), idx = Object.fromEntries(tids.map((t, i) => [t, i]));
-  let sd = 20270406; const rnd = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let sd = 0; const rnd = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   let U = null; const all = new Map(); // 上一次留底如果是上週，那週的對戰也要抽（用留底的勝率），所以亂數照對戰編號固定
   const uni = (k) => { if (!all.has(k)) { let h = 20270406; for (const ch of k) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; sd = h; all.set(k, Float32Array.from({ length: N }, rnd)); } return all.get(k); };
   const tieU = () => U || (U = tids.map((t) => uni("tie" + t)));
@@ -78,23 +78,23 @@ function whyRun({ lib, prev, now }) {
   // 本週以前的對戰：昨天的世界可能從上週開始，戰績和那幾週的勝率要一起換
   const mineK = new Set(L.sched.filter((m) => m.w <= cur && (m.a === me || m.b === me)).map((m) => m.k));
   const sameWeek = prev.week === cur;
-  if (sameWeek) { const mix = (mine) => (W, from) => Object.assign({}, W, { P: Object.fromEntries(Object.keys(W.P).map((k) => [k, mineK.has(k) === mine ? from.P[k] : W.P[k]])) }); F.push({ i: ["week", me], ap: mix(true) }, { i: ["weekO", 0], ap: mix(false) }); }
-  else F.push({ i: ["week", me], ap: (W, from) => Object.assign({}, W, { week: from.week, rec: from.rec, P: from.P }) });
+  if (sameWeek) { const mix = (mine) => (W, from) => Object.assign({}, W, { P: Object.fromEntries(Object.keys(W.P).map((k) => [k, mineK.has(k) === mine ? from.P[k] : W.P[k]])) }); const k = [...mineK].find((q) => q.endsWith("_" + cur)), sum = (W) => { const n = W.P[k].reduce((a, b) => a + b, 0); return Math.round((k.startsWith(me + "_") ? n : W.P[k].length - n) * 10) / 10; }; F.push({ i: { k: "week", t: me, x: k ? [sum(W0), sum(W1)] : null }, ap: mix(true) }, { i: { k: "weekO" }, ap: mix(false) }); }
+  else F.push({ i: { k: "weekN" }, ap: (W, from) => Object.assign({}, W, { week: from.week, rec: from.rec, P: from.P }) });
   const ids = Object.keys(teamOf), INJ = [1, 2], LVL = [3, 4, 5];
   const drift = (id) => { const a = W0.pl[id], b = W1.pl[id]; return a[1] !== b[1] || (a[1] && Math.abs(a[2] - b[2]) > 2); }; // 沒有回歸日的人每天往後延一天，不算新消息
-  const small = [];
-  for (const id of ids) if (J([1, 2].map((i) => W0.pl[id][i])) !== J([1, 2].map((i) => W1.pl[id][i]))) { if (drift(id)) F.push({ i: ["inj", teamOf[id], Number(id), [W0.pl[id][1] ? W0.pl[id][2] : null, W1.pl[id][1] ? W1.pl[id][2] : null]], ap: plMix([id], INJ) }); else small.push(id); }
-  if (small.length) F.push({ i: ["rest", 0], ap: plMix(small, INJ) });
+  const small = [], name = (id) => W1.pl[id][0], day = (q) => { if (!q[1]) return null; const t = addDays(D.today, q[2] - D.period); return q[2] - D.period > 300 ? "季末" : `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
+  const gp15 = (id) => { const s = ((CUR_E[id] || {}).stats || []).find((x) => x.id === "02" + SEASON); return s && s.stats ? Number(s.stats["42"]) || 0 : null; };
+  for (const id of ids) if (J([1, 2].map((i) => W0.pl[id][i])) !== J([1, 2].map((i) => W1.pl[id][i]))) { if (drift(id)) F.push({ i: { k: "inj", t: teamOf[id], id: Number(id), n: name(id), x: [day(W0.pl[id]), day(W1.pl[id])] }, ap: plMix([id], INJ) }); else small.push(id); }
+  if (small.length) F.push({ i: { k: "rest" }, ap: plMix(small, INJ) });
   const lv = ids.filter((id) => J(LVL.map((i) => W0.pl[id][i])) !== J(LVL.map((i) => W1.pl[id][i])));
-  for (const t of Object.keys(S1.ros).map(Number)) { const l = lv.filter((id) => teamOf[id] === t); if (t === me) for (const id of l) F.push({ i: ["lvl", t, Number(id)], ap: plMix([id], LVL) }); else if (l.length) F.push({ i: ["lvlT", t], ap: plMix(l, LVL) }); }
-  const fa = [...new Set(prev.fas.concat(S1.fas))].filter((id) => !teamOf[id]); F.push({ i: ["rest", 0], ap: (W, from) => Object.assign({}, plMix(fa.map(String), [1, 2, 3, 4, 5])(W, from), { fas: from.fas }) });
+  for (const t of Object.keys(S1.ros).map(Number)) { const l = lv.filter((id) => teamOf[id] === t); if (t === me) for (const id of l) F.push({ i: { k: "lvl", t, id: Number(id), n: name(id), x: gp15(id) }, ap: plMix([id], LVL) }); else if (l.length) F.push({ i: { k: "lvlT", t }, ap: plMix(l, LVL) }); }
+  const fa = [...new Set(prev.fas.concat(S1.fas))].filter((id) => !teamOf[id]); F.push({ i: { k: "rest" }, ap: (W, from) => Object.assign({}, plMix(fa.map(String), [1, 2, 3, 4, 5])(W, from), { fas: from.fas }) });
   // 換人：同一天互換球員的隊伍綁成一項（交易），不然中間會有人同時在兩隊
   const moved = Object.keys(S1.ros).map(Number).filter((t) => J([...prev.ros[t]].sort()) !== J([...S1.ros[t]].sort())), grp = [];
   for (const t of moved) { const link = grp.filter((g) => g.some((u) => prev.ros[u].some((id) => S1.ros[t].includes(id)) || prev.ros[t].some((id) => S1.ros[u].includes(id)))); link.forEach((g) => grp.splice(grp.indexOf(g), 1)); grp.push([t].concat(...link)); }
-  for (const g of grp) { const t = g.includes(me) ? me : g[0], nm = (l) => l.map((id) => W1.pl[id][0]); F.push({ i: ["move", t, 0, [nm(prev.ros[t].filter((id) => !S1.ros[t].includes(id))), nm(S1.ros[t].filter((id) => !prev.ros[t].includes(id)))]], ap: (W, from) => Object.assign({}, W, { ros: Object.assign({}, W.ros, Object.fromEntries(g.map((u) => [u, from.ros[u]]))) }) }); }
+  for (const g of grp) { const t = g.includes(me) ? me : g[0], nm = (l) => l.map((id) => W1.pl[id][0]); F.push({ i: { k: "move", t, x: [nm(prev.ros[t].filter((id) => !S1.ros[t].includes(id))), nm(S1.ros[t].filter((id) => !prev.ros[t].includes(id)))] }, ap: (W, from) => Object.assign({}, W, { ros: Object.assign({}, W.ros, Object.fromEntries(g.map((u) => [u, from.ros[u]]))) }) }); }
   for (const f of F) f.v = (L.po(f.ap(W0, W1), me) - p0 + p1 - L.po(f.ap(W1, W0), me)) / 2;
-  const rest = p1 - p0 - F.filter((f) => f.i[0] !== "rest").reduce((s, f) => s + f.v, 0);
-  const items = F.filter((f) => f.i[0] !== "rest" && Math.abs(f.v) >= 0.0005).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).map((f) => [f.i[0], r3(f.v), ...f.i.slice(1)]);
-  return { state: S1, row: Object.assign(out, { from: prev.date, d0: r3(p0), items: items.concat([["rest", r3(rest)]]) }) };
+    const items = F.filter((f) => f.i.k !== "rest" && Math.abs(f.v) >= 0.0005).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 12).map((f) => Object.assign({ v: r3(f.v) }, f.i));
+  return { state: S1, row: Object.assign(out, { from: prev.date, d0: r3(p0), items: items.concat({ k: "rest", v: r3(p1 - p0 - items.reduce((s, f) => s + f.v, 0)) }) }) };
 }
 module.exports = { whyRun, whyArg: (prev, now) => ({ lib: whyLib.toString(), prev, now }) };

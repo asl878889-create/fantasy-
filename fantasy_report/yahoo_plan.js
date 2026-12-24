@@ -9,8 +9,8 @@
 //   長期撿人：換掉價值最低的三個健康球員之一，季後賽那四週每週要多贏 0.05 類以上
 //   輪流撿人：本週還沒定（勝率 5%～95%）就算本週，不然算下週；拿價值最低的健康球員那一格，照每週撿人上限一步一步挑讓勝率加最多的人
 // 對方拒絕的交易可以手動寫進 plan.json 的 refused（[{ give: [球員 id], get: [球員 id], at }]），60 天內不再建議
-const fs = require("fs"), path = require("path"), { inPage } = require("./yahoo_page.js");
-const DRY = process.argv.includes("--dry"), FILE = path.resolve(__dirname, "../docs/yahoo/plan.json");
+const fs = require("fs"), path = require("path"), { inPage } = require("./yahoo_page.js"), { whyRun, whyArg } = require("./yahoo_why.js");
+const DRY = process.argv.includes("--dry"), FILE = path.resolve(__dirname, "../docs/yahoo/plan.json"), STATE = path.resolve(__dirname, "../archive/2027/yahoo-state.json"); // STATE：給「機率為什麼變」比對的留底，見 yahoo_why.js
 
 // ---------- 在網頁裡跑的計算 ----------
 function compute({ refused, before }) {
@@ -95,5 +95,12 @@ function compute({ refused, before }) {
   const { debug, ...r } = await inPage(compute, { refused, before: (prev.trades || []).map((o) => o.give.map((x) => x.id).sort().join() + ">" + o.get.map((x) => x.id).sort().join()) });
   console.log(JSON.stringify(debug)); if (DRY) console.log(JSON.stringify(r, null, 1));
   if (Date.now() - new Date(r.data) > 36 * 3600000) throw new Error("Yahoo 陣容資料超過 36 小時沒更新，不寫檔");
-  if (!DRY) { fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), ...r, refused }, null, 1)); console.log(`寫好了：交易 ${r.trades.length} 筆、長期撿人 ${r.picks.length} 筆、輪流撿人 ${r.stream ? r.stream.steps.length : 0} 步`); }
+  // 進季後賽機率比前一次變了多少、因為什麼；算不出來不影響建議。同一天重跑就留著原本那筆，留底也不換
+  let why = prev.why || [];
+  try {
+    let old = null; try { old = JSON.parse(fs.readFileSync(STATE, "utf8")); } catch (e) { /* 第一次還沒有留底 */ }
+    const { state, row } = await inPage(whyRun, whyArg(old)); if (DRY) console.log(JSON.stringify(row));
+    if (!old || state.p > old.p) { why = why.filter((o) => o.d !== row.d).concat(row).slice(-60); if (!DRY) fs.writeFileSync(STATE, JSON.stringify(state)); }
+  } catch (e) { console.error("機率為什麼變沒算成：" + e.message); }
+  if (!DRY) { fs.writeFileSync(FILE, JSON.stringify({ updated: new Date().toISOString(), ...r, why, refused }, null, 1)); console.log(`寫好了：交易 ${r.trades.length} 筆、長期撿人 ${r.picks.length} 筆、輪流撿人 ${r.stream ? r.stream.steps.length : 0} 步`); }
 })().catch((e) => { console.error("Yahoo 每日建議失敗：" + e.message); process.exit(1); });
