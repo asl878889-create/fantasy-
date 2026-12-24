@@ -6171,7 +6171,7 @@ const PH_CARDS = /^(今天要做的事|補強建議|聯盟動態|交易歷史|�
 function addHeads() {
   const ok = (el) => { if (el.closest(".hrth, .tmpn")) return true; const sec = el.closest("section.card"), h = sec && sec.querySelector(":scope > h2"); return !!h && PH_CARDS.test(h.textContent.trim()); };
   for (const n of document.querySelectorAll(".pname[data-pid]")) {
-    if (n.dataset.ph || n.closest("p, .note, .sub, h1, h2, h3, h4, .posd, .popl, .hc, .jc, .ijg-p, button, .tspk, .rotbox, .rrmy") || !ok(n)) continue;
+    if (n.dataset.ph || n.closest("p, .todo-l, .note, .sub, h1, h2, h3, h4, .posd, .popl, .hc, .jc, .ijg-p, button, .tspk, .rotbox, .rrmy") || !ok(n)) continue;
     n.dataset.ph = "1";
     const prev = n.previousElementSibling; if (prev && prev.classList.contains("ph")) continue;
     const im = document.createElement("img"); im.className = "ph"; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.width = 30; im.height = 30;
