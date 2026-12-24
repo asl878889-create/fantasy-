@@ -18,11 +18,12 @@ function whyLib() {
   const games = {}; for (const x of Object.values(D.rosters).flat().concat(D.fas)) games[x.proTeamId] = x.games;
   const sched = D.lg.schedule.filter((x) => x.away && x.matchupPeriodId <= reg).map((m) => ({ a: m.home.teamId, b: m.away.teamId, w: m.matchupPeriodId, k: `${m.home.teamId}_${m.away.teamId}_${m.matchupPeriodId}` }));
 
-  // 今天的樣子。pl：[名字, 傷兵?, 預計哪個比賽日回來, 每場預估, 今年每場, 近 15 天每場, NBA 球隊, 位置]
+  // 今天的樣子。pl：[名字, 傷兵?, 預計哪個比賽日回來, 每場預估, 今年每場, 近 15 天每場, NBA 球隊, 位置, 近 15 天幾場, 名額不夠時比誰先丟的分數]
+  //   v：算法或欄位改了就加 1，跟舊的留底不比（不然會把改算法說成球員的關係）
   const state = () => {
     const fas = simFA(D, "val").slice(0, 25), pl = {};
-    for (const x of Object.values(D.rosters).flat().concat(fas)) pl[x.id] = [x.name, x.out ? 1 : 0, simBack(x, D), sig(x.val || 0), pack((CUR_E[x.id] || {})._cat), x.out ? null : pack((CUR_E[x.id] || {})._cat15), x.proTeamId, x.slots];
-    return { p: D.period, date: new Date(D.today).toISOString().slice(0, 10), week: D.week, monday: D.weekPeriods[0], cats: CATM.cats.map((c) => c.id), data: Y.raw.fetched_at,
+    for (const x of Object.values(D.rosters).flat().concat(fas)) pl[x.id] = [x.name, x.out ? 1 : 0, simBack(x, D), sig(x.val || 0), pack((CUR_E[x.id] || {})._cat), x.out ? null : pack((CUR_E[x.id] || {})._cat15), x.proTeamId, x.slots, (CUR_E[x.id] || {})._n15 || 0, sig(keepVal(x))];
+    return { v: 2, p: D.period, date: new Date(D.today).toISOString().slice(0, 10), week: D.week, monday: D.weekPeriods[0], cats: CATM.cats.map((c) => c.id), data: Y.raw.fetched_at,
       rec: Object.fromEntries(D.teams.map((t) => { const r = t.record.overall; return [t.id, [r.wins, r.losses, r.ties]]; })),
       ros: Object.fromEntries(tids.map((id) => [id, D.rosters[id].map((x) => x.id)])), fas: fas.map((x) => x.id), pl };
   };
@@ -33,16 +34,16 @@ function whyLib() {
   // 一個世界：球員各看各的資料（pl 可以混昨天和今天的），算每隊每週的各類別預估；monday 是本週一的比賽日
   const cap = simCap(D), memo = new Map(), wkCache = new Map();
   const obj = (id, q) => { const k = JSON.stringify(q); let m = memo.get(id); if (!m) memo.set(id, (m = new Map())); let o = m.get(k);
-    if (!o) { o = { id: Number(id), name: q[0], out: !!q[1], back: q[1] ? q[2] : 0, val: q[3], proj: q[3], slots: q[7], games: games[q[6]] || new Set(), a: unpack(q[4]), r: unpack(q[5]), key: id + "#" + m.size }; m.set(k, o); }
+    if (!o) { o = { id: Number(id), name: q[0], out: !!q[1], back: q[1] ? q[2] : 0, val: q[3], proj: q[3], slots: q[7], games: games[q[6]] || new Set(), a: unpack(q[4]), r: unpack(q[5]), n: q[8], keep: q[9], key: id + "#" + m.size }; m.set(k, o); }
     return o; };
-  const line = (o) => o.line || (o.line = catProjOf(o.r, o.a));
+  const line = (o) => o.line || (o.line = catProjOf(o.r, o.a, o.n));
   const rest = (days) => { const R = {}; for (const c of CATM.cats) R[c.id] = c.def.pct ? { m: 0, a: 0, v: 0 } : { m: 0, v: 0 }; // 跟網站的 catRest 一樣，球員資料改讀世界裡的
     for (const day of days) for (const o of day) { const l = line(o); if (!l) continue;
       for (const c of CATM.cats) { const x = l[c.id], t = R[c.id];
         if (c.def.pct) { const p = x[1] > 0 ? x[0] / x[1] : 0; t.m += x[0]; t.a += x[1]; t.v += c.def.ratio ? (x[0] * 0.5) ** 2 / Math.max(1, x[1]) : x[1] * p * (1 - p) * 1.3; } else { t.m += x; t.v += (c.def.cv * Math.max(x, 0.15)) ** 2; } } }
     return R; };
   const strength = (W, tid, w) => {
-    const p0 = D.weekPeriods[0] + 7 * (w - D.week), ros = W.ros[tid].map((id) => obj(id, W.pl[id])), a = ros.filter((o) => o.back <= p0 + 6).sort((u, v) => v.val - u.val).slice(0, cap);
+    const p0 = D.weekPeriods[0] + 7 * (w - D.week), ros = W.ros[tid].map((id) => obj(id, W.pl[id])), a = ros.filter((o) => o.back <= p0 + 6).sort((u, v) => v.keep - u.keep).slice(0, cap);
     if (a.length < cap) { const used = new Set(Object.values(W.ros).flat()); for (const f of W.fas.filter((id) => !used.has(id) && !W.pl[id][1]).map((id) => obj(id, W.pl[id])).sort((u, v) => v.val - u.val)) { if (a.length >= cap) break; a.push(f); } }
     const k = w + "|" + a.map((o) => o.key).sort().join(); let r = wkCache.get(k);
     if (!r) wkCache.set(k, (r = rest([0, 1, 2, 3, 4, 5, 6].map((i) => bestLineup(a.filter((o) => p0 + i >= o.back && o.games.has(p0 + i)), D.seats)))));
@@ -70,7 +71,7 @@ function whyLib() {
 function whyRun({ lib, prev, now }) {
   const L = (0, eval)("(" + lib + ")")(), { D, r3 } = L, me = D.me.id, S1 = now || L.state(); if (!now) S1.P = L.probs(S1);
   const cur = D.week, keep = (P) => Object.fromEntries(Object.entries(P).filter(([k]) => Number(k.split("_")[2]) <= cur)), W1 = Object.assign({}, S1, { P: keep(S1.P) }), p1 = L.po(W1, me);
-  const out = { d: S1.date, po: r3(p1) }; if (!prev || prev.cats.join() !== S1.cats.join() || S1.p <= prev.p || cur - prev.week > 1) return { state: S1, row: out };
+  const out = { d: S1.date, po: r3(p1) }; if (!prev || prev.v !== S1.v || prev.cats.join() !== S1.cats.join() || S1.p <= prev.p || cur - prev.week > 1) return { state: S1, row: out };
   const W0 = Object.assign({}, prev, { P: keep(prev.P), pl: Object.assign({}, S1.pl, prev.pl) }); W1.pl = Object.assign({}, prev.pl, S1.pl); // 只有一天有資料的人（自由球員進出名單）兩邊當成一樣
   const p0 = L.po(W0, me), J = JSON.stringify, F = [], teamOf = {}; for (const S of [prev, S1]) for (const [t, l] of Object.entries(S.ros)) for (const id of l) teamOf[id] = Number(t);
   // 每一項：ap(要改的世界, 來源世界) 把這一項換成來源的樣子
@@ -80,7 +81,7 @@ function whyRun({ lib, prev, now }) {
   const sameWeek = prev.week === cur;
   if (sameWeek) { const mix = (mine) => (W, from) => Object.assign({}, W, { P: Object.fromEntries(Object.keys(W.P).map((k) => [k, mineK.has(k) === mine ? from.P[k] : W.P[k]])) }); const k = [...mineK].find((q) => q.endsWith("_" + cur)), sum = (W) => { const n = W.P[k].reduce((a, b) => a + b, 0); return Math.round((k.startsWith(me + "_") ? n : W.P[k].length - n) * 10) / 10; }; F.push({ i: { k: "week", t: me, x: k ? [sum(W0), sum(W1)] : null }, ap: mix(true) }, { i: { k: "weekO" }, ap: mix(false) }); }
   else F.push({ i: { k: "weekN" }, ap: (W, from) => Object.assign({}, W, { week: from.week, rec: from.rec, P: from.P }) });
-  const ids = Object.keys(teamOf), INJ = [1, 2], LVL = [3, 4, 5];
+  const ids = Object.keys(teamOf), INJ = [1, 2], LVL = [3, 4, 5, 8, 9];
   const drift = (id) => { const a = W0.pl[id], b = W1.pl[id]; return a[1] !== b[1] || (a[1] && Math.abs(a[2] - b[2]) > 2); }; // 沒有回歸日的人每天往後延一天，不算新消息
   const small = [], name = (id) => W1.pl[id][0], day = (q) => { if (!q[1]) return null; const t = addDays(D.today, q[2] - D.period); return q[2] - D.period > 300 ? "季末" : `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
   const gp15 = (id) => { const s = ((CUR_E[id] || {}).stats || []).find((x) => x.id === "02" + SEASON); return s && s.stats ? Number(s.stats["42"]) || 0 : null; };
@@ -88,7 +89,7 @@ function whyRun({ lib, prev, now }) {
   if (small.length) F.push({ i: { k: "rest" }, ap: plMix(small, INJ) });
   const lv = ids.filter((id) => J(LVL.map((i) => W0.pl[id][i])) !== J(LVL.map((i) => W1.pl[id][i])));
   for (const t of Object.keys(S1.ros).map(Number)) { const l = lv.filter((id) => teamOf[id] === t); if (t === me) for (const id of l) F.push({ i: { k: "lvl", t, id: Number(id), n: name(id), x: gp15(id) }, ap: plMix([id], LVL) }); else if (l.length) F.push({ i: { k: "lvlT", t }, ap: plMix(l, LVL) }); }
-  const fa = [...new Set(prev.fas.concat(S1.fas))].filter((id) => !teamOf[id]); F.push({ i: { k: "rest" }, ap: (W, from) => Object.assign({}, plMix(fa.map(String), [1, 2, 3, 4, 5])(W, from), { fas: from.fas }) });
+  const fa = [...new Set(prev.fas.concat(S1.fas))].filter((id) => !teamOf[id]); F.push({ i: { k: "rest" }, ap: (W, from) => Object.assign({}, plMix(fa.map(String), [1, 2].concat(LVL))(W, from), { fas: from.fas }) });
   // 換人：同一天互換球員的隊伍綁成一項（交易），不然中間會有人同時在兩隊
   const moved = Object.keys(S1.ros).map(Number).filter((t) => J([...prev.ros[t]].sort()) !== J([...S1.ros[t]].sort())), grp = [];
   for (const t of moved) { const link = grp.filter((g) => g.some((u) => prev.ros[u].some((id) => S1.ros[t].includes(id)) || prev.ros[t].some((id) => S1.ros[u].includes(id)))); link.forEach((g) => grp.splice(grp.indexOf(g), 1)); grp.push([t].concat(...link)); }

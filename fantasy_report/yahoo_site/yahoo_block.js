@@ -66,7 +66,7 @@ function yValue(pl) {
     const gp = Number(s.stats["42"]) || (s.statSplitTypeId === 5 ? 1 : 0); if (!gp) continue;
     const line = catLine(s.stats, gp), v = catValOf(line);
     s.appliedAverage = v; s.appliedTotal = v * gp;
-    if (s.id === "00" + SEASON) pl._cat = line; else if (s.id === "02" + SEASON) pl._cat15 = line;
+    if (s.id === "00" + SEASON) pl._cat = line; else if (s.id === "02" + SEASON) { pl._cat15 = line; pl._n15 = gp; }
   }
   return pl;
 }
@@ -186,17 +186,21 @@ async function get(url, filter) {
 const overP = (x, p) => { const g = (TEAM_GAME[x.proTeamId] || {})[p]; return !!g && (g.statsOfficial || Date.now() >= g.date + 3.5 * 3600000); };
 const playingOn = (D, ros, p) => bestLineup(canPlayOn(D, ros, p).filter((x) => x.games.has(p) && !overP(x, p)).map((x) => dayProj(x, p, D)), D.seats);
 const pCat = (o) => { let b = o; while (!Object.prototype.hasOwnProperty.call(b, "name") && Object.getPrototypeOf(b)) b = Object.getPrototypeOf(b);
-  const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: o.out ? null : s._cat15, f }; }; // 傷兵只看今年：他們的近 15 天 ESPN 有時給舊的、有時沒有，勝率會跳來跳去
+  const f = b.proj ? o.proj / b.proj : 1, s = CUR_E[b.id] || {}; return { a: s._cat, r: o.out ? null : s._cat15, n: s._n15, f }; }; // 傷兵只看今年：他們的近 15 天 ESPN 有時給舊的、有時沒有，勝率會跳來跳去
 let CUR_E = {}; // ESPN 球員 id → 換算過的 ESPN 球員資料（有 _cat）
-function catProjOf(line15, line) { // 每場預估：今年七成、近 15 天三成
+// 每場預估：今年＋近 15 天。近 15 天打滿 7 場才占三成，打越少占越少（2 場只占不到一成）
+//   以前固定三成，只打兩場的人也一樣，進季後賽機率一天會跳好幾 %。12/24 用本季 1.7 萬場驗證（拿到當天為止的數據猜後兩週）：打 1～4 場的人猜得比較準
+const cat15W = (n) => 0.3 * Math.min(1, (n || 0) / 7);
+function catProjOf(line15, line, n) {
   if (!line) return null; if (!line15) return line;
-  const o = {}; for (const k of Object.keys(line)) o[k] = Array.isArray(line[k]) ? [0.7 * line[k][0] + 0.3 * line15[k][0], 0.7 * line[k][1] + 0.3 * line15[k][1]] : 0.7 * line[k] + 0.3 * line15[k]; return o;
+  const w = cat15W(n), s = 1 - w;
+  const o = {}; for (const k of Object.keys(line)) o[k] = Array.isArray(line[k]) ? [s * line[k][0] + w * line15[k][0], s * line[k][1] + w * line15[k][1]] : s * line[k] + w * line15[k]; return o;
 }
 // 一隊剩下日子的各類別預估：{ 類別: { m, v } }（計數：總和和變異數；命中率：命中、出手、變異數）
 function catRest(lineups) {
   const R = {}; for (const c of CATM.cats) R[c.id] = c.def.pct ? { m: 0, a: 0, v: 0 } : { m: 0, v: 0 };
   for (const day of lineups) for (const o of day) {
-    const { a, r, f } = pCat(o), line = catProjOf(r, a); if (!line) continue;
+    const { a, r, n, f } = pCat(o), line = catProjOf(r, a, n); if (!line) continue;
     for (const c of CATM.cats) { const x = line[c.id], t = R[c.id];
       if (c.def.pct) { const mm = x[0] * f, aa = x[1] * f, p = aa > 0 ? mm / aa : 0; t.m += mm; t.a += aa; t.v += c.def.ratio ? (mm * 0.5) ** 2 / Math.max(1, aa) : aa * p * (1 - p) * 1.3; }
       else { const mu = x * f; t.m += mu; t.v += (c.def.cv * Math.max(mu, 0.15)) ** 2; } }
@@ -280,8 +284,14 @@ function analyse(D) {
 }
 
 // 某一週能用的人：傷兵那週內會回來才算，超過名額先丟最弱的，不夠就用最好的自由球員補（跟 ESPN 版模擬同一個原則；不補的話，傷兵多的隊會被低估）
+// 名額不夠時先丟誰：看整季表現，不看近況（主力受傷那場提早下場，近況會變得很低，以前會被當成最弱的丟掉）；今年打不到 10 場就跟去年比、取高的
+const keepVal = (x) => (x.gp < 10 && x.lastYear && x.gpLY >= 20 ? Math.max(x.avg || 0, x.lastYear) : x.avg || x.val || 0);
+function canPlayOn(D, ros, p) { // 跟 ESPN 版同一個做法，只差丟人看 keepVal
+  const back = (x) => (x.out ? Math.max(simBack(x, D), D.period + 1) : 0), a = ros.filter((x) => p >= back(x)), room = simCap(D) - Math.max(0, ros.length - a.length - simIrCap(D));
+  return a.length > room ? [...a].sort((x, y) => keepVal(y) - keepVal(x)).slice(0, room) : a;
+}
 function yActive(D, ros, p0) {
-  const cap = simCap(D), a = ros.map((x) => ({ x, back: simBack(x, D) })).filter((o) => o.back <= p0 + 6).sort((u, v) => v.x.val - u.x.val).slice(0, cap);
+  const cap = simCap(D), a = ros.map((x) => ({ x, back: simBack(x, D) })).filter((o) => o.back <= p0 + 6).sort((u, v) => keepVal(v.x) - keepVal(u.x)).slice(0, cap);
   for (const f of simFA(D, "val")) { if (a.length >= cap) break; if (!ros.includes(f)) a.push({ x: f, back: 0 }); }
   return a;
 }
