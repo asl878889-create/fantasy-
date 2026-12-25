@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-25T01:11:12.484Z",
+ "updated": "2026-12-25T13:11:54.458Z",
  "items": {
   "1966": {
    "n": "LeBron James",
-   "when": "2026-12-24T18:41Z",
-   "head": "James (back) won't play in Wednesday's game against the Rockets.",
-   "story": "James has appeared in six consecutive outings, most recently a 107-96 loss to Charlotte on Monday, but he's set to miss his seventh game of the season due to lower back/sciatica management. With Joel Embiid (ankle) also sidelined versus Houston, Dominick Barlow, Dean Wade and Jabari Walker should all receive additional minutes. James should be ready and available for his first visit to LA to face his former Lakers squad on Christmas Day.",
-   "zh": "下背／坐骨神經痛管理，週三對火箭確定缺陣，預計聖誕節對湖人可以出賽"
+   "when": "2026-12-25T01:07Z",
+   "head": "James (back) is probable for Friday's game against the Lakers.",
+   "story": "James sat out Wednesday's loss to the Rockets to manage his ongoing lower-back and sciatica issues, but the 41-year-old is likely to return to action Christmas Day. Through 23 games in his first season with the 76ers, the superstar forward is averaging 17.8 points, 6.5 assists, 6.4 rebounds and 1.0 steals in 32.9 minutes per tilt. Dean Wade figures to revert to a reserve role should James be cleared to play.",
+   "zh": "下背／坐骨神經痛管理，週五聖誕節對湖人大概可以出賽"
   },
   "3975": {
    "n": "Stephen Curry",
@@ -164,10 +164,10 @@
   },
   "3945274": {
    "n": "Luka Doncic",
-   "when": "2026-12-24T05:47Z",
-   "head": "Dave McMenamin of ESPN.com reports that no medical imaging is expected to be necessary for Doncic after he left Wednesday's game with a right quad contusion, per a source familiar with the injury.",
-   "story": "Doncic never returned after leaving Wednesday's contest, but assuming he won't need imaging, a crisis for the Lakers and Luka managers may have been averted. We'll see if he's able to suit up for the Christmas Day game against former teammate LeBron James and the 76ers.",
-   "zh": "右大腿股四頭肌挫傷，週三中途退場，預計不需要做影像檢查；聖誕節對76人能否出賽待確認"
+   "when": "2026-12-25T01:17Z",
+   "head": "Doncic (quadriceps) has been ruled out for Friday's game against the 76ers.",
+   "story": "Doncic suffered a right quadriceps contusion in Wednesday's loss to the Nuggets and will be held out of action Christmas Day. In the star guard's absence, Quentin Grimes is likely to step into the starting five. Doncic's next chance to suit up will come Sunday against the Grizzlies.",
+   "zh": "右股四頭肌挫傷，週五對76人確定缺陣，最快週日對灰熊回歸"
   },
   "4065654": {
    "n": "Jonathan Isaac",
@@ -458,10 +458,10 @@
   },
   "4592427": {
    "n": "Spencer Jones",
-   "when": "2026-12-25T00:56Z",
-   "head": "Jones (thumb) isn't listed on the injury report for Saturday's game against the Lakers.",
-   "story": "Jones is set to return from a seven-game absence due to a left thumb sprain. His return will leave fewer minutes available for Julian Strawther. Moreover, Rui Hachimura (trade pending), Derrick Jones (trade pending) and Kris Dunn (trade pending) are all questionable to make their Denver debuts Saturday.",
-   "zh": "左手拇指扭傷，缺陣七場後未列入傷病名單，週六對湖人可望復出"
+   "when": "2026-12-25T01:03Z",
+   "head": "Jones (thumb) has been ruled out for Friday's game against Golden State.",
+   "story": "Jones appeared in Denver's previous two games but will be unavailable Christmas Day due to a right thumb sprain suffered Nov. 29 that had previously sidelined him for eight contests. The 25-year-old's absence could lead to more minutes for Derrick Jones and Julian Strawther. Jones' next chance to suit up will come Sunday against Indiana.",
+   "zh": "右拇指扭傷，週五對勇士確定缺陣，最快週日對溜馬回歸"
   },
   "4592492": {
    "n": "Bones Hyland",
@@ -693,6 +693,13 @@
    "head": "Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday.",
    "story": "Veesaar suffered the injury during a workout on Sept. 15, and an MRI confirmed the diagnosis. The No. 52 overall pick in the 2026 NBA Draft, Veesaar was expected to spend a lot of time with Atlanta's G League affiliate this season.",
    "zh": "右膝 ACL 撕裂，本季報銷。"
+  },
+  "5105637": {
+   "n": "Adem Bona",
+   "when": "2026-12-25T01:23Z",
+   "head": "Bona (hamstring) is probable for Friday's game against the Lakers.",
+   "story": "Bona is dealing with right hamstring soreness, though a probable tag suggests he's likely to be available Christmas Day. Over his past 10 games (three starts), the big man is averaging 4.4 points and 4.8 rebounds in 16.0 minutes per tilt. Provided he's cleared to play, Bona is in line to make his third consecutive start in place of the injured Joel Embiid (ankle).",
+   "zh": "右大腿後肌痠痛，週五對湖人大概可以出賽"
   },
   "5105806": {
    "n": "Jett Howard",
