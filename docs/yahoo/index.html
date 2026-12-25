@@ -3740,6 +3740,7 @@ function betOf(D, ros, f, d, PD) { // { up: 賭中每週, base: 沒中每週, u:
 // ---------- 各隊計分數據總數：ESPN 的 valuesByStat（只算有排進先發、有被計分的數據）----------
 
 // ---------- 季後賽分頁：三輪路線、佈局、各隊季後賽實力、我的球員 ----------
+const PO_TEAMS = [1, 11], poTab = (D) => PO_TEAMS.includes(D.me.id); // 只有 Podcast P（1）和 aespa（11）有季後賽分頁，看其他隊時整個不畫
 const PO_TAB = true; // 有季後賽分頁：聯盟卡的「進季後賽」就不重複放
 const poPct = (v) => v >= 0.995 ? ">99%" : v > 0 && v < 0.005 ? "<1%" : `${Math.round(v * 100)}%`;
 function poData(D, A) {
@@ -5677,7 +5678,7 @@ function render(D, A) {
     <button role="tab" data-pane="p1">本週</button>
     <button role="tab" data-pane="p2">陣容</button>
     <button role="tab" data-pane="p5">補強</button>
-    ${PO_TAB ? '<button role="tab" data-pane="p3">季後賽</button>' : ""}
+    ${poTab(D) ? '<button role="tab" data-pane="p3">季後賽</button>' : ""}
     <button role="tab" data-pane="p7">聯盟</button>
     <i class="tabind" aria-hidden="true"></i>
   </nav>
@@ -5749,7 +5750,7 @@ function render(D, A) {
   };
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => goTab(b.dataset.pane)));
   document.querySelector(".minigo").addEventListener("click", () => goTab("p1"));
-  const goTab = (id) => { if (id !== activeTab) window.scrollTo(0, 0); show(id); }; // 分頁列在最上面，換頁從頭看起
+  const goTab = (id) => { if (!document.getElementById(id)) id = "p1"; if (id !== activeTab) window.scrollTo(0, 0); show(id); }; // 分頁列在最上面，換頁從頭看起
   const rkSet = (on) => { if (on) playAnim(); $("#p12").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; if (on) $("#p12").scrollTop = 0; };
   $("#rkOpen").addEventListener("click", () => rkSet(true)); document.querySelector(".minirk").addEventListener("click", () => rkSet(true));
   $("#rkBack").addEventListener("click", () => rkSet(false));
@@ -6038,7 +6039,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#mod
 let busy = false;
 // ---------- 密碼：輸入密碼只能看自己那一隊；管理員（你）用專屬連結或管理員密碼看全部 ----------
 // 注意：網站是純靜態頁面，密碼只能擋住一般人，懂程式的人還是能繞過；聯盟資料在 ESPN 上本來就是公開的
-const AUTH = { salt: "tpbl-v1", teams: { "2": "fde73bebdbdd23f6320c424e5170b1c1a35b83c573f39641eedd2385b735667b", "10": "be71b2b9ffe4908f3d105d2d9bf564c5d60d617ccc5b15e42a5545c173dd56a0", "4": "c6861eb6526c933fec0893a32ac78b873cc83aff2bd8e4c967ab86c247b7678e" }, admin: "4e3d68fc8385925dede3dfa734b6e507f96abbe9b48ba15d6f1d03e5c51d71e9" };
+const AUTH = { salt: "tpbl-v1", teams: { "2": "fde73bebdbdd23f6320c424e5170b1c1a35b83c573f39641eedd2385b735667b", "10": "be71b2b9ffe4908f3d105d2d9bf564c5d60d617ccc5b15e42a5545c173dd56a0", "4": "c6861eb6526c933fec0893a32ac78b873cc83aff2bd8e4c967ab86c247b7678e", "6": "ec6dea4f3a133af439f64a1b95c2bd10fee9372f0440f05253c674ae84c9c9b7" }, admin: "4e3d68fc8385925dede3dfa734b6e507f96abbe9b48ba15d6f1d03e5c51d71e9" };
 const PW_DEMO = null; // DEMO（試做用提示，已關閉）
 let AUTHED = null;
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -6076,7 +6077,8 @@ async function authInit() {
   AUTHED = storedAuth();
   if (!AUTHED) await showLock();
   $("#logout").hidden = false;
-  if (AUTHED.role === "team") $("#team").hidden = true; // 朋友只能看自己那一隊，不能切換
+  if (AUTHED.role === "team") $("#team").style.display = "none"; // 朋友只能看自己那一隊，不能切換（hidden 會被選單自己的樣式蓋掉，所以直接設 display）
+  if (AUTHED.role === "team" && ![2, 4, 10].includes(AUTHED.id)) $("#lgsw").style.display = "none"; // 這隊的密碼在 Yahoo 頁不能用，不放按鈕
 }
 $("#logout").addEventListener("click", () => { store("auth", ""); location.reload(); });
 
