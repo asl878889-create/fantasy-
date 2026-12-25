@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-25T11:13:15.737Z",
- "file": "Injury-Report_2026-12-25_06_00AM.pdf",
- "report": "12/25/26 06:00 AM",
+ "updated": "2026-12-25T19:13:30.330Z",
+ "file": "Injury-Report_2026-12-25_02_00PM.pdf",
+ "report": "12/25/26 02:00 PM",
  "items": {
   "andrew wiggins": [
    {
@@ -336,7 +336,7 @@
   "jordan clarkson": [
    {
     "n": "Jordan Clarkson",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Plantar Fasciitis",
     "gd": "2026-12-25",
     "mu": "SAS@NYK",
