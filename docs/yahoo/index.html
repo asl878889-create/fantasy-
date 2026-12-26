@@ -338,6 +338,8 @@ table.slp { min-width: 720px; font-size: 13px; } table.slp td { vertical-align: 
 .ac2-bet { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--ok) 45%, transparent); font-size: 12.5px; line-height: 1.6; } .ac2-bet.none { border-color: var(--line); border-style: solid; opacity: .8; } .ac2-bet.mate { border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 8%, transparent); } .ac2-bet.mate > div:first-child b { color: var(--bad); } .ac2-bet.ok { border-style: solid; background: color-mix(in srgb, var(--ok) 8%, transparent); } .ac2-bet b { margin-right: 6px; } .ac2-bet .sub { font-size: 11.5px; }
 .ac2-note { margin: 8px 0 6px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent, #4aa3ff) 9%, transparent); border-left: 3px solid var(--accent, #4aa3ff); font-size: 13px; line-height: 1.55; } .ac2-note b { margin-right: 6px; font-size: 12px; opacity: .85; } .ac2-note small { display: block; margin-top: 2px; opacity: .55; font-size: 11px; } .ac2-note.old { opacity: .6; border-left-color: var(--line); background: color-mix(in srgb, var(--muted) 8%, transparent); } .af-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .af-hd b { font-size: 14.5px; } .af > .sub { font-size: 12.5px; line-height: 1.5; }
 .ac2-fold { margin-top: 8px; border-top: 1px solid var(--line); } .ac2-fold > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: baseline; padding: 8px 0 2px; font-size: 13.5px; } .ac2-fold > summary::-webkit-details-marker { display: none; } .ac2-fold > summary:focus:not(:focus-visible) { outline: none; }
+.calm-h { font-size: 24px; font-weight: 800; line-height: 1.35; margin: 4px 0 2px; } .calm-p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; color: var(--muted); } .calm-p .pname { color: var(--ink); font-weight: 700; } .calm-p > span { white-space: nowrap; }
+.calm-f { margin: 0 0 14px; } .calm-f > summary { justify-content: flex-start; align-items: center; gap: 8px; padding: 12px 2px 0 0; font-size: 14.5px; } .calm-f > summary span { color: var(--muted); } .calm-f > summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); } .calm-f[open] > summary::after { transform: rotate(45deg); }
 .af-l { color: var(--muted); } .af-l::before { content: "▸"; display: inline-block; width: 1em; transition: transform .15s; } .ac2-fold[open] .af-l::before { transform: rotate(90deg); } .af-l b.nw { color: var(--ink); margin: 0 2px; } .af-r { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; } .ac2-fold[open] > summary { margin-bottom: 8px; }
 /* 補強建議卡片：標籤改成純文字（不加底色），方框統一成左邊一條色線 */
 .ac2 .atags { gap: 0 !important; } .ac2 .atag { background: none !important; padding: 0 !important; font-size: 12px !important; } .ac2 .atag + .atag::before { content: "·"; color: var(--muted); margin: 0 6px; font-weight: 400; }
@@ -5070,13 +5072,23 @@ function addCards(D, A) {
   const alts = drop ? upgrades(drop, D).filter((f) => f.id !== top.id).slice(0, 2) : [];
   const banner = !worst ? "" : better
     ? `<div class="ac2-sum t-info">${SUMICO.swap}<div><b class="ttl">長期換人<small class="gain">${gain2(fit.get(top.id).gain, simSwapPo(D, rosAll, drop, top))}</small></b><div class="sw"><div class="swr"><span class="k out">放掉</span><span class="nm">${esc(drop.name)}</span><span class="v">${f1(drop.val)}<small>/場</small></span><span class="sub">${val2Txt(D, rosAll, drop)}</span></div>${keepHtml(drop, D)}<div class="swr"><span class="k in">加入</span><span class="nm">${esc(top.name)}</span><span class="v">${f1(top.val)}<small>/場</small></span>${top.status === "WAIVERS" ? `<span class="sub">waiver 要等處理</span>` : ""}</div></div>${alts.length ? `<p class="alt">備選${alts.map((f) => `<span class="altc">${esc(f.name)}</span>`).join("")}</p>` : ""}</div></div>`
-    : `<div class="ac2-sum">${SUMICO.info}<div><b class="ttl">長期換人</b><p>陣容目前沒有該換的人${worst ? `（淨貢獻最低的是 ${esc(worst.name)}，${val2Txt(D, rosAll, worst)}，建議先留）` : ""}，下面是觀察名單${worst ? `，依「換掉 ${esc(worst.name)} 之後每週多拿或少拿幾 分」排序，例行賽和季後賽各算一半` : ""}。${worst && wgain.size && [...wgain.values()].every((g) => g < 3) ? "例行賽換誰都差不多（每週最多多拿約 3 分）。" : ""}</p></div></div>`;
+    : "";
+  // 沒有人該換：一句結論加一句理由（換掉誰、換成誰、每週差幾 分），不再用一大段說明；本週也沒人要先撿就連那塊一起收掉
+  const hasWeek = !!(P && P.steps.length || CH && CH.steps.length), calm = !better;
+  const calmHtml = !calm ? "" : (() => {
+    const c = worst && list.length && wgain.has(list[0].id) ? list[0] : null; // 觀察名單第一位（例行賽、季後賽各一半排）
+    const g = c ? Number(r0(wgain.get(c.id))) : 0, po = c ? simSwapPo(D, rosAll, worst, c) : null, q = po == null ? null : Number(r0(po)), big = g >= 5 || q >= 5; // 陣容評估還沒說可以換，但換了其實差不少：不能寫「不用換」
+    const h = `<div class="calm-h">${big ? "沒有非換不可的人" : hasWeek ? "長期不用換人" : "現在不用換人"}</div>`;
+    if (!c) return h;
+    const nm = (x) => `<span class="pname" data-pid="${x.id}">${esc(tdName(x))}</span>`;
+    const reg = g > 0 ? `每週${big ? "" : "只"}多 ${g} 分` : g < 0 ? `每週${big ? "" : "還會"}少 ${-g} 分` : "每週差不多", pt = (q == null ? "" : q > 0 ? `，季後賽多 ${q}` : q < 0 ? `，季後賽少 ${-q}` : "，季後賽沒差") + (big ? "，想換可以考慮" : "");
+    return `${h}<p class="calm-p">最弱的是 ${nm(worst)}，換成最好的 ${nm(c)}，<span>${reg}</span><span>${pt}。</span></p>`; })();
   return `<section class="card${nw("addc")}">
-    <h2>補強建議 <small>依陣容評估：可以換掉的人，換成誰最好</small></h2>
-    <div class="ac2-sums${nw("logic")}">${LKN(week)}${banner ? LKN(banner) : ""}</div>
-    ${((h) => { // 觀察名單（沒有該換的人）而且換了每週都差不到 3 分：整疊收成一行（跟其他潛力股同一種），點開才看
+    <h2>補強建議${calm ? "" : " <small>依陣容評估：可以換掉的人，換成誰最好</small>"}</h2>
+    ${hasWeek || !calm ? `<div class="ac2-sums${nw("logic")}">${LKN(week)}${banner ? LKN(banner) : ""}</div>` : ""}${calmHtml}
+    ${((h) => { // 觀察名單（沒有該換的人）而且換了每週都差不到 5 分：整疊收成一行，點開才看
       if (list.some((f) => fit.get(f.id)) || !worst || !wgain.size || ![...wgain.values()].every((g) => g < 5) || list.some((f) => simSwapPo(D, rosAll, worst, f) >= 5)) return h;
-      return gainFold("觀察名單", "陣容沒有該換的人", list.map((f) => [f, wgain.get(f.id)]), worst, h);
+      return `<details class="ac2-fold calm-f"><summary><b>觀察名單</b><span>${list.length} 人</span></summary>${h}</details>`;
     })(swWrap(list.map(card), nw("cmpcorner"), list.some((f) => fit.get(f.id)) ? "目前只有這 1 位符合（換掉之後每週多拿 3 分 以上）" : "目前只有這 1 位"))}
     ${(() => { const inList = new Set(list.map((f) => f.id)), fa = new Map(D.fas.map((f) => [f.id, f])), mine = new Map((D.rosters[D.me.id] || []).map((x) => [x.id, x]));
       const ids = [...new Set([...PD.S.keys(), ...Object.keys(PD.B).map(Number), ...PD.W.keys(), ...PD.LU.keys()])].filter((id) => fa.has(id) && !inList.has(id));
@@ -5105,7 +5117,7 @@ function addCards(D, A) {
   </section>`;
 }
 
-function gainFold(title, sub, items, d, inner) { // 一整疊卡片換了每週都差不到 5 分 時收成一行（觀察名單、其他潛力股共用，長得一樣）
+function gainFold(title, sub, items, d, inner) { // 一整疊卡片換了每週都差不到 5 分 時收成一行（其他潛力股用）
   const gs = items.map(([, g]) => r0(g)), lo = Math.min(...gs), hi = Math.max(...gs), best = items[gs.indexOf(hi)][0];
   const sg = (g) => (g > 0 ? "+" + g : g < 0 ? "−" + -g : "±0"), dn = d ? esc(d.name.replace(/^(\S)\S*\s+/, "$1. ")) : "你最弱的人";
   return `<div class="pt-mine af"><div class="af-hd"><b>${title}</b><span class="sub">${items.length} 人</span></div><div class="sub">${sub}，<span class="nw">換掉 ${dn}</span> <span class="nw">每週都差不到 5 分</span></div>
