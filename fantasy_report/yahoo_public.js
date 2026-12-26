@@ -99,6 +99,15 @@ function parseMatchStats(h) {
   return res;
 }
 
+// 對戰頁讀不到數字時，印出表格長相（除錯用）
+function dumpMatch(h) {
+  const tbs = h.match(/<table[\s\S]*?<\/table>/gi) || [];
+  console.log(`---- 對戰頁讀不到數字：${h.length} 字、${tbs.length} 個表格 ----`);
+  tbs.slice(0, 6).forEach((t, i) => console.log(`[表 ${i}] ` + rows(t).slice(0, 4).map((r) => cells(r).join(" | ").slice(0, 300)).join("\n        ")));
+  const i = h.search(/FG%/); console.log("[FG% 附近] " + (i < 0 ? "整頁沒有 FG%" : h.slice(Math.max(0, i - 1500), i + 5000).replace(/\s+/g, " ")));
+  console.log("[文字] " + txt(h).slice(0, 1500));
+}
+
 (async () => {
   const L = parseSettings(await page(`/nba/${LID}/settings`));
   const home = await page(`/nba/${LID}`);
@@ -111,15 +120,24 @@ function parseMatchStats(h) {
   if (!Object.values(rosters).some((r) => r.length)) fail("隊伍頁讀不到球員");
   L.num_teams = teams.length; L.playoff_start_week = L.playoff_start_week || 21; L.end_week = L.playoff_start_week + 2;
   // 對戰：這週（含類別數字）＋之前幾週的結果＋到例行賽結束的賽程
-  const schedule = [], MS = {};
+  const schedule = [], MS = {}, miss = [];
   const first = Number(process.env.YAHOO_FIRST_WEEK || Math.max(L.start_week || 1, wk - 3));
   for (let w = first; w < L.playoff_start_week; w++) {
     const h = w === wk ? home : await page(`/nba/${LID}?matchup_week=${w}&module=matchups&lhst=matchups`);
     const pairs = parsePairs(h, w); if (!pairs.length) continue;
     schedule.push({ week: w, matchups: pairs.map(([, a, b]) => [tkey(a), tkey(b)]) });
-    if (w <= wk) for (const [, a, b] of pairs) Object.assign(MS[w] = MS[w] || {}, parseMatchStats(await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`)));
+    if (w <= wk) for (const [, a, b] of pairs) {
+      const mh = await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`), ms = parseMatchStats(mh); Object.assign(MS[w] = MS[w] || {}, ms);
+      if (!ms[tkey(a)] || !ms[tkey(b)]) { miss.push(`第 ${w} 週 ${a}-${b}`); if (miss.length === 1) dumpMatch(mh); }
+    }
   }
   if (!schedule.some((s) => s.week === wk)) { LAST = home; console.log("第", wk, "週；讀到的週：", schedule.map((x) => x.week), "首頁對戰：", parsePairs(home, null).slice(0, 3)); fail("讀不到這週的對戰"); }
+  // 有隊伍沒抓到類別數字：沿用上次同一週的，不要變成 0:0
+  if (miss.length) {
+    let old = {}; try { old = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (e) { /* 第一次跑沒有舊檔 */ }
+    let kept = 0; if ((old.league || {}).season === L.season) for (const w of Object.keys(MS)) for (const [k, v] of Object.entries((old.matchup_stats || {})[w] || {})) if (!MS[w][k]) { MS[w][k] = v; kept++; }
+    console.log(`對戰頁沒抓到數字：${miss.join("、")}；沿用上次的 ${kept} 隊`);
+  }
   // 自由球員（含 waiver），照 Yahoo 排名前 100
   const fas = [];
   for (let c = 0; c < 100; c += 25) { const h = await page(`/nba/${LID}/players?status=A&pos=P&stat1=S_S_${L.season - 1}&sort=AR&sdir=1&count=${c}`);
