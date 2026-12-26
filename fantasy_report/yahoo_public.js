@@ -105,7 +105,8 @@ function dumpMatch(h) {
   console.log(`---- 對戰頁讀不到數字：${h.length} 字、${tbs.length} 個表格 ----`);
   tbs.slice(0, 6).forEach((t, i) => console.log(`[表 ${i}] ` + rows(t).slice(0, 4).map((r) => cells(r).join(" | ").slice(0, 300)).join("\n        ")));
   const i = h.search(/FG%/); console.log("[FG% 附近] " + (i < 0 ? "整頁沒有 FG%" : h.slice(Math.max(0, i - 1500), i + 5000).replace(/\s+/g, " ")));
-  console.log("[文字] " + txt(h).slice(0, 1500));
+  // 暫時：整頁壓縮後印出來，修好就拿掉
+  const z = require("zlib").gzipSync(h, { level: 9 }).toString("base64"); for (let i = 0; i < z.length; i += 4000) console.log("RAWGZ " + z.slice(i, i + 4000));
 }
 
 (async () => {
