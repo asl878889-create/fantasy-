@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-26T11:13:11.255Z",
- "file": "Injury-Report_2026-12-26_06_00AM.pdf",
- "report": "12/26/26 06:00 AM",
+ "updated": "2026-12-26T19:13:22.795Z",
+ "file": "Injury-Report_2026-12-26_02_00PM.pdf",
+ "report": "12/26/26 02:00 PM",
  "items": {
   "vit krejci": [
    {
@@ -53,6 +53,16 @@
     "tm": "Portland Trail Blazers"
    }
   ],
+  "deandre ayton": [
+   {
+    "n": "Deandre Ayton",
+    "st": "Available",
+    "why": "Illness",
+    "gd": "2026-12-26",
+    "mu": "POR@WAS",
+    "tm": "Washington Wizards"
+   }
+  ],
   "justin champagnie": [
    {
     "n": "Justin Champagnie",
@@ -66,7 +76,7 @@
   "anthony davis": [
    {
     "n": "Anthony Davis",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Mid back soreness",
     "gd": "2026-12-26",
     "mu": "POR@WAS",
@@ -76,7 +86,7 @@
   "kyshawn george": [
    {
     "n": "Kyshawn George",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Groin Soreness",
     "gd": "2026-12-26",
     "mu": "POR@WAS",
@@ -106,7 +116,7 @@
   "grayson allen": [
    {
     "n": "Grayson Allen",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Knee Inflammation",
     "gd": "2026-12-26",
     "mu": "CHA@ATL",
@@ -146,7 +156,7 @@
   "rafael castro": [
    {
     "n": "Rafael Castro",
-    "st": "Questionable",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-26",
     "mu": "CHA@ATL",
@@ -336,7 +346,7 @@
   "bennedict mathurin": [
    {
     "n": "Bennedict Mathurin",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Left Plantar Fasciitis",
     "gd": "2026-12-26",
     "mu": "NOP@BKN",
@@ -346,7 +356,7 @@
   "karlo matkovic": [
    {
     "n": "Karlo Matkovic",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Left Achilles Tendinitis",
     "gd": "2026-12-26",
     "mu": "NOP@BKN",
@@ -487,7 +497,7 @@
    {
     "n": "Goga Bitadze",
     "st": "Out",
-    "why": "Left Ruptured pectoral tendon",
+    "why": "Left Ruptured pectoral",
     "gd": "2026-12-26",
     "mu": "TOR@ORL",
     "tm": "Orlando Magic"
@@ -526,7 +536,7 @@
   "jase richardson": [
    {
     "n": "Jase Richardson",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Concussion Protocol",
     "gd": "2026-12-26",
     "mu": "TOR@ORL",
@@ -558,6 +568,16 @@
     "n": "Jalen Duren",
     "st": "Out",
     "why": "Right Hamstring Injury Management",
+    "gd": "2026-12-26",
+    "mu": "DET@CHI",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "elijah harkless": [
+   {
+    "n": "Elijah Harkless",
+    "st": "Out",
+    "why": "G League - Two-Way",
     "gd": "2026-12-26",
     "mu": "DET@CHI",
     "tm": "Detroit Pistons"
@@ -596,7 +616,7 @@
   "noa essengue": [
    {
     "n": "Noa Essengue",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Left Hip Contusion",
     "gd": "2026-12-26",
     "mu": "DET@CHI",
@@ -616,7 +636,7 @@
   "patrick williams": [
    {
     "n": "Patrick Williams",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Right Hamstring Tightness / Soreness",
     "gd": "2026-12-26",
     "mu": "DET@CHI",
@@ -626,7 +646,7 @@
   "caleb wilson": [
    {
     "n": "Caleb Wilson",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Metacarpal Fracture",
     "gd": "2026-12-26",
     "mu": "DET@CHI",
@@ -676,7 +696,7 @@
   "tarik biberovic": [
    {
     "n": "Tarik Biberovic",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Heel Bursitis",
     "gd": "2026-12-26",
     "mu": "PHX@DAL",
@@ -706,7 +726,7 @@
   "tobi lawal": [
    {
     "n": "Tobi Lawal",
-    "st": "Questionable",
+    "st": "Doubtful",
     "why": "Right Ankle Impingement",
     "gd": "2026-12-26",
     "mu": "PHX@DAL",
@@ -726,7 +746,7 @@
   "naji marshall": [
    {
     "n": "Naji Marshall",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Shoulder Stinger",
     "gd": "2026-12-26",
     "mu": "PHX@DAL",
