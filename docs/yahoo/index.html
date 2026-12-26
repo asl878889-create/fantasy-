@@ -38,12 +38,11 @@
 body { margin: 0; background: var(--bg); color: var(--ink);
   font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.6; }
 main { max-width: 640px; margin: 0 auto; padding: 16px; }
-/* 電腦等寬螢幕：自動變寬，比分和今天要做的事並排，表格不用左右滑 */
+/* 電腦等寬螢幕：自動變寬，比分和今天要做的事左右並排，表格不用左右滑 */
 @media (min-width: 1000px) {
   main { max-width: 1240px; padding: 24px; }
-  .top2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
-  .top2 > .card { margin-top: 0; }
-  .top2 > .hero { display: flex; flex-direction: column; justify-content: space-between; } /* 兩張卡一樣高，多的高度平均分到各段 */
+  .top2 > .hero { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 36px; padding: 24px 28px; } /* 左邊比分和對手，右邊今天要做的事 */
+  .hrA { grid-area: 1 / 1; } .hrB { grid-area: 2 / 1; } .hrT { grid-area: 1 / 2 / 3; padding-right: 48px; } .hrT > .hrsec { margin-top: 8px; }
   .tabs button { padding: 11px 18px 13px; font-size: 16px; }
   .roster td:nth-child(1) { position: static; box-shadow: none; }
 }
@@ -107,7 +106,7 @@ select.msel.raised:is(:focus-visible, :open):not(:disabled) { translate: none; b
 .tag.warn { background: var(--warn-bg); color: var(--warn); }
 .tag.ok { background: var(--ok-bg); color: var(--ok); }
 .tag.bad { background: var(--bad-bg); color: var(--bad); }
-.todo b { font-size: 16px; } .tddone { font-size: 13px; color: var(--muted); margin: -4px 0 12px 2px; } .todo p.tddue { font-size: 13px; margin-top: 4px; } .todo .tddue b { font-size: 13px; color: var(--ink); margin-right: 6px; } .todo.soon .tddue b { color: var(--hi); }
+.todo b { font-size: 16px; } .tddone { font-size: 13px; color: var(--muted); margin: -4px 0 12px 2px; }
 .todo p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .todo > div { min-width: 0; } .todo > .tag { align-self: start; margin-top: 1px; } .todo .nw { white-space: nowrap; } .todo-l { margin: 3px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.55; } .todo-l li { margin: 1px 0; } .todo-pk li.pk { margin: 4px 0 8px; } .todo-pk, .todo-wide { grid-column: 1 / -1; } .todo-pk { margin: 0; padding-left: 0; list-style: none; font-size: 14.5px; } .todo-pk li.pk { padding-left: 9px; border-left: 2px solid var(--line); } .todo-pk li.pk > div:not(.up) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; letter-spacing: -.1px; } .todo-pk .nw { white-space: nowrap; } .todo-sub { font-size: 13px; margin-top: 2px; } .ac2-sum li.pk b { font-weight: 700; } .ac2-sum li.pk > div:not(.up) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; letter-spacing: -.1px; } .ac2-sum .nw { white-space: nowrap; } .todo-n { margin: 2px 0 0; padding-left: 18px; font-weight: 700; line-height: 1.5; }
 /* 分頁列：照 Master UI 2.4.0 的 tabs 元件改寫（@master/ui，MIT License，Copyright (c) Aoyue Design LLC.）：選到的那頁淡色底、字變亮，底線會滑到點的那頁 */
 .tabs { position: relative; display: flex; gap: 2px; margin: 8px 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
@@ -312,7 +311,7 @@ table.slp { min-width: 720px; font-size: 13px; } table.slp td { vertical-align: 
 .tmpsub { display: block; margin-top: 1px; } .tmpm { min-width: 0; } .tmpv { min-width: 62px; } .tmtile { min-width: 0; } .tmtile b { line-height: 1.15; } .tmhero { align-items: center; } .tmrec { margin-top: 4px; }
 @media (min-width: 720px) { .tmtiles { grid-template-columns: repeat(3, 1fr); } .tmroster { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 380px) { .tmtiles { grid-template-columns: 1fr; } }
-.nxteams { margin-bottom: 2px; line-height: 1.5; } .nxteams b { color: var(--ink); } .nxsum .tmsplit { margin-bottom: 8px; } .nxsum .nxlab { font-size: 14px; } .nxsum .tmsrow b { font-size: 24px; } .nxfa { margin: 8px 0 0; } .nxfa .tmchip { white-space: normal; } .todo { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--muted); gap: 4px 12px; } .todo:last-child { margin-bottom: 0; } .todo:has(.tag.bad) { border-left-color: var(--bad); background: linear-gradient(90deg, rgba(255,80,80,.07), var(--bg) 60%); } .todo:has(.tag.warn) { border-left-color: var(--warn); } .todo:has(.tag.ok) { border-left-color: var(--ok); } .todo > .tag { font-size: 13px; padding: 3px 10px; border-radius: 999px; } .todo b { font-size: 16.5px; line-height: 1.35; } .tdcounts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; vertical-align: middle; } .tdcount { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; } .tdcount.bad { background: var(--bad-bg); color: var(--bad); } .tdcount.warn { background: var(--warn-bg); color: var(--warn); } .tdcount.ok { background: var(--ok-bg); color: var(--ok); }
+.nxteams { margin-bottom: 2px; line-height: 1.5; } .nxteams b { color: var(--ink); } .nxsum .tmsplit { margin-bottom: 8px; } .nxsum .nxlab { font-size: 14px; } .nxsum .tmsrow b { font-size: 24px; } .nxfa { margin: 8px 0 0; } .nxfa .tmchip { white-space: normal; } .todo { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--muted); gap: 4px 12px; } .todo:last-child { margin-bottom: 0; } .todo:has(.tag.bad) { border-left-color: var(--bad); background: linear-gradient(90deg, rgba(255,80,80,.07), var(--bg) 60%); } .todo:has(.tag.warn) { border-left-color: var(--warn); } .todo:has(.tag.ok) { border-left-color: var(--ok); } .todo > .tag { font-size: 13px; padding: 3px 10px; border-radius: 999px; } .todo b { font-size: 16.5px; line-height: 1.35; }
 .stghero { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--hero-bg); color: var(--hero-ink); margin: 6px 0 10px; } .stghero.up { box-shadow: inset 4px 0 0 var(--ok); } .stghero.down { box-shadow: inset 4px 0 0 var(--bad); } .stghero.mid { box-shadow: inset 4px 0 0 var(--warn); } .stghero .stg-tag { display: inline-block; font-size: 22px; font-weight: 800; margin: 0 0 6px; } .stghero .stg-act { margin: 0; font-size: 15px; line-height: 1.5; color: var(--hero-ink); } .stgl { min-width: 0; } .stgring { width: 88px; height: 88px; } .stgring.up { background: conic-gradient(var(--ok) calc(var(--p) * 1%), rgba(255,255,255,.14) 0); } .stgring.down { background: conic-gradient(var(--bad) calc(var(--p) * 1%), rgba(255,255,255,.14) 0); } .stgring::before { inset: 8px; } .stgring b { font-size: 20px; } .stgalert { margin: -2px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: 13.5px; } .stgtiles3 { grid-template-columns: repeat(3, 1fr); } .stgtiles3 .tmtile b { font-size: 22px; } .stgrows { display: grid; gap: 8px; margin-top: 10px; } .stgr { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); } .stgk { font-size: 12.5px; font-weight: 800; text-align: center; padding: 2px 0; border-radius: 8px; background: var(--line); color: var(--muted); white-space: nowrap; } /* 標籤一行就好，不要斷成兩行 */ .stgv { line-height: 1.5; }
 .cbhero { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--hero-bg); color: var(--hero-ink); margin: 6px 0 10px; } .cbtot b { display: block; font-size: 38px; font-weight: 800; line-height: 1.1; } .cbtot small { opacity: .8; } .cbring { width: 84px; height: 84px; } .cbring::before { inset: 8px; } .cbring b { font-size: 19px; } .cbtop { margin: 0 0 6px; } .cbmiss { margin: 0 0 10px; } .cbrows { display: grid; gap: 8px; } .cbr { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); } .cbrank { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--line); color: var(--muted); position: relative; } .cbrank.gold, .cbrank.silver, .cbrank.bronze { font-size: 16px; font-weight: 900; box-shadow: inset 0 2px 2px rgba(255,255,255,.65), inset 0 -3px 4px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.35); } .cbrank.gold { background: radial-gradient(circle at 32% 28%, #fff3b0 0%, #f7c948 45%, #c8881a 100%); color: #4a3000; text-shadow: 0 1px 0 rgba(255,255,255,.45); } .cbrank.silver { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d5dbe8 45%, #8d98ad 100%); color: #2b3347; text-shadow: 0 1px 0 rgba(255,255,255,.55); } .cbrank.bronze { background: radial-gradient(circle at 32% 28%, #ffd9b0 0%, #dc9a62 45%, #9a5a26 100%); color: #3d1f08; text-shadow: 0 1px 0 rgba(255,255,255,.4); } .cbrank.gold::after, .cbrank.silver::after, .cbrank.bronze::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid currentColor; opacity: .25; } .cbr:nth-child(1) { border-color: #c8881a; background: linear-gradient(90deg, rgba(247,201,72,.12), var(--bg) 55%); } .cbr:nth-child(2) { border-color: #8d98ad; background: linear-gradient(90deg, rgba(213,219,232,.10), var(--bg) 55%); } .cbr:nth-child(3) { border-color: #9a5a26; background: linear-gradient(90deg, rgba(220,154,98,.10), var(--bg) 55%); } .cbr { grid-template-columns: 44px 1fr auto; } .cbr .cbrank { justify-self: center; } .cbr.top { padding-top: 12px; padding-bottom: 12px; } .cbr .medal { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); } .cbm { min-width: 0; } .cbn { overflow-wrap: anywhere; line-height: 1.3; } .cbm .tmpbar { margin-top: 5px; height: 7px; } .cbchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .cbchips .tmchip { font-size: 11.5px; padding: 1px 8px; background: var(--card); border: 1px solid var(--line); color: var(--muted); } .cbchips .tmchip.ok { color: var(--ok); border-color: var(--ok); } .cbchips .tmchip.bad { color: var(--bad); border-color: var(--bad); } .cbv { text-align: right; display: grid; line-height: 1.2; } .cbv b { font-size: 22px; }
 .hrmeta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; } .hrchip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: var(--hero-ink); white-space: normal; } .hrchip.dim { background: rgba(255,255,255,.07); color: var(--hero-muted); } .hrchip.hot { background: var(--accent); color: var(--on-accent, #1a1208); font-weight: 800; }
@@ -634,7 +633,7 @@ ul.simsum.ss { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; 
 .tsfr2 { padding: 8px 2px 10px; border-bottom: 1px solid var(--line); } .tsfh { display: flex; align-items: center; gap: 8px; font-size: 13px; } .tsfh b { font-size: 14px; } .tsfh b.up { color: var(--ok); } .tsfh b.down { color: var(--bad); } .tsfh span { color: var(--muted); } .tsfh .tsfgo { margin-left: auto; padding: 3px 10px; font-size: 12px; } .tsfl { font-size: 13px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tsfl small { color: var(--muted); font-size: 11px; margin-right: 4px; } table.tsfx { margin-top: 6px; font-size: 12.5px; } table.tsfx td:first-child { white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 #musicBtn { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 900; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--accent); font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); } #musicBtn.on { background: var(--accent); color: #1a1208; }
 #musicBox { position: fixed; right: 14px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 900; width: min(92vw, 360px); max-height: 70vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.45); } #musicBox[hidden] { display: none; } #musicBox h3 { margin: 0 0 8px; font-size: 15px; } #musicBox .mrow { display: flex; gap: 6px; } #musicBox input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 7px 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; } #musicBox button { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; } #musicBox iframe { width: 100%; border: 0; border-radius: 10px; margin-top: 10px; background: #000; } #musicBox .msub { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; } #musicBox .merr { color: var(--bad); }
-.ph { width: 30px; height: 30px; object-fit: cover; object-position: 50% 18%; vertical-align: middle; margin-right: 7px; flex: none; } .tdcard ul.todo-n { list-style: none; padding-left: 0; margin-left: 0; } .tdcard .todo-n li:has(.ph) { padding-left: 0; margin: 4px 0; line-height: 30px; } .tdcard .todo-n li:has(.ph)::before { display: none; } @media (max-width: 430px) { .ph { width: 26px; height: 26px; margin-right: 6px; } } .hrths .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px 44px; } div.hrths.one .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px; } .wlrow:has(> .ph) { align-items: center; padding: 3px 2px; } .hrn { display: flex; align-items: center; min-width: 0; } .hrn .pname { min-width: 0; } .tsfl { white-space: normal; overflow: visible; line-height: 32px; } .tsfl small { margin-right: 4px; } #thCard .mvx { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); } #thCard .mvx::before { display: none; } #thCard .thsides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin-top: 6px; max-width: 560px; } #thCard .thsides > div { min-width: 0; } #thCard .thsides > div + div { border-left: 1px solid var(--line); padding-left: 12px; } #thCard .thtn { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #thCard .thp { display: flex; align-items: center; min-width: 0; height: 32px; font-size: 13.5px; } @media (max-width: 430px) { #thCard .mvb { padding-right: 6px; } #thCard .thsides { gap: 0 6px; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); } #thCard .thsides > div + div { padding-left: 8px; } #thCard .thp { font-size: 12.5px; letter-spacing: -.2px; } #thCard .thp .ph { width: 24px; height: 24px; margin-right: 5px; } } #thCard .thp .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph { width: 30px; height: 30px; object-fit: cover; object-position: 50% 18%; vertical-align: middle; margin-right: 7px; flex: none; } @media (max-width: 430px) { .ph { width: 26px; height: 26px; margin-right: 6px; } } .hrths .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px 44px; } div.hrths.one .hrth { grid-template-columns: 11.5em minmax(30px, 1fr) 38px; } .wlrow:has(> .ph) { align-items: center; padding: 3px 2px; } .hrn { display: flex; align-items: center; min-width: 0; } .hrn .pname { min-width: 0; } .tsfl { white-space: normal; overflow: visible; line-height: 32px; } .tsfl small { margin-right: 4px; } #thCard .mvx { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); } #thCard .mvx::before { display: none; } #thCard .thsides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin-top: 6px; max-width: 560px; } #thCard .thsides > div { min-width: 0; } #thCard .thsides > div + div { border-left: 1px solid var(--line); padding-left: 12px; } #thCard .thtn { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #thCard .thp { display: flex; align-items: center; min-width: 0; height: 32px; font-size: 13.5px; } @media (max-width: 430px) { #thCard .mvb { padding-right: 6px; } #thCard .thsides { gap: 0 6px; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); } #thCard .thsides > div + div { padding-left: 8px; } #thCard .thp { font-size: 12.5px; letter-spacing: -.2px; } #thCard .thp .ph { width: 24px; height: 24px; margin-right: 5px; } } #thCard .thp .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tsOut { margin-top: 10px; } .ac2-gain.down { color: var(--bad) !important; } .ac2-gain.up { color: var(--ok) !important; }
 .rrvs { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--muted); margin: 2px 0 -2px; } .rrvs button { font: inherit; font-size: 11px; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; cursor: pointer; } .rrvs button.on { color: var(--accent); border-color: var(--accent); }
 .rr2:has(.rrval.two) { grid-template-columns: 112px 54px minmax(0, 1fr) !important; } .rr2 .rrval.two { display: grid; grid-template-columns: 50px 50px; gap: 6px; white-space: nowrap; } .rr2 .rrval.two i { font-style: normal; } .rr2 .rrval.two b.up { color: var(--ok); } .rr2 .rrval.two b.down { color: var(--bad); } .rrmy .rr2 .rrval.two b { margin-left: 4px; } .ac2-gain.g2 { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 600; color: var(--ink); } .ac2-gain.g2 .k2 { color: var(--muted); font-weight: 500; }
@@ -721,6 +720,15 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 .tdcard .todo > .tag { background: none; padding: 0; border-radius: 0; font-size: 12px; font-weight: 800; letter-spacing: .5px; margin: 0; }
 .tdcard .todo b { font-size: 15.5px; line-height: 1.45; }
 .tdcard .todo p { font-size: 13.5px; line-height: 1.55; }
+/* 今天要做的事：收進日報卡，一件一行，點開看說明 */
+.hrT > .hrsec { margin-bottom: 2px; } .tl { border-bottom: 1px solid rgba(255,255,255,.1); } .tl:last-child { border-bottom: 0; }
+.tl > summary { display: grid; grid-template-columns: auto 28px auto minmax(0, 1fr) 7px; gap: 8px; align-items: center; min-height: 46px; cursor: pointer; list-style: none; } .tl > summary::-webkit-details-marker { display: none; }
+.tl > summary em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ok); } .tl.bad > summary em { color: #ff7070; } .tl.warn > summary em { color: var(--warn); }
+.tl > summary .ph { width: 28px; height: 28px; margin: 0; } .tl > summary b { font-size: 15px; white-space: nowrap; } .tl > summary b small { font-size: 12px; font-weight: 500; margin-left: 4px; color: var(--hero-muted); }
+.tl > summary > span { text-align: right; font-size: 14px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; opacity: .88; } @media (max-width: 380px) { .tl > summary { gap: 6px; } .tl > summary > span { font-size: 13px; } }
+.tl > summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--hero-muted); border-bottom: 1.5px solid var(--hero-muted); transform: rotate(-45deg); transition: transform .15s; } .tl[open] > summary::after { transform: rotate(45deg) translate(-2px, -2px); }
+.tlb { padding: 0 0 12px; font-size: 13.5px; line-height: 1.6; color: var(--hero-muted); } .tlb p, .hero .tlb p { margin: 2px 0 0; font-size: 13.5px; } .tlb .todo-l { margin: 2px 0 0; padding-left: 18px; } .tlb .tddue b { color: var(--hero-ink); margin-right: 6px; } .tl.soon > summary > span { color: var(--warn); opacity: 1; } .tlb .nw { white-space: nowrap; } .tlb .tlw { color: var(--hero-ink); font-weight: 700; font-size: 14.5px; }
+.hrT .tddone { margin: 8px 0 4px; color: var(--ok); font-size: 14px; } .hrT .todofold { margin: 0; border-bottom: 1px solid rgba(255,255,255,.1); } .hrT .todofold > summary { margin: 0; border: 0; border-radius: 0; padding: 10px 0; font-size: 13.5px; color: var(--hero-muted); }
 /* 下週準備 v2：結論一行、比分條、每天柱狀圖（取代表格和「留意」） */
 .nx2h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 2px 0 10px; } .nx2k { color: var(--muted); font-size: 13.5px; } .nx2h b { font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; } .nx2h b small { font-size: 14px; font-weight: 600; }
 .nx2t { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); } .nx2t > span { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nx2t .lgd { flex: none; margin: 0; } .nx2t.nx2n b { color: var(--ink); font-size: 15px; margin-right: 2px; font-variant-numeric: tabular-nums; }
@@ -1746,11 +1754,12 @@ function analyseBase(D) {
     };
   });
 
-  const todos = [];
+  const todos = []; // [顏色, 標籤, 標題, 說明, 截止時間, { xs: 球員, d: 哪幾天, s: 一行的短句 }]；最後一格給日報卡的一行版用
+  const dayS = (p) => (p === D.period ? "今天" : label(p).split(" ")[0]);
   const diff = D.myScore - D.oppScore;
   for (const d of days) {
-    if (d.benched.length) todos.push(["bad", "要做", `${d.label} 把 ${d.benched.map((x) => x.name).join("、")} 換上先發`, "他們這天有比賽，但 Yahoo 上現在排在替補。"]);
-    if (d.injured.length) todos.push(["bad", "要做", `${d.label} 先發有傷兵：${d.injured.map((x) => `${x.name}（${INJURY[x.injury] || x.injury}）`).join("、")}`, "受傷的球員不會得分，請換成健康、當天有比賽的人。"]);
+    if (d.benched.length) todos.push(["bad", "要做", `${d.label} 把 ${d.benched.map((x) => x.name).join("、")} 換上先發`, "他們這天有比賽，但 Yahoo 上現在排在替補。", null, { xs: d.benched, d: [dayS(d.p)], s: "換上先發" }]);
+    if (d.injured.length) todos.push(["bad", "要做", `${d.label} 先發有傷兵：${d.injured.map((x) => `${x.name}（${INJURY[x.injury] || x.injury}）`).join("、")}`, "受傷的球員不會得分，請換成健康、當天有比賽的人。", null, { xs: d.injured, d: [dayS(d.p)], s: " OUT，換下先發" }]);
   }
   if (!days.some((d) => d.benched.length || d.injured.length))
     todos.push(["done", "好了", "本週剩下的先發都排好了", "我逐日讀了 Yahoo 的先發：每天有比賽、能排上的人都在先發。"]);
@@ -1760,7 +1769,7 @@ function analyseBase(D) {
     const p = D.weekPeriods.find((q) => q >= D.period && x.games.has(q) && (() => { const g = (TEAM_GAME[x.proTeamId] || {})[q]; return g && !g.statsOfficial && Date.now() < g.date; })());
     if (p == null) continue;
     const g = TEAM_GAME[x.proTeamId][p], it = INJN && INJN.items && INJN.items[x.id], nw = it && it.zh && Date.now() - new Date(it.when) < 72 * 3600000 ? it.zh : "";
-    todos.push(["warn", "留意", `${label(p)} 開打前確認 ${x.name}（DTD）能不能打`, nw ? nw : "臨時不打的話，記得換成當天有比賽的人。", g.date]);
+    todos.push(["warn", "留意", `${label(p)} 開打前確認 ${x.name}（DTD）能不能打`, nw ? nw : "臨時不打的話，記得換成當天有比賽的人。", g.date, { xs: [x], d: [dayS(p)], s: "開打前確認" }]);
   }
   // 傷兵快回來：預計回歸日 5 天內提醒；在 IR 位置的人，回來前要先有名額（陣容滿了就要先丟一人）；在替補的人，回來後記得換上先發
   {
@@ -1774,11 +1783,11 @@ function analyseBase(D) {
         const full = used >= cap;
         // 最新新聞（36 小時內）說今天大概不打（列 doubtful、確定缺陣）：ESPN 的預計回歸日不能當真，改成「留意」，不急著今天丟人
         const nws = INJN && INJN.items && INJN.items[x.id], likelyOut = left <= 1 && nws && nws.when && Date.now() - new Date(nws.when) < 36 * 3600000 && /doubtful|(?:is|are|been) (?:ruled )?out|will not play|won't play|not play/i.test(nws.head || "");
-        if (likelyOut) { todos.push(["warn", "留意", `${x.name} 預計 ${md} 回歸，但新聞說大概不打`, `${nws.zh || nws.head}。` + (full ? `你的陣容 ${used}/${cap} 人，他真的回來要移出 IR 時，就得先丟一人。` : "") ]); continue; }
+        if (likelyOut) { todos.push(["warn", "留意", `${x.name} 預計 ${md} 回歸，但新聞說大概不打`, `${nws.zh || nws.head}。` + (full ? `你的陣容 ${used}/${cap} 人，他真的回來要移出 IR 時，就得先丟一人。` : ""), null, { xs: [x], d: [when], s: "大概不打" }]); continue; }
         todos.push([full && left <= 2 ? "bad" : "warn", full && left <= 2 ? "要做" : "留意", `${x.name} ${when}回歸：${full ? "要先丟一人" : "可直接移出 IR"}`,
-          `預計 ${md} 回歸，他在 IR。` + (full ? `你的陣容 ${used}/${cap} 人，他回來要移出 IR 就得先丟一人，看陣容評估誰可以換掉。` : `你的陣容 ${used}/${cap} 人，還有空位，他回來可以直接移出 IR，不用丟人。`)]);
+          `預計 ${md} 回歸，他在 IR。` + (full ? `你的陣容 ${used}/${cap} 人，他回來要移出 IR 就得先丟一人，看陣容評估誰可以換掉。` : `你的陣容 ${used}/${cap} 人，還有空位，他回來可以直接移出 IR，不用丟人。`), null, { xs: [x], d: [when], s: full ? "回歸，先丟一人" : "回歸，可移出 IR" }]);
       } else if (x.lineupSlot === BENCH) {
-        todos.push([left <= 1 ? "bad" : "warn", left <= 1 ? "要做" : "留意", `${x.name} ${when}回歸：回來後換上先發`, `預計 ${md} 回歸。他現在排在替補，復出後要自己換上先發，Yahoo 不會自動換。`]);
+        todos.push([left <= 1 ? "bad" : "warn", left <= 1 ? "要做" : "留意", `${x.name} ${when}回歸：回來後換上先發`, `預計 ${md} 回歸。他現在排在替補，復出後要自己換上先發，Yahoo 不會自動換。`, null, { xs: [x], d: [when], s: "回歸，換上先發" }]);
       }
     }
   }
@@ -1842,7 +1851,7 @@ function analyseBase(D) {
     const [s0, ...rest] = plan.steps;
     todos.push(["ok", "建議", `照撿人排程：${label(s0.p)} 撿 ${s0.f.name}、丟 ${s0.d.name}`,
       (rest.length ? `接著 ${rest.map((x) => `${label(x.p)} 撿 ${x.f.name}、丟 ${x.d.name}`).join("；")}。` : "") +
-      `本週還可以加 ${plan.left} 人，照排程預估多拿 ${r0(plan.total)} 分。${plan.steps.map((x) => [x.d, keepTxt(x.d, D)]).filter((k) => k[1]).map(([d, t]) => `${d.name} ${t}。`).join("")}詳細在「補強」分頁的「補強建議」。`]);
+      `本週還可以加 ${plan.left} 人，照排程預估多拿 ${r0(plan.total)} 分。${plan.steps.map((x) => [x.d, keepTxt(x.d, D)]).filter((k) => k[1]).map(([d, t]) => `${d.name} ${t}。`).join("")}詳細在「補強」分頁的「補強建議」。`, null, { xs: [s0.f], d: [dayS(s0.p)], s: `撿，丟 ${tdName(s0.d).replace(/^[A-Z]\. /, "")}` }]);
   }
   return { chase, days, todos, myRest, oppRest, final, adds, worst, drop, ideas, threats, remSet, faList: D.fas.slice(0, 20), vs, league, teamViews,
     plan, rot, label, next: nextWeekPreview(D), odds: playoffOdds(D, league), winProb };
@@ -2862,10 +2871,10 @@ const cdText = (due, op, now = Date.now()) => (now > due ? "時段已過" : !op 
 // 倒數：data-due（截止）/ data-open（開放）每分鐘更新，不用整頁重畫
 function cdTick() {
   const now = Date.now();
-  document.querySelectorAll("[data-due]").forEach((e) => { const due = Number(e.dataset.due), op = Number(e.dataset.open || 0), li = e.closest("li,.todo");
+  document.querySelectorAll("[data-due]").forEach((e) => { const due = Number(e.dataset.due), op = Number(e.dataset.open || 0), li = e.closest("li,.tl");
     const st = now > due ? "done" : !op || now >= op ? "now" : "later"; e.textContent = cdText(due, op, now);
     if (li && li.classList.contains("rb-step")) { li.classList.toggle("now", st === "now"); li.classList.toggle("done", st === "done"); }
-    if (li && li.classList.contains("todo")) li.classList.toggle("soon", st === "now" && due - now < 6 * 3600000); });
+    if (li && li.classList.contains("tl")) li.classList.toggle("soon", st === "now" && due - now < 6 * 3600000); });
 }
 setInterval(cdTick, 60000);
 function rotBox(D, A) {
@@ -5687,7 +5696,7 @@ function render(D, A) {
     <button type="button" class="minirk" aria-label="球員排行榜" title="球員排行榜"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="4" width="5" height="17" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg></button>
   </div>
   <div class="top2">
-  <section class="hero${nw("herob")}">
+  <section class="hero${nw("herob")}"><div class="hrA">
     <button class="rkicon" id="rkOpen" type="button" aria-label="球員排行榜" title="球員排行榜"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="4" width="5" height="17" rx="1"/><rect x="16" y="9" width="5" height="12" rx="1"/></svg></button>
     <h1>${esc(D.me.name)} 日報</h1>
     <div class="hrmeta"><span class="hrchip">第 ${D.week} 週 · ${D.monday.getUTCMonth() + 1}/${D.monday.getUTCDate()}–${end.getUTCMonth() + 1}/${end.getUTCDate()}</span><span class="hrchip">戰績 ${rec(D.me)}</span></div>
@@ -5699,13 +5708,10 @@ function render(D, A) {
     <i class="hrbar"><u style="width:${Math.round((D.myScore / Math.max(D.myScore + D.oppScore, 1)) * 100)}%"></u></i>
     <div class="hrstatus"><b class="lead ${diff > 0 ? "win" : diff < 0 ? "lose" : "tie"}">${diff > 0 ? "領先 +" : diff < 0 ? "落後 −" : "平手 "}${r0(Math.abs(diff))} 類</b><span class="hrdays"><small>剩餘</small>${A.days.map((d) => `<span>${esc(d.label.split(" ")[0].replace(/^週/, ""))}</span>`).join("") || "<span>無</span>"}</span></div>
     ${(() => { const C = A.chase, g = A.final; return C && g > 0 && C.oppLeft && C.opp.total >= 3 && g - C.opp.total <= 0 ? `<div class="hrchase"><b>小心被反超</b>對手還剩 ${C.oppLeft} 次撿人，<span class="nw">撿滿最多追 ${r0(C.opp.total)} 分</span><span class="nw">（你預估贏 ${r0(g)}）</span></div>` : ""; })()}
-    ${D.habits && D.habits[D.opp.id] ? (() => { const h = D.habits[D.opp.id]; return `<div class="hrsec">對手習慣</div><div class="hrhab"><span class="hrchip hot rec2" role="button" tabindex="0" data-hab="${D.opp.id}">${esc(h.style)}型</span>${h.limit ? `<span class="hrchip">本週撿 ${h.used}/${h.limit}</span>` : ""}<span class="hrchip dim">整季 ${h.adds} 人</span></div>`; })() : ""}
-    ${A.threats.length ? ((T, one) => `<div class="hrsec">對手主力${one ? `<small>剩 ${T[0].n} 場</small>` : ""}</div><div class="hrths${one ? " one" : ""}">${T.map(({ x, n }) => `<div class="hrth"><span class="hrn"><span class="pname" data-pid="${x.id}">${esc(((nm) => (nm.length > 16 ? nm.replace(/^(\S)\S*\s+/, "$1.") : nm))(noDot(x.name)))}</span></span><i class="hrtb"><u style="width:${Math.max(6, Math.min(100, Math.round(((x.avg || 0) / 70) * 100)))}%"></u></i><b>${esc(c9Top(x.id))}</b>${one ? "" : `<small>剩 ${n} 場</small>`}</div>`).join("")}</div>`)([...A.threats].sort((a, b) => (b.x.avg || 0) - (a.x.avg || 0)), A.threats.every((t) => t.n === A.threats[0].n)) : ""}
-  </section>
-
-  <section class="card tdcard">
-    <h2>今天要做的事 <span class="tdcounts">${todoCounts(A)}</span></h2>
-    ${todoListHtml(A, LK)}
+    </div>
+    <div class="hrT"><div class="hrsec">今天要做的事</div>${todoListHtml(A, LK)}</div>
+    <div class="hrB">${D.habits && D.habits[D.opp.id] ? (() => { const h = D.habits[D.opp.id]; return `<div class="hrsec">對手習慣</div><div class="hrhab"><span class="hrchip hot rec2" role="button" tabindex="0" data-hab="${D.opp.id}">${esc(h.style)}型</span>${h.limit ? `<span class="hrchip">本週撿 ${h.used}/${h.limit}</span>` : ""}<span class="hrchip dim">整季 ${h.adds} 人</span></div>`; })() : ""}
+    ${A.threats.length ? ((T, one) => `<div class="hrsec">對手主力${one ? `<small>剩 ${T[0].n} 場</small>` : ""}</div><div class="hrths${one ? " one" : ""}">${T.map(({ x, n }) => `<div class="hrth"><span class="hrn"><span class="pname" data-pid="${x.id}">${esc(((nm) => (nm.length > 16 ? nm.replace(/^(\S)\S*\s+/, "$1.") : nm))(noDot(x.name)))}</span></span><i class="hrtb"><u style="width:${Math.max(6, Math.min(100, Math.round(((x.avg || 0) / 70) * 100)))}%"></u></i><b>${esc(c9Top(x.id))}</b>${one ? "" : `<small>剩 ${n} 場</small>`}</div>`).join("")}</div>`)([...A.threats].sort((a, b) => (b.x.avg || 0) - (a.x.avg || 0)), A.threats.every((t) => t.n === A.threats[0].n)) : ""}</div>
   </section>
   </div>
 
@@ -5857,7 +5863,9 @@ function findPlayer(id) {
 }
 
 // 今天要做的事：紅色「要做」常常一次好幾項，只先顯示前 3 項，其餘收在「還有 N 項要做」裡；留意、建議照舊
-let TODO_OPEN = false;
+// 放在日報卡比分下面，一件一行（標籤、照片、名字、要做什麼），點一下才展開說明；自動更新重畫後，點開的保持開著
+let TODO_OPEN = false; const TODO_ROWS = new Set();
+const tdName = (x) => { const n = noDot(x.name).replace(/^([A-Z])\S*\s+/, "$1. "); return n.length > 15 ? n.replace(/^([A-Z]\. )([A-Z])[^\s-]*-/, "$1$2.-") : n; }; // 太長的雙姓縮寫：S. G.-Alexander
 // 同一位球員連續好幾天先發有傷兵、或同一批人好幾天都在替補：合成一條，日期用頓號串起來，不要一天一條
 function mergeTodos(list) {
   const out = [], idx = {};
@@ -5866,27 +5874,29 @@ function mergeTodos(list) {
     if (tag === "要做" && (m = title.match(/^(.+?) 先發有傷兵：(.+)$/))) { key = "inj|" + m[2]; kind = "inj"; }
     else if (tag === "要做" && (m = title.match(/^(.+?) 把 (.+) 換上先發$/))) { key = "bn|" + m[2]; kind = "bn"; }
     if (!key) { out.push(t); continue; }
-    if (idx[key] != null) { out[idx[key]]._days.push(m[1]); continue; }
+    if (idx[key] != null) { const o = out[idx[key]]; o._days.push(m[1]); o[5] = { ...o[5], d: [...o[5].d, ...t[5].d] }; continue; }
     const row = t.slice(); row._days = [m[1]]; row._kind = kind; row._names = m[2]; idx[key] = out.length; out.push(row);
   }
-  return out.map((r) => (r._days && r._days.length > 1 ? [r[0], r[1], r._kind === "inj" ? `${r._days.join("、")} 先發有傷兵：${r._names}` : `${r._days.join("、")} 把 ${r._names} 換上先發`, r[3]] : r));
+  return out.map((r) => (r._days && r._days.length > 1 ? [r[0], r[1], r._kind === "inj" ? `${r._days.join("、")} 先發有傷兵：${r._names}` : `${r._days.join("、")} 把 ${r._names} 換上先發`, r[3], r[4], r[5]] : r));
 }
-function todoCounts(A) { return todoCountList(A).map(([c, t, k]) => `<span class="tdcount ${c}">${t} ${k}</span>`).join(""); }
-function todoCountList(A) { // 要做、留意、建議各幾件（日報下面的卡片和其他分頁最上面那一行共用）
+function todoCountList(A) { // 要做、留意、建議各幾件（其他分頁最上面那一行用）
   const L = mergeTodos(A.todos).filter((t) => t[0] !== "done"), n = (tag) => L.filter((t) => t[1] === tag).length;
   return [["bad", "要做", n("要做")], ["warn", "留意", n("留意")], ["ok", "建議", n("建議")]].filter((x) => x[2]);
 }
 function todoListHtml(A, LK) {
   const now = Date.now(), soon = (due) => due && due > now && due - now < 6 * 3600000;
   const dueP = (due) => (due ? `<p class="tddue"><b data-due="${due}">${cdText(due, 0, now)}</b>${fmtLocal(due)} 前</p>` : ""); // 截止時間照看的人的時區
-  const row = ([c, tag, t, b, due]) => `<div class="todo${soon(due) ? " soon" : ""}"><span class="tag ${c}">${tag}</span>${/^照撿人排程：/.test(t) && A.plan.steps.length ? todoPlan(A, LK) : `<div>${todoHead(String(t).replace(/^.*?開打前確認 /, ""), LK) + todoBody(b, LK) + dueP(due)}</div>`}</div>`; // 「週日 12/6 開打前確認」跟下面的截止時間重複，標題只留人
+  const row = ([c, tag, t, b, due, o]) => { const plan = tag === "建議" && A.plan.steps.length, x = o.xs[0], n = o.xs.length, k = tag + "|" + t;
+    const days = o.d.length > 2 ? `${o.d.length} 天` : o.d.join("、"), hurt = o.s.startsWith(" OUT") && n === 1 && x.injury !== "OUT" ? o.s.replace("OUT", INJURY[x.injury] || "受傷") : o.s;
+    const body = plan ? todoPlan(A, LK) : `<div class="tlw">${o.xs.map((y) => LK(todoNw(y.name))).join("、")}</div>${o.d.length > 2 ? `<p>${o.d.join("、")}</p>` : ""}${todoBody(b, LK)}${dueP(due)}`;
+    return `<details class="tl ${c}${soon(due) ? " soon" : ""}" data-k="${esc(k)}"${TODO_ROWS.has(k) ? " open" : ""}><summary><em>${tag}</em><img class="ph" alt="" width="28" height="28" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${x.id}.png&w=140&h=100" onerror="this.style.visibility='hidden'"><b>${esc(tdName(x))}${n > 1 ? `<small>等 ${n} 人</small>` : ""}</b><span>${esc(days + (o.d.length > 1 && !hurt.startsWith(" ") ? "，" : "") + hurt)}</span></summary><div class="tlb">${body}</div></details>`; };
   const ALL = mergeTodos(A.todos), done = ALL.filter((t) => t[0] === "done"), LIST = ALL.filter((t) => t[0] !== "done"), must = LIST.filter((t) => t[1] === "要做"), rest = LIST.filter((t) => t[1] !== "要做");
   const SHOW = 3;
   return done.map((t) => `<div class="tddone">✓ ${esc(t[2])}</div>`).join("") + must.slice(0, SHOW).map(row).join("")
     + (must.length > SHOW ? `<details class="todofold"${TODO_OPEN ? " open" : ""}><summary>還有 ${must.length - SHOW} 項要做</summary>${must.slice(SHOW).map(row).join("")}</details>` : "")
     + rest.map(row).join("");
 }
-document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("todofold")) TODO_OPEN = e.target.open; }, true);
+document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("todofold")) TODO_OPEN = e.target.open; else if (e.target && e.target.matches && e.target.matches("details.tl")) TODO_ROWS[e.target.open ? "add" : "delete"](e.target.dataset.k); }, true);
 // 球員卡「近況」最上面的一句結論（2026-12-21 用 2025-26 整季 2.4 萬場回測）：
 //   能預測的只有上場時間：最近 3 場比今年多 6 分鐘以上，接下來 5 場平均每場多約 4 分（7 成變好）；多 4～6 分鐘約多 2 分；少 4 分鐘以上約少 2～3 分
 //   上場時間沒變、只是分數熱或冷的，接下來 5 場多半回到平常（熱 +0.1、冷 −0.8）；靠隊友缺陣的，隊友回來就會掉
@@ -6115,7 +6125,7 @@ function musicInit() {
 musicInit();
 
 // ---------- 球員大頭貼（風格 B：圓角方形）：名字旁邊加 ESPN 的照片；只加在下面列出的卡片，其他卡片一律不加（避免把版面撐歪）；畫面重畫後自動補上 ----------
-const PH_CARDS = /^(今天要做的事|補強建議|聯盟動態|交易歷史|傷兵快報|整週出賽陣容|交易模擬)/; // 另外：本週對手主力（.hrth）
+const PH_CARDS = /^(補強建議|聯盟動態|交易歷史|傷兵快報|整週出賽陣容|交易模擬)/; // 另外：本週對手主力（.hrth）
 function addHeads() {
   const ok = (el) => { if (el.closest(".hrth")) return true; const sec = el.closest("section.card"), h = sec && sec.querySelector(":scope > h2"); return !!h && PH_CARDS.test(h.textContent.trim()); };
   for (const n of document.querySelectorAll(".pname[data-pid]")) {
