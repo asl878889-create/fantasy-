@@ -104,9 +104,7 @@ function dumpMatch(h) {
   const tbs = h.match(/<table[\s\S]*?<\/table>/gi) || [];
   console.log(`---- 對戰頁讀不到數字：${h.length} 字、${tbs.length} 個表格 ----`);
   tbs.slice(0, 6).forEach((t, i) => console.log(`[表 ${i}] ` + rows(t).slice(0, 4).map((r) => cells(r).join(" | ").slice(0, 300)).join("\n        ")));
-  const i = h.search(/FG%/); console.log("[FG% 附近] " + (i < 0 ? "整頁沒有 FG%" : h.slice(Math.max(0, i - 1500), i + 5000).replace(/\s+/g, " ")));
-  // 暫時：整頁壓縮後印出來，修好就拿掉
-  const z = require("zlib").gzipSync(h, { level: 9 }).toString("base64"); for (let i = 0; i < z.length; i += 4000) console.log("RAWGZ " + z.slice(i, i + 4000));
+  const i = h.search(/FG%/); console.log("[FG% 附近] " + (i < 0 ? "整頁沒有 FG%" : h.slice(Math.max(0, i - 300), i + 1500).replace(/\s+/g, " ")));
 }
 
 (async () => {
@@ -128,7 +126,9 @@ function dumpMatch(h) {
     const pairs = parsePairs(h, w); if (!pairs.length) continue;
     schedule.push({ week: w, matchups: pairs.map(([, a, b]) => [tkey(a), tkey(b)]) });
     if (w <= wk) for (const [, a, b] of pairs) {
-      const mh = await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`), ms = parseMatchStats(mh); Object.assign(MS[w] = MS[w] || {}, ms);
+      // 有比賽在打時，預設開的是 Live 分頁，數字是空的；指定 Totals 才有整週累計
+      let mh = await page(`/nba/${LID}/matchup?date=totals&week=${w}&mid1=${a}&mid2=${b}`), ms = parseMatchStats(mh);
+      if (!ms[tkey(a)] || !ms[tkey(b)]) { const h2 = await page(`/nba/${LID}/matchup?week=${w}&mid1=${a}&mid2=${b}`), m2 = parseMatchStats(h2); if (Object.keys(m2).length > Object.keys(ms).length) ms = m2; } Object.assign(MS[w] = MS[w] || {}, ms);
       if (!ms[tkey(a)] || !ms[tkey(b)]) { miss.push(`第 ${w} 週 ${a}-${b}`); if (miss.length === 1) dumpMatch(mh); }
     }
   }
