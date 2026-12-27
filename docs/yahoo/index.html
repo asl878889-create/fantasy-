@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b0f17">
 <meta name="apple-mobile-web-app-title" content="Yahoo 日報">
+<link rel="preconnect" href="https://lm-api-reads.fantasy.espn.com" crossorigin>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../favicon.png">
 
@@ -1133,10 +1134,42 @@ function numFx() {
 const shortTeam = (n) => { if (n.length <= 16) return n; const w = n.split(" "); return w.length > 2 ? w.map((x, i) => (i === 0 || i === w.length - 1 ? x : x[0] + ".")).join(" ") : n; };
 const f1 = (x) => (x == null ? "-" : (Math.round(x * 10) / 10).toFixed(1));
 
-async function get(url, filter) {
+// ---------- 打開加速 ----------
+// 以前要一輪一輪等（先讀聯盟、再讀自由球員、再讀逐場…）。現在記住上次打開讀了哪些網址（只記網址，不記內容），下次一打開就全部同時送出去，
+// 所以比分、傷兵、先發還是這一次剛抓的，不會是舊的。只用在打開網頁的第一次載入，之後的自動更新照舊
+const PRE = { key: "pre1-" + location.pathname, on: true, m: new Map(), used: new Map() };
+const preDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 3 * 3600000)); // ESPN 美東凌晨 3 點換日
+async function getRaw(url, filter) {
   const res = await fetch(url, { cache: "no-store", ...(filter ? { headers: { "x-fantasy-filter": JSON.stringify(filter) } } : {}) });
   if (!res.ok) throw new Error(`ESPN 回應 ${res.status}`);
-  return res.json();
+  return res;
+}
+function preAsk(url, filter) {
+  const k = url + "\n" + JSON.stringify(filter || ""); let h = PRE.m.get(k);
+  if (!h || Date.now() - h.at > 30000) { h = { at: Date.now(), p: getRaw(url, filter).then((r) => r.text()) }; h.p.catch(() => {}); PRE.m.set(k, h); }
+  return [k, h.p];
+}
+async function getJson(url, filter) {
+  if (!PRE.on) return (await getRaw(url, filter)).json();
+  const [k, p] = preAsk(url, filter); PRE.used.set(k, [url, filter || null]);
+  let t; try { t = await p; } catch (e) { return (await getRaw(url, filter)).json(); } // 提早送的沒成功就再讀一次
+  return JSON.parse(t); // 同一個網址有兩個地方要用時只讀一次，各拿一份
+}
+function preDone(period) { // 第一次載入完：記下這次讀了哪些；很久以前的撿人紀錄和比賽日另外有存，不用記
+  if (!PRE.on) return; PRE.on = false;
+  const list = [...PRE.used.values()].filter(([u]) => { const p = Number((u.match(/scoringPeriodId=(\d+)/) || [])[1]); return !(u.includes("mTransactions2") && p < period - 3); });
+  store(PRE.key, JSON.stringify({ d: preDay(), list })); PRE.m.clear(); PRE.used.clear();
+}
+try { const c = JSON.parse(store(PRE.key) || "null"); if (c) for (const [u, f] of c.list) if (u.startsWith("https://lm-api-reads.fantasy.espn.com/") && (c.d === preDay() || !u.includes("scoringPeriodId="))) preAsk(u, f || undefined); } catch (e) { /* 存的壞了就照舊一輪一輪讀 */ }
+// 兩天以前的比賽日：結果已經定了，存在這台裝置 12 小時（ESPN 偶爾會補改數據，所以不永久存）
+async function getPast(url) {
+  let c = null; try { c = await caches.open("espn-past"); const h = await c.match(url); if (h && Date.now() - Number(h.headers.get("x-at")) < 12 * 3600000) return await h.json(); } catch (e) { /* 不能存就直接讀 */ }
+  const t = await (await getRaw(url)).text();
+  if (c) try { for (const k of await c.keys()) { const h = await c.match(k); if (!h || Date.now() - Number(h.headers.get("x-at")) > 10 * 86400000) await c.delete(k); } await c.put(url, new Response(t, { headers: { "x-at": String(Date.now()) } })); } catch (e) { /* 空間不夠就不存 */ }
+  return JSON.parse(t);
+}
+async function get(url, filter) {
+  return getJson(url, filter);
 }
 const qs = (o) => Object.entries(o).flatMap(([k, v]) => [].concat(v).map((x) => `${k}=${encodeURIComponent(x)}`)).join("&");
 
@@ -1698,7 +1731,7 @@ async function load(teamPick) {
       };
       // 最準的來源：各隊現在的陣容裡，每位球員有「怎麼取得」（acquisitionType）和取得時間；用交易取得、時間跟這筆交易一樣（差 2 分鐘內）的，就是這筆交易收到的人。
       // 比對前後兩天的陣容有兩個毛病：交易當天才撿進來再換出去的人看不到（少一個人），同一天好幾筆交易會混在一起
-      let acq = []; try { const rs = await get(`${LEAGUE}?${qs({ view: "mRoster", scoringPeriodId: period })}`); acq = (rs.teams || []).flatMap((tm) => tm.roster.entries.filter((e) => e.acquisitionType === "TRADE").map((e) => ({ teamId: tm.id, playerId: e.playerId, at: e.acquisitionDate, name: noDot(e.playerPoolEntry.player.fullName) }))); } catch (e) { acq = []; }
+      let acq = []; try { acq = (teams || []).flatMap((tm) => tm.roster.entries.filter((e) => e.acquisitionType === "TRADE").map((e) => ({ teamId: tm.id, playerId: e.playerId, at: e.acquisitionDate, name: noDot(e.playerPoolEntry.player.fullName) }))); } catch (e) { acq = []; }
       const byAcq = (t) => {
         const got = acq.filter((a) => Math.abs(a.at - t.proposedDate) <= 120000); if (!got.length) return null;
         const teams = [...new Set(got.map((a) => a.teamId))]; if (teams.length > 2) return null;
@@ -1739,7 +1772,7 @@ async function load(teamPick) {
     } catch (e) { /* 補不到球員資料就先用現有的 */ }
   })();
   const jobBox = (async () => { // 本週每天每位球員實際得分（先發、替補都有）：貢獻榜用
-    try { weekBox = await loadWeekBox(week, weekPeriods.filter((p) => p <= period)); } catch (e) { weekBox = {}; }
+    try { weekBox = await loadWeekBox(week, weekPeriods.filter((p) => p <= period), period); } catch (e) { weekBox = {}; }
   })();
   await Promise.all([jobHurt, jobToday, jobMoves, jobTx, jobBox]);
 
@@ -3078,7 +3111,7 @@ async function openDay(ti, p) {
 
 // 點聯盟總表的預估戰績：剩下每週預估贏誰、輸誰
 // ---------- 本週貢獻榜：每天每位球員實際得分 ----------
-async function loadWeekBox(week, periods) {
+async function loadWeekBox(week, periods, today) {
   const box = {};
   await Promise.all(periods.map(async (p) => {
     try {
@@ -4755,11 +4788,13 @@ const NEW = {}; // 即時版不顯示更新標記 // 空字串 = 不在分頁上
   if (!/github\.io$/.test(location.hostname)) return;
   const check = async () => {
     try {
-      const h = await fetch(location.pathname + "?nc=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.text() : ""));
+      const u = location.pathname + "?nc=" + Date.now(), tag = await fetch(u, { method: "HEAD", cache: "no-store" }).then((r) => r.headers.get("etag")).catch(() => null);
+      if (tag && store("etag-" + location.pathname) === tag + "|" + CHANGES[0][0]) return; // 跟上次確認過的同一份，不用下載整份來比（打開時少抓一份網頁）
+      const h = await fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.text() : ""));
       const m = h.match(/^const CHANGES = \[\["((?:[^"\\]|\\.)*)"/m);
       if (!m) return;
       const latest = JSON.parse('"' + m[1] + '"');
-      if (latest === CHANGES[0][0]) return;
+      if (latest === CHANGES[0][0]) { if (tag) store("etag-" + location.pathname, tag + "|" + latest); return; }
       const key = "upd:" + latest.slice(0, 40);
       if (sessionStorage.getItem(key)) return; // 同一個新版只試一次，避免一直重新整理
       sessionStorage.setItem(key, "1");
@@ -6243,13 +6278,13 @@ async function run() {
     $("#tname").textContent = (D.teams.find((t) => String(t.id) === String(D.me.id)) || {}).name || "";
     sel.innerHTML = D.teams.map((t) => `<option value="${t.id}"${t.id === D.me.id ? " selected" : ""}>${esc(shortTeam(t.name))}</option>`).join(""); sel.classList.toggle("lg", shortTeam(D.me.name).length > 13);
     if (!CUR) setLoadStep(3);
-    const A = analyse(D); D.odds = A.odds; D.A = A; D.habits = analyseHabits(D); render(D, A);
+    const A = analyse(D); D.odds = A.odds; D.A = A; D.habits = analyseHabits(D); render(D, A); preDone(D.period);
     markNews().catch(() => {});
     teamRecords().catch(() => {});
   } catch (e) {
     $("#app").innerHTML = `<div class="msg">讀不到 Yahoo 資料：${esc(e.message || e)}<br>請稍後按右上角的 ↻ 再試一次。</div>`;
   } finally {
-    busy = false;
+    busy = false; PRE.on = false;
     $("#refresh").classList.remove("spin");
   }
 }
@@ -6317,7 +6352,7 @@ const yNorm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u
 const yName = (p) => (p.name && typeof p.name === "object" ? p.name.full : p.name) || "";
 const yTid = (t) => Number(t.team_id != null ? t.team_id : String(t.team_key).split(".t.")[1]);
 const yBool = (v) => v === true || v === 1 || v === "1";
-const espnGet = async (url, filter) => { const res = await fetch(url, { cache: "no-store", ...(filter ? { headers: { "x-fantasy-filter": JSON.stringify(filter) } } : {}) }); if (!res.ok) throw new Error(`ESPN 回應 ${res.status}`); return res.json(); };
+const espnGet = getJson; // 跟 ESPN 版共用打開加速
 const SCHED_URL = `${BASE}?view=proTeamSchedules_wl`;
 let SCHED_P = null;
 const schedGet = () => (SCHED_P = SCHED_P || espnGet(SCHED_URL).catch((e) => { SCHED_P = null; throw e; }));

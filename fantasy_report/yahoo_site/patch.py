@@ -11,6 +11,7 @@ def R(a, b, n=1):
     if c != n: sys.exit(f"找不到要改的地方（{c} 次）：{a[:80]}")
     s = s.replace(a, b)
 R("function analyse(D) {", "function analyseBase(D) {")
+R("await (p < today - 1 ? getPast : get)(", "await get(") # getPast 直接讀 ESPN 聯盟的比賽日，Yahoo 版不能用
 R("function playoffOdds(D, league, each) {", "function playoffOddsBase(D, league, each) {")
 R("teams.find((t) => t.name === DEFAULT_TEAM) || teams[0];", "teams.find((t) => t._mine) || teams[0];")
 # 本週對決卡換成類別版

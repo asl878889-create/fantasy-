@@ -26,7 +26,7 @@ const yNorm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u
 const yName = (p) => (p.name && typeof p.name === "object" ? p.name.full : p.name) || "";
 const yTid = (t) => Number(t.team_id != null ? t.team_id : String(t.team_key).split(".t.")[1]);
 const yBool = (v) => v === true || v === 1 || v === "1";
-const espnGet = async (url, filter) => { const res = await fetch(url, { cache: "no-store", ...(filter ? { headers: { "x-fantasy-filter": JSON.stringify(filter) } } : {}) }); if (!res.ok) throw new Error(`ESPN 回應 ${res.status}`); return res.json(); };
+const espnGet = getJson; // 跟 ESPN 版共用打開加速
 const SCHED_URL = `${BASE}?view=proTeamSchedules_wl`;
 let SCHED_P = null;
 const schedGet = () => (SCHED_P = SCHED_P || espnGet(SCHED_URL).catch((e) => { SCHED_P = null; throw e; }));
