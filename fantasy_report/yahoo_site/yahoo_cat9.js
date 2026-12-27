@@ -70,17 +70,24 @@ function c9RosterCard(D, A) {
 }
 
 // ---------- 自由球員 9 類 ----------
+const C9L = { k: "fit", open: new Set(), cat: false }; // 自動更新重畫後，選的名單和展開狀態保持原樣
+document.addEventListener("click", (e) => { const q = (s) => e.target.closest && e.target.closest(s), t = q("[data-c9tab]"), m = q("[data-c9more]");
+  if (t) { C9L.k = t.dataset.c9tab; const c = t.closest(".card"); c.querySelectorAll("[data-c9tab]").forEach((b) => b.classList.toggle("on", b === t)); c.querySelectorAll("[data-c9l]").forEach((x) => { x.hidden = x.dataset.c9l !== C9L.k; }); }
+  if (m) { const k = m.dataset.c9more, box = m.parentNode, on = !C9L.open.has(k); C9L.open[on ? "add" : "delete"](k); box.classList.toggle("all", on); m.textContent = on ? "收起來" : `看其他 ${box.querySelector("table").querySelectorAll(".c9x").length} 人`; } });
+document.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches(".c9cats")) C9L.cat = e.target.open; }, true);
 function c9FaCard(D, A) {
   const needs = c9Needs(D, A), lim = weeklyLimit(D);
   const fas = D.fas.filter((x) => c9Line(x.id)).map((x) => ({ x, z: c9Sum(c9ZOf(x.id)), fit: c9Fit(x.id, needs) }));
   const row = (o, w) => `<tr><td class="c9nm">${c9Name(o.x)}${wvTag(o.x)}${c9Inj(o.x)}<small>${esc(o.x.pos || "")} · ${esc(o.x.team || "")}</small></td><td class="n big">${c9zf(c9Sum(c9ZOf(o.x.id, w)))}</td><td class="n">${c9zf(o.fit)}</td><td class="n">${c9Games(D, o.x)} 場</td>${c9Cells(o.x.id, w)}</tr>`;
-  const tbl = (list, w) => `<div class="scroll" data-c9w="${w}"${w ? " hidden" : ""}><table class="c9t"><tr><th>球員</th><th class="n">9cat 值</th><th class="n">補需要</th><th class="n">本週</th>${c9Head()}</tr>${list.map((o) => row(o, w)).join("")}</table></div>`;
-  const byFit = [...fas].sort((a, b) => b.fit - a.fit).slice(0, 12), byZ = [...fas].sort((a, b) => b.z - a.z).slice(0, 20);
+  // 兩張名單（最補你需要的、9cat 值最高）放同一個位置，按上面切換；各先列 6 人，其他的點了才展開
+  const tbl = (list, w) => { const head = `<tr><th>球員</th><th class="n">9cat 值</th><th class="n">補需要</th><th class="n">本週</th>${c9Head()}</tr>`;
+    return `<div class="scroll" data-c9w="${w}"${w ? " hidden" : ""}><table class="c9t">${head}${list.map((o, i) => row(o, w).replace("<tr>", i < 6 ? "<tr>" : '<tr class="c9x">')).join("")}</table></div>`; };
+  const pane = (k, list) => `<div data-c9l="${k}" class="${C9L.open.has(k) ? "all" : ""}"${C9L.k === k ? "" : " hidden"}>${tbl(list, 0)}${tbl(list, 15)}${list.length > 6 ? `<button type="button" class="c9more" data-c9more="${k}">${C9L.open.has(k) ? "收起來" : `看其他 ${list.length - 6} 人`}</button>` : ""}</div>`;
+  const byFit = [...fas].sort((a, b) => b.fit - a.fit).slice(0, 12), byZ = [...fas].sort((a, b) => b.z - a.z).slice(0, 20), tab = (k, n) => `<button type="button" data-c9tab="${k}"${C9L.k === k ? ' class="on"' : ""}>${n}</button>`;
   return `<section class="card"><h2>自由球員 9 類 <small>本週已加 ${A.adds} 人${lim ? ` / 上限 ${lim} 人` : ""}</small></h2>
-    <p class="c9sum">你需要 <b class="warn-t">${needs.map((c) => c.abbr).join("、") || "沒有特別缺"}</b><small>（本週拉鋸，或全聯盟排名中後段、還拚得上來的類別）</small></p>${c9Seg()}
-    <div class="tmsec">最補你需要的</div>${tbl(byFit, 0)}${tbl(byFit, 15)}
-    <div class="tmsec">9cat 值最高</div>${tbl(byZ, 0)}${tbl(byZ, 15)}
-    <details class="notefold"><summary>ⓘ 說明</summary><p class="note">補需要＝你需要的類別照他的強弱全算，其他類別只算三成：補你缺的類別又不太拖其他類的人排前面。名字旁的 W 是還在 waiver。顏色和 9cat 值的意思跟陣容 9 類一樣。</p></details></section>`;
+    <p class="c9sum">你需要 <b class="warn-t">${needs.map((c) => c.abbr).join("、") || "沒有特別缺"}</b></p>${c9Seg()}
+    <div class="c9tabs">${tab("fit", "最補你需要的")}${tab("z", "9cat 值最高")}</div>${pane("fit", byFit)}${pane("z", byZ)}
+    <details class="notefold"><summary>ⓘ 說明</summary><p class="note">你需要的＝本週拉鋸，或全聯盟排名中後段、還拚得上來的類別。補需要＝你需要的類別照他的強弱全算，其他類別只算三成：補你缺的類別又不太拖其他類的人排前面。名字旁的 W 是還在 waiver。顏色和 9cat 值的意思跟陣容 9 類一樣。</p></details></section>`;
 }
 
 // ---------- 每日建議（docs/yahoo/plan.json，fantasy_report/yahoo_plan.js 每天算一次，只算使用者自己的隊）----------
@@ -145,14 +152,17 @@ function c9NextCard(D, A) {
   const r = A.next.cat;
   const fas = (A.next.fas || []).slice(0, 5), end = D.nextWeek[D.nextWeek.length - 1];
   // 現在受傷、下週結束前預計回來的人：已經從那天起算進勝率
-  const back = (ros) => ros.filter((x) => x.out && simBack(x, D) <= end).map((x) => { const t = addDays(D.today, Math.max(1, simBack(x, D) - D.period)); return `${c9Name(x)} ${t.getUTCMonth() + 1}/${t.getUTCDate()}`; }).join("、");
-  const bk = [["你", back(D.myRoster)], ["對手", back(D.rosters[A.next.opp.id])]].filter((o) => o[1]).map((o) => `${o[0]}：${o[1]}`).join("<br>");
+  const back = (ros) => ros.filter((x) => x.out && simBack(x, D) <= end).map((x) => { const t = addDays(D.today, Math.max(1, simBack(x, D) - D.period)); return `<span class="nw">${c9Pn(D, x)} ${t.getUTCMonth() + 1}/${t.getUTCDate()}</span>`; }).join("、");
+  const bk = [["你的傷兵", back(D.myRoster)], ["對手傷兵", back(D.rosters[A.next.opp.id])]].filter((o) => o[1]).map((o) => `<div><b>${o[0]}</b><span>${o[1]}</span></div>`).join("");
+  const pOf = (x) => x.pw + x.pt / 2, grp = [["領先", "up", (p) => p >= 0.6], ["拉鋸", "warn-t", (p) => p > 0.4 && p < 0.6], ["落後", "down", (p) => p <= 0.4]].map(([n, cl, ok]) => { const l = r.rows.filter((x) => ok(pOf(x))).sort((a, b) => pOf(b) - pOf(a)); return `<div><b class="${cl}">${n}</b><span>${l.map((x) => esc(x.c.abbr)).join("、") || "沒有"}</span></div>`; }).join("");
   return `<section class="card"><h2>下週準備 <small>對手：${esc(A.next.opp.name)}</small></h2>
-    <p class="c9sum">照現在的陣容，下週預估 <b class="${r.expW >= r.expL ? "up" : "down"}">${f1(r.expW)}–${f1(r.expL)} 類</b>，<span style="white-space:nowrap">勝率 ${catPct(r.win)}</span></p>
-    ${bk ? `<p class="sub">傷兵從預計回歸日（美東）起算進勝率，實際可能更晚：<br>${bk}</p>` : ""}
+    <div class="c9nw"><b>勝率 ${catPct(r.win)}</b><span>預估 ${f1(r.expW)}–${f1(r.expL)} 類</span></div>
+    ${bk ? `<div class="c9bk">${bk}</div>` : ""}<div class="c9gp">${grp}</div>
+    <details class="c9cats"${C9L.cat ? " open" : ""}><summary>每一類的數字</summary>
     <div class="scroll"><table class="c9t"><tr><th>類別</th><th class="n">你</th><th class="n">對手</th><th class="n">贏的機率</th></tr>
-    ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div>
-    ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}</section>`;
+    ${r.rows.map((x) => { const p = x.pw + x.pt / 2, [cl, tg] = catTag(p); return `<tr><td>${esc(x.c.abbr)}</td><td class="n">${pctTxt(x.c, x.fa)}</td><td class="n">${pctTxt(x.c, x.fb)}</td><td class="n ${cl}">${catPct(p)} ${tg}</td></tr>`; }).join("")}</table></div></details>
+    ${fas.length ? `<div class="tmsec">下週比賽多的自由球員</div>${fas.map((f) => `<div class="c9li">${c9Name(f)}${wvTag(f)}<small>下週 ${f.nextGames != null ? f.nextGames : D.nextWeek.filter((p) => f.games.has(p)).length} 場</small>${c9Tags(f.id)}</div>`).join("")}` : ""}
+    <p class="note">照現在的陣容算。傷兵從預計回歸日（美東）起算進勝率，實際可能更晚。贏的機率 60% 以上算領先，40% 以下算落後。</p></section>`;
 }
 
 // ---------- 季後賽 9 類 ----------
