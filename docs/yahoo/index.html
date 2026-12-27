@@ -908,6 +908,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .hrths.one .hrth { grid-template-columns: 9em minmax(30px, 1fr) 38px; }
 /* 聯盟動態：評語小一號、淡色、預設兩行（點一下展開），球員名大一點 */
 .mvx .mvl { font-size: 14px; }
+.mvgive { max-width: 340px; margin-top: 6px; } .mvgt { font-size: 13px; color: var(--muted); } .mvgt b { color: var(--ink); font-size: 14px; } .mvp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 32px; font-size: 14.5px; } .mvp > b { font-variant-numeric: tabular-nums; } .mvpn { display: flex; align-items: center; min-width: 0; white-space: nowrap; } .mvpn .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mvan { font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; }
 .mvan.open { -webkit-line-clamp: unset; display: block; }
 /* 傷兵快報：卡片質感（狀態色只在左邊色條和光暈，標籤不加底色，天數大字跟回歸遠近變色） */
@@ -2734,9 +2735,10 @@ function movesCard(D, A) {
   const dayOf = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")}（${g("weekday").replace("週", "")}）`; };
   const rows = D.moves.slice(0, 40).map((t) => {
     if (t.trade) {
-      const side = (from) => t.items.filter((i) => i.fromTeamId === from).map((i) => `<span class="nw">${find(i.playerId) ? nm(i.playerId) : `<span class="pname" data-pid="${i.playerId}">${esc(i.name || "某位球員")}</span>`}</span>`).join("、") || "-";
+      const side = (from) => t.items.filter((i) => i.fromTeamId === from).map((i) => { const x = find(i.playerId), n = x ? x.name : i.name || "某位球員"; // 一位球員一行：照片、名字、今年平均上下對齊
+        return `<div class="mvp"><span class="mvpn"><span class="pname" data-pid="${i.playerId}">${esc(n.length > 18 ? n.replace(/^(\S)\S*\s+/, "$1. ") : n)}</span></span><b>${x ? zf(x.avg) : ""}</b></div>`; }).join("") || '<div class="mvp">-</div>';
       const A = t.teamId, B = t.otherId;
-      const body = B ? `<div class="sub">${esc(team(B))} ⇄ ${esc(team(A))}</div><div class="mvgive"><b>${esc(team(B))}</b> 給出：${side(B)}</div><div class="mvgive"><b>${esc(team(A))}</b> 給出：${side(A)}</div>` : `<div class="sub">${esc(team(A))} 接受了一筆交易（ESPN 沒提供球員明細）</div>`;
+      const body = B ? `<div class="sub">${esc(team(B))} ⇄ ${esc(team(A))}</div><div class="mvgive"><div class="mvgt"><b>${esc(team(B))}</b> 給出</div>${side(B)}</div><div class="mvgive"><div class="mvgt"><b>${esc(team(A))}</b> 給出</div>${side(A)}</div>` : `<div class="sub">${esc(team(A))} 接受了一筆交易（ESPN 沒提供球員明細）</div>`;
       const mineT = A === D.me.id || B === D.me.id;
       const oppT = A === D.opp.id || B === D.opp.id;
       return { at: t.proposedDate, k: "trade" + (mineT ? " mine" : "") + (oppT ? " opp" : ""), html: `<div class="mvx trade${mineT ? " mine" : ""}" data-k="trade${mineT ? " mine" : ""}${oppT ? " opp" : ""}" data-key="${esc(String(t.id || t.proposedDate))}"><span class="mvtm">${stampT(t.proposedDate)}</span><div class="mvb"><div class="mvhd"><b class="tag-trade">交易</b>${mineT ? '<em class="mvme">你</em>' : ""}</div>${body}${B ? tradeVerdict(D, t, find, team) : ""}</div></div>` };
