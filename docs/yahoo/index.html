@@ -978,6 +978,14 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .popout { margin: 10px 0 0; } .pocat { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px 30px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; } .pocat b { text-align: right; font-variant-numeric: tabular-nums; } .pocat small { color: var(--muted); font-size: 12px; }
 .popt { display: grid; grid-template-columns: minmax(0, 1fr) 56px 48px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; } .popt > span { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .popt em { font-style: normal; color: var(--muted); } .popt.mine > span { color: var(--core); font-weight: 700; } .popt.cut { border-bottom-color: var(--accent); } .popt.poh { padding: 0 0 4px; }
 .lg2 .lgm b { white-space: nowrap; }
+/* 聯盟比較表：一隊一行，點開看更多 */
+.lgtb { font-variant-numeric: tabular-nums; } .lgh, .lgc > summary { display: grid; grid-template-columns: 19px minmax(0, 1fr) var(--lgc); gap: 6px; align-items: center; } .lgh > :nth-child(n+3), .lgc > summary > :nth-child(n+3) { text-align: right; white-space: nowrap; }
+.lgh { border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); } .lgh button { font: inherit; color: inherit; background: none; border: 0; padding: 9px 0; margin: 0 -3px 0 -6px; cursor: pointer; padding-right: 3px; } .lgh button.on { color: var(--accent); font-weight: 700; } .lgh button.on::after { content: "↓"; }
+#lgCards { display: flex; flex-direction: column; gap: 0; margin: 0 0 12px; } .lgc, .lgc.me, .lgc.opp { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; background: none; }
+.lgc > summary { height: 42px; font-size: 12.8px; cursor: pointer; list-style: none; } .lgc > summary::-webkit-details-marker { display: none; } .lgc .lgn { width: auto; height: auto; background: none; font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--muted); text-align: center; display: block; padding-left: 4px; } .lgnm { font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lgc.me > summary { background: linear-gradient(90deg, color-mix(in srgb, var(--core) 13%, transparent), transparent 80%); box-shadow: inset 3px 0 0 var(--core); } .lgc.opp > summary { background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 13%, transparent), transparent 80%); box-shadow: inset 3px 0 0 var(--bad); }
+.lgin { padding: 4px 2px 12px 22px; } .lgin .lg1 { justify-content: space-between; } .lgin .lgsee { font-size: 13px; color: var(--accent); } .lgin .lgrec { margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); } .lgcut { display: none; } #lgCards[data-k="w"] .lgcut { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; color: var(--muted); } .lgcut::before, .lgcut::after { content: ""; flex: 1; border-top: 1px dashed var(--muted); opacity: .5; }
+@media (max-width: 380px) { .lgh, .lgc > summary { gap: 4px; } .lgc > summary { font-size: 12px; } } @media (min-width: 700px) { .lgh, .lgc > summary { grid-template-columns: 28px minmax(0, 1fr) repeat(var(--lgn), 92px); } .lgc > summary { font-size: 15px; } .lgh { font-size: 13px; } .lgin { padding-left: 34px; max-width: 640px; } }
 /* v3.64 冠軍機率 */
 .podays { margin: 6px 0 0; text-align: center; font-size: 13px; color: var(--hero-muted); } .popath.cup .pord { grid-template-columns: 64px minmax(0, 1fr) 74px; } .pord > b small { display: block; font-weight: 400; }
 .pocup { grid-column: 2 / -1; margin-top: -8px; font-size: 13.5px; color: var(--muted); } .pocup b { font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -3861,7 +3869,13 @@ function playoffPane(D, A) {
 }
 
 // ---------- 聯盟：把「本週得分排名／聯盟總表／各隊計分數據總數」合成一張卡 ----------
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#lgSort button"); if (!b) return; const k = b.dataset.k, box = document.getElementById("lgCards"); if (!box) return; b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); const els = [...box.children].sort((x, y) => Number(y.dataset[k]) - Number(x.dataset[k])); els.forEach((el, i) => { el.style.order = i; el.querySelector(".lgn").textContent = i + 1; }); });
+// 比較表的欄位：[排序用的 key, 標題, 顯示, 欄寬（手機）]；Yahoo 版在 patch.py 換成自己的
+const LG_COLS = [["w", "預估", (x) => `${r0(x.w)}-${r0(x.l)}`, "42px"], ["po", "季後賽", (x) => (x.po >= 0.995 ? ">99%" : x.po > 0 && x.po < 0.005 ? "<1%" : `${Math.round(x.po * 100)}%`), "46px"], ["fin", "本週", (x) => f1(x.fin), "34px"]];
+let LG_K = "w"; const LG_OPEN = new Set(); // 自動更新重畫後，排序和展開的隊伍保持原樣
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#lgSort button"), box = document.getElementById("lgCards"); if (!b || !box) return; LG_K = b.dataset.k; box.dataset.k = LG_K;
+  b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  [...box.querySelectorAll(".lgc")].sort((x, y) => Number(y.dataset[LG_K]) - Number(x.dataset[LG_K]) || Number(y.dataset.w) - Number(x.dataset.w)).forEach((el, i) => { el.style.order = i * 2; el.querySelector(".lgn").textContent = i + 1; }); });
+document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.matches && d.matches("details.lgc")) LG_OPEN[d.open ? "add" : "delete"](d.dataset.t); }, true);
 document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest(".lgt"); if (!t) return; const g = t.nextElementSibling, open = g.hidden; g.hidden = !open; t.setAttribute("aria-expanded", open); t.textContent = t.textContent.replace(/[▼▲]$/, open ? "▲" : "▼"); });
 function leagueCard(D, A) {
   const rec = (t) => `${t.record.overall.wins}-${t.record.overall.losses}`;
@@ -3876,25 +3890,29 @@ function leagueCard(D, A) {
   const best = {}, worst = {};
   for (const [k, , dir] of COLS) { const vals = stat.map((t) => Number(t.valuesByStat[k]) || 0); if (!vals.length) continue; best[k] = dir > 0 ? Math.max(...vals) : Math.min(...vals); worst[k] = dir > 0 ? Math.min(...vals) : Math.max(...vals); }
   const cl = (v, k) => (best[k] === worst[k] ? "" : v === best[k] ? " up" : v === worst[k] ? " down" : "");
-  const maxPow = Math.max(...A.league.map((l) => Math.max(l.power, l.hot)), 1);
-  const items = rows.map((x, i) => {
-    const t = x.t, l = A.league.find((y) => y.t.id === t.id), w = wk[t.id], pf = t.record.overall.pointsFor, pa = t.record.overall.pointsAgainst;
+  const V = rows.map((x) => { const l = A.league.find((y) => y.t.id === x.t.id); return { id: x.t.id, w: x.w, l: x.l, po: x.po, fin: wk[x.t.id].fin, pow: l.power, hot: l.hot }; }), vOf = (id) => V.find((v) => v.id === id);
+  const top = {}; LG_COLS.slice(1).forEach(([k]) => { top[k] = Math.max(...V.map((v) => v[k])); });
+  const ord = [...V].sort((a, b) => b[LG_K] - a[LG_K] || b.w - a.w).map((v) => v.id);
+  const items = rows.map((x) => {
+    const t = x.t, w = wk[t.id], pf = t.record.overall.pointsFor, pa = t.record.overall.pointsAgainst;
     const fr = byFin.findIndex((q) => q.id === t.id) + 1, nr = byNow.findIndex((q) => q.id === t.id) + 1;
     const cells = COLS.map(([k, lab]) => { const v = t.valuesByStat ? Number(t.valuesByStat[k]) || 0 : null; return v == null ? "" : `<div class="lgs${cl(v, k)}"><small>${lab}</small><b>${r0(v)}</b></div>`; }).join("");
-    return `<div class="lgc${t.id === D.me.id ? " me" : ""}${t.id === D.opp.id ? " opp" : ""}" data-po="${x.po}" data-w="${x.w}" data-fin="${w.fin}" data-pow="${l.power}" data-hot="${l.hot}" data-pf="${pf}">
-      <div class="lg1"><span class="lgn">${i + 1}</span><span class="tname tlink" data-tid="${t.id}">${esc(t.name)}</span>${t.id === D.me.id ? '<span class="tag ok">你</span>' : ""}${t.id === D.opp.id ? '<span class="tag bad">本週對手</span>' : ""}<b class="lgrec">${rec(t)}</b></div>
+    const v = vOf(t.id), i = ord.indexOf(t.id);
+    return `<details class="lgc${t.id === D.me.id ? " me" : ""}${t.id === D.opp.id ? " opp" : ""}" data-t="${t.id}" data-po="${v.po}" data-w="${v.w}" data-fin="${v.fin}" data-pow="${v.pow}" data-hot="${v.hot}" style="order:${i * 2}"${LG_OPEN.has(String(t.id)) ? " open" : ""}>
+      <summary><i class="lgn">${i + 1}</i><span class="lgnm">${esc(shortTeam(t.name))}</span>${LG_COLS.map(([k, , show], j) => (j ? `<span${v[k] === top[k] ? ' class="up"' : ""}>${show(v)}</span>` : `<b>${show(v)}</b>`)).join("")}</summary>
+      <div class="lgin"><div class="lg1"><span class="lgrec">目前 ${rec(t)}</span><span class="lgsee tlink" data-tid="${t.id}">看這隊陣容 ›</span></div>
       <div class="lg2"><div class="lgm"><small>進季後賽</small><b>${pct(x.po)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.po * 100))}%"></u></i></div>
         <div class="lgm"><small>榜首率</small><b>${pct(x.first)}</b><i class="hbar"><u style="width:${Math.max(3, Math.round(x.first * 100))}%"></u></i></div>
-        <div class="lgm"><small>預估戰績</small><b><span class="rec2" role="button" tabindex="0" data-rec="${t.id}">${r0(x.w)}-${r0(x.l)}</span></b></div></div>
+        <div class="lgm"><small>預估戰績 ›</small><b><span class="rec2" role="button" tabindex="0" data-rec="${t.id}">${r0(x.w)}-${r0(x.l)}</span></b></div></div>
       <div class="lg3"><div class="lgw"><small>本週</small><span><b>${r0(w.now)}</b> <em>(${nr})</em> → 預估 <b class="${bonus && fr <= half ? "up" : ""}">${r0(w.fin)}</b> <em>第 ${fr}</em></span></div>
-        <div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div></div>
-      <div class="lgx"><button type="button" class="lgt" aria-expanded="false">整季　類別勝 ${r0(pf)} ／ 類別敗 ${r0(pa)} ▼</button><div class="lgg" hidden>${cells}</div></div></div>`;
+        </div>
+      <div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div><div class="lgx"><button type="button" class="lgt" aria-expanded="false">整季　類別勝 ${r0(pf)} ／ 類別敗 ${r0(pa)} ▼</button><div class="lgg" hidden>${cells}</div></div></div></details>`;
   }).join("");
   return `<section class="card${nw("stattot")}">
-    <h2>聯盟 <small>第 ${D.week} 週・點預估戰績看每週</small></h2>
-    <div class="lgsort" id="lgSort"><span>排序</span>${PO_TAB ? '<button type="button" class="on" data-k="w">預估戰績</button>' : '<button type="button" class="on" data-k="po">進季後賽</button>'}<button type="button" data-k="fin">本週預估</button></div>
-    <div class="lgcards" id="lgCards">${items}</div>
-    <p class="note">前 ${A.odds.spots} 名進季後賽；進季後賽、榜首率和預估戰績是把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
+    <h2>聯盟 <small>第 ${D.week} 週・點隊伍看更多</small></h2>
+    <div class="lgtb" style="--lgc:${LG_COLS.map((c) => c[3]).join(" ")};--lgn:${LG_COLS.length}"><div class="lgh" id="lgSort"><i></i><span>隊伍</span>${LG_COLS.map(([k, n]) => `<button type="button" data-k="${k}"${k === LG_K ? ' class="on"' : ""}>${n}</button>`).join("")}</div>
+    <div class="lgcards" id="lgCards" data-k="${LG_K}">${items}<div class="lgcut" style="order:${A.odds.spots * 2 - 1}">前 ${A.odds.spots} 名進季後賽</div></div></div>
+    <p class="note">黃底是你、紅底是本週對手，綠字是那一欄最高的隊；點最上面的欄名換排序。前 ${A.odds.spots} 名進季後賽；進季後賽、榜首率和預估戰績是把剩下到第 ${A.odds.reg} 週的例行賽模擬 4000 次算出來的。本週預估 = 目前得分＋剩下日子的預估${bonus ? `，綠字是預估高於聯盟中位數（前 ${half} 名）會多拿一勝` : ""}，括號是目前名次。陣容實力 = 用 NBA 真實賽程模擬剩下的例行賽、每天排最佳先發，這隊平均每週預估能拿幾 分（傷兵回歸、IR、名額都算，每場預估和長期水準兩種估法平均）；近 7 天 = 同一套模擬，但每個人照近 7 天的平均打，比陣容實力高代表最近手感熱。整季數據裡<span class="up">綠色</span>是聯盟最好、<span class="down">紅色</span>最差；失誤、犯規、出手、罰球、三分出手越少越好。</p>
   </section>`;
 }
 

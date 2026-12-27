@@ -46,9 +46,9 @@ R("    ${contribCard(D)}\n", "")
 cut('<div class="pane" id="p2">', '\n\n  <div class="rkov" id="p12"', '<div class="pane" id="p2">${weekLineupCard(D)}${c9RosterCard(D, A)}${injuryCard(D)}</div>')
 cut('<div class="pane" id="p5">', '\n\n  <div class="pane" id="p7">', '<div class="pane" id="p5">${c9TradeCard(D, A)}${c9AddCard(D, A)}${c9NextCard(D, A)}${c9FaCard(D, A)}</div>\n  <div class="pane" id="p3">${c9PlayoffPane(D, A)}</div>')
 R('<div class="pane" id="p7">${leagueCard(D, A)}', '<div class="pane" id="p7">${leagueCard(D, A)}${c9LeagueCard(D, A)}')
-R('<button type="button" data-k="pow">陣容實力</button><button type="button" data-k="hot">近 7 天</button><button type="button" data-k="pf">總得分</button>', "")
-i = s.index('<div class="lgp"><small>陣容實力 ${r0(l.power)}</small>'); j = s.index("</div>", i) + 6
-s = s[:i] + '<div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div>' + s[j:]
+# 聯盟比較表：Yahoo 沒有陣容實力和近 7 天，改放進季後賽機率；展開後多一行強弱類別
+R('["fin", "本週", (x) => r0(x.fin), "34px"], ["pow", "實力", (x) => r0(x.pow), "34px"], ["hot", "近 7", (x) => r0(x.hot), "34px"]]', '["po", "季後賽", (x) => (x.po >= 0.995 ? ">99%" : x.po > 0 && x.po < 0.005 ? "<1%" : `${Math.round(x.po * 100)}%`), "46px"], ["fin", "本週", (x) => f1(x.fin), "34px"]]')
+R('<div class="lgx"><button type="button" class="lgt"', '<div class="lgp"><small>${esc(c9TeamLine(D, t.id))}</small></div><div class="lgx"><button type="button" class="lgt"')
 R("<b>${f1(x.avg)}</b>${one", "<b>${esc(c9Top(x.id))}</b>${one")
 # 每日建議（plan.json）：輪流撿人放「本週」最上面
 R('<div class="pane" id="p1">${strategyCard(D, A)}', '<div class="pane" id="p1">${c9StreamCard(D, A)}${strategyCard(D, A)}')
