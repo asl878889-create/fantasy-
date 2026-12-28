@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-28T11:13:44.936Z",
- "file": "Injury-Report_2026-12-28_06_00AM.pdf",
- "report": "12/28/26 06:00 AM",
+ "updated": "2026-12-28T19:13:55.748Z",
+ "file": "Injury-Report_2026-12-28_02_00PM.pdf",
+ "report": "12/28/26 02:00 PM",
  "items": {
   "malik dia": [
    {
@@ -63,6 +63,16 @@
     "tm": "Toronto Raptors"
    }
   ],
+  "nate bittle": [
+   {
+    "n": "Nate Bittle",
+    "st": "Probable",
+    "why": "Right Shin / Tibia Inflammation",
+    "gd": "2026-12-28",
+    "mu": "NOP@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
   "trayce jackson davis": [
    {
     "n": "Trayce Jackson-Davis",
@@ -91,6 +101,56 @@
     "gd": "2026-12-28",
     "mu": "NOP@TOR",
     "tm": "Toronto Raptors"
+   }
+  ],
+  "zack austin": [
+   {
+    "n": "Zack Austin",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-28",
+    "mu": "CLE@BOS",
+    "tm": "Cleveland Cavaliers"
+   }
+  ],
+  "norchad omier": [
+   {
+    "n": "Norchad Omier",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-28",
+    "mu": "CLE@BOS",
+    "tm": "Cleveland Cavaliers"
+   }
+  ],
+  "nae qwan tomlin": [
+   {
+    "n": "Nae'Qwan Tomlin",
+    "st": "Out",
+    "why": "Low Back Stress Reaction",
+    "gd": "2026-12-28",
+    "mu": "CLE@BOS",
+    "tm": "Cleveland Cavaliers"
+   }
+  ],
+  "jaylon tyson": [
+   {
+    "n": "Jaylon Tyson",
+    "st": "Out",
+    "why": "Right Ankle Injury Management",
+    "gd": "2026-12-28",
+    "mu": "CLE@BOS",
+    "tm": "Cleveland Cavaliers"
+   }
+  ],
+  "ernest udeh": [
+   {
+    "n": "Ernest Udeh Jr.",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-28",
+    "mu": "CLE@BOS",
+    "tm": "Cleveland Cavaliers"
    }
   ],
   "christopher cenac": [
