@@ -1,70 +1,13 @@
 {
- "updated": "2026-12-27T10:44:24.035Z",
+ "updated": "2026-12-28T09:16:39.434Z",
  "base": {
-  "po": 0.756,
-  "win": 0.603
+  "po": 0.62,
+  "win": 0.607
  },
  "trades": [
   {
-   "from": 3,
-   "team": "Gg",
-   "give": [
-    {
-     "id": 4251,
-     "name": "Paul George"
-    },
-    {
-     "id": 2991139,
-     "name": "Kris Dunn"
-    }
-   ],
-   "get": [
-    {
-     "id": 3138160,
-     "name": "Caleb Martin"
-    },
-    {
-     "id": 3155942,
-     "name": "Domantas Sabonis"
-    }
-   ],
-   "me": 0.13,
-   "them": -0.04,
-   "po": 0.846,
-   "poThem": -0.001,
-   "win": 0.639,
-   "cats": [
-    [
-     "籃板",
-     22
-    ],
-    [
-     "命中率",
-     11
-    ],
-    [
-     "三分",
-     -9
-    ],
-    [
-     "抄截",
-     -10
-    ]
-   ],
-   "face": [
-    [
-     34.51,
-     25.89
-    ],
-    [
-     29.7,
-     25.1
-    ]
-   ]
-  },
-  {
-   "from": 9,
-   "team": "鈞琳's Groovy Team",
+   "from": 6,
+   "team": "Rin's meovv Team",
    "give": [
     {
      "id": 4397688,
@@ -77,39 +20,35 @@
    ],
    "get": [
     {
-     "id": 4432194,
-     "name": "Day'Ron Sharpe"
+     "id": 4433192,
+     "name": "Tari Eason"
     },
     {
-     "id": 4397136,
-     "name": "Saddiq Bey"
+     "id": 5107199,
+     "name": "Daniss Jenkins"
     }
    ],
-   "me": 0.1,
-   "them": -0.04,
-   "po": 0.844,
-   "poThem": -0.031,
-   "win": 0.63,
+   "me": 0.12,
+   "them": 0,
+   "po": 0.777,
+   "poThem": -0.029,
+   "win": 0.64,
    "cats": [
     [
-     "籃板",
-     14
+     "得分",
+     5
+    ],
+    [
+     "命中率",
+     4
     ],
     [
      "阻攻",
-     5
+     4
     ],
     [
      "失誤",
-     5
-    ],
-    [
-     "罰球命中率",
      -4
-    ],
-    [
-     "三分",
-     -5
     ],
     [
      "抄截",
@@ -118,22 +57,22 @@
    ],
    "face": [
     [
-     39.17,
-     25.89
+     37.04,
+     25.57
     ],
     [
-     32.79,
-     28.01
+     35.25,
+     26.13
     ]
    ]
   },
   {
-   "from": 12,
-   "team": "麒睿's Genius Team",
+   "from": 6,
+   "team": "Rin's meovv Team",
    "give": [
     {
-     "id": 4251,
-     "name": "Paul George"
+     "id": 4397688,
+     "name": "Trey Murphy III"
     },
     {
      "id": 2991139,
@@ -142,30 +81,91 @@
    ],
    "get": [
     {
-     "id": 4709138,
-     "name": "Brandin Podziemski"
+     "id": 4684742,
+     "name": "Ausar Thompson"
     },
     {
-     "id": 4278355,
-     "name": "Obi Toppin"
+     "id": 4592479,
+     "name": "Julian Champagnie"
     }
    ],
-   "me": 0.13,
-   "them": -0.03,
-   "po": 0.781,
-   "poThem": 0.076,
-   "win": 0.638,
+   "me": 0.12,
+   "them": 0,
+   "po": 0.74,
+   "poThem": -0.015,
+   "win": 0.643,
    "cats": [
     [
-     "命中率",
-     10
+     "籃板",
+     16
     ],
+    [
+     "阻攻",
+     6
+    ],
+    [
+     "助攻",
+     4
+    ],
+    [
+     "三分",
+     -4
+    ],
+    [
+     "抄截",
+     -4
+    ],
+    [
+     "罰球命中率",
+     -6
+    ]
+   ],
+   "face": [
+    [
+     37.04,
+     25.57
+    ],
+    [
+     37.87,
+     25.23
+    ]
+   ]
+  },
+  {
+   "from": 15,
+   "team": "Lebronbron's Rad Team",
+   "give": [
+    {
+     "id": 4397688,
+     "name": "Trey Murphy III"
+    },
+    {
+     "id": 2991139,
+     "name": "Kris Dunn"
+    }
+   ],
+   "get": [
+    {
+     "id": 4066383,
+     "name": "Miles Bridges"
+    },
+    {
+     "id": 4066372,
+     "name": "Kevin Huerter"
+    }
+   ],
+   "me": 0.14,
+   "them": 0,
+   "po": 0.704,
+   "poThem": -0.016,
+   "win": 0.645,
+   "cats": [
     [
      "得分",
      7
     ],
     [
-     "三分",
+     "命中率",
      5
     ],
     [
@@ -173,47 +173,69 @@
      5
     ],
     [
-     "失誤",
-     5
-    ],
-    [
-     "罰球命中率",
-     -4
-    ],
-    [
      "抄截",
-     -11
+     -6
     ]
    ],
    "face": [
     [
-     34.51,
-     25.89
+     37.04,
+     25.57
     ],
     [
-     34.26,
-     22.6
+     34.95,
+     22.82
     ]
    ]
   }
  ],
- "picks": [],
+ "picks": [
+  {
+   "get": {
+    "id": 5203685,
+    "name": "Khaman Maluach"
+   },
+   "give": {
+    "id": 4277956,
+    "name": "Jordan Poole"
+   },
+   "wv": true,
+   "me": 0.1,
+   "cats": [
+    [
+     "籃板",
+     12
+    ],
+    [
+     "阻攻",
+     8
+    ],
+    [
+     "命中率",
+     4
+    ],
+    [
+     "失誤",
+     -4
+    ],
+    [
+     "三分",
+     -6
+    ]
+   ]
+  }
+ ],
  "stream": {
   "wk": 10,
   "opp": 5,
   "lim": 6,
-  "win": 0.421,
-  "to": 0.599,
+  "win": 0.431,
+  "to": 0.567,
   "give": {
    "id": 4277956,
    "name": "Jordan Poole"
   },
   "days": [
-   {
-    "p": 70,
-    "d": "12/28",
-    "w": "一"
-   },
    {
     "p": 71,
     "d": "12/29",
@@ -250,51 +272,179 @@
     "at": 0,
     "games": 1,
     "wv": false,
-    "id": 2995706,
-    "name": "Mario Hezonja"
+    "id": 3146557,
+    "name": "Jock Landale",
+    "skip": 0.551,
+    "alt": [
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4712896,
+      "name": "Noah Clowney",
+      "win": 0.561
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4997528,
+      "name": "Nikola Jovic",
+      "win": 0.558
+     },
+     {
+      "games": 1,
+      "wv": true,
+      "id": 4397140,
+      "name": "Kevin Porter Jr",
+      "win": 0.558
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 5106060,
+      "name": "Jarace Walker",
+      "win": 0.556
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4781746,
+      "name": "Javon Small",
+      "win": 0.556
+     }
+    ]
    },
    {
     "at": 1,
     "games": 1,
-    "wv": true,
-    "id": 4280151,
-    "name": "Corey Kispert"
+    "wv": false,
+    "id": 6585,
+    "name": "Andre Drummond",
+    "skip": 0.507,
+    "alt": [
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4277919,
+      "name": "Mo Bamba",
+      "win": 0.576
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4683689,
+      "name": "Jordan Walsh",
+      "win": 0.55
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4431687,
+      "name": "Patrick Williams",
+      "win": 0.55
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4277951,
+      "name": "Luka Garza",
+      "win": 0.549
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4278129,
+      "name": "Deandre Ayton",
+      "win": 0.548
+     }
+    ]
    },
    {
     "at": 2,
     "games": 1,
-    "wv": false,
-    "id": 4277919,
-    "name": "Mo Bamba"
+    "wv": true,
+    "id": 5203685,
+    "name": "Khaman Maluach",
+    "skip": 0.56,
+    "alt": [
+     {
+      "games": 1,
+      "wv": false,
+      "id": 2995706,
+      "name": "Mario Hezonja",
+      "win": 0.565
+     }
+    ]
    },
    {
     "at": 3,
-    "games": 3,
+    "games": 2,
     "wv": false,
-    "id": 4397475,
-    "name": "AJ Green"
+    "id": 3102529,
+    "name": "Clint Capela",
+    "skip": 0.501,
+    "alt": [
+     {
+      "games": 2,
+      "wv": true,
+      "id": 4397140,
+      "name": "Kevin Porter Jr",
+      "win": 0.566
+     },
+     {
+      "games": 1,
+      "wv": true,
+      "id": 4351851,
+      "name": "Anfernee Simons",
+      "win": 0.566
+     },
+     {
+      "games": 2,
+      "wv": false,
+      "id": 4277919,
+      "name": "Mo Bamba",
+      "win": 0.566
+     },
+     {
+      "games": 2,
+      "wv": false,
+      "id": 4683689,
+      "name": "Jordan Walsh",
+      "win": 0.566
+     },
+     {
+      "games": 2,
+      "wv": false,
+      "id": 4397475,
+      "name": "AJ Green",
+      "win": 0.565
+     }
+    ]
    }
   ],
   "cats": [
    [
     "籃板",
-    20
-   ],
-   [
-    "三分",
-    11
-   ],
-   [
-    "得分",
-    10
+    28
    ],
    [
     "阻攻",
-    8
+    13
+   ],
+   [
+    "命中率",
+    4
+   ],
+   [
+    "罰球命中率",
+    -5
+   ],
+   [
+    "三分",
+    -5
    ]
   ]
  },
- "data": "2026-12-27T10:43:40.164Z",
+ "data": "2026-12-28T08:45:33.206Z",
  "why": [
   {
    "d": "2026-12-23",
@@ -684,6 +834,113 @@
     {
      "k": "rest",
      "v": 0.017
+    }
+   ]
+  },
+  {
+   "d": "2026-12-28",
+   "po": 0.62,
+   "from": "2026-12-27",
+   "d0": 0.782,
+   "items": [
+    {
+     "v": -0.156,
+     "k": "weekN"
+    },
+    {
+     "v": -0.036,
+     "k": "lvl",
+     "t": 7,
+     "id": 4397688,
+     "n": "Trey Murphy III",
+     "x": 7
+    },
+    {
+     "v": 0.031,
+     "k": "lvl",
+     "t": 7,
+     "id": 4278562,
+     "n": "Paul Reed",
+     "x": 5
+    },
+    {
+     "v": 0.021,
+     "k": "lvl",
+     "t": 7,
+     "id": 4600663,
+     "n": "Zach Edey",
+     "x": 9
+    },
+    {
+     "v": 0.016,
+     "k": "lvl",
+     "t": 7,
+     "id": 4712849,
+     "n": "Anthony Black",
+     "x": 9
+    },
+    {
+     "v": -0.014,
+     "k": "move",
+     "t": 11,
+     "x": [
+      [
+       "Kevin Porter Jr"
+      ],
+      [
+       "Zuby Ejiofor"
+      ]
+     ]
+    },
+    {
+     "v": -0.012,
+     "k": "move",
+     "t": 4,
+     "x": [
+      [
+       "Khaman Maluach",
+       "Jaylin Williams"
+      ],
+      [
+       "Ronald Holland II",
+       "Draymond Green"
+      ]
+     ]
+    },
+    {
+     "v": -0.009,
+     "k": "lvlT",
+     "t": 3
+    },
+    {
+     "v": 0.009,
+     "k": "lvl",
+     "t": 7,
+     "id": 4278073,
+     "n": "Shai Gilgeous-Alexander",
+     "x": 7
+    },
+    {
+     "v": 0.009,
+     "k": "lvl",
+     "t": 7,
+     "id": 4433137,
+     "n": "Ziaire Williams",
+     "x": 8
+    },
+    {
+     "v": 0.008,
+     "k": "lvlT",
+     "t": 14
+    },
+    {
+     "v": -0.008,
+     "k": "lvlT",
+     "t": 4
+    },
+    {
+     "k": "rest",
+     "v": -0.02
     }
    ]
   }

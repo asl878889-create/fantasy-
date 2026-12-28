@@ -8,6 +8,7 @@
 //       名氣也要接近（9 類值算起來差不多，但沒人要的球員換不到名將）：最好的那個 Yahoo 持有率最多低 15%、平均選秀順位最多晚 55 名；第二個持有率最多低 30%；二換一多給的那個至少 30%
 //   長期撿人：換掉價值最低的三個健康球員之一，季後賽那四週每週要多贏 0.05 類以上
 //   輪流撿人：本週還沒定（勝率 5%～95%）就算本週，不然算下週；拿價值最低的健康球員那一格，照每週撿人上限一步一步挑讓勝率加最多的人
+//     每一步再存備案 alt（那天換成別人時勝率最高的 5 個，win＝換成他之後的勝率）和 skip（那天不換的勝率）：原本的人被撿走或缺陣時，網頁改列備案
 // 對方拒絕的交易可以手動寫進 plan.json 的 refused（[{ give: [球員 id], get: [球員 id], at }]），60 天內不再建議
 const fs = require("fs"), path = require("path"), { inPage } = require("./yahoo_page.js"), { whyRun, whyArg } = require("./yahoo_why.js");
 const DRY = process.argv.includes("--dry"), FILE = path.resolve(__dirname, "../docs/yahoo/plan.json"), STATE = path.resolve(__dirname, "../archive/2027/yahoo-state.json"); // STATE：給「機率為什麼變」比對的留底，見 yahoo_why.js
@@ -82,7 +83,10 @@ function compute({ refused, before }) {
           for (const f of fas) { if (who.includes(f) || !f.games.has(ps[i])) continue; const w = who.map((x, j) => (j >= i && j < end ? f : x)), r = rate(w); if (!best || r.win > best.r.win) best = { i, f, w, r }; } }
         if (!best || best.r.win - cur.win < 0.004) break; at.set(best.i, best.f); who = best.w; cur = best.r; }
       if (!at.size) return null; // 撿了也沒差
-      const steps = [...at.keys()].sort((a, b) => a - b).map((i) => { let n = 0; for (let j = i; j < ps.length && who[j] === at.get(i); j++) if (at.get(i).games.has(ps[j])) n++; return Object.assign({ at: i, games: n, wv: !!wvTag(at.get(i)) }, info(at.get(i))); });
+      const steps = [...at.keys()].sort((a, b) => a - b).map((i) => { let end = i + 1; while (end < ps.length && !at.has(end)) end++;
+        const pick = (x) => Object.assign({ games: ps.slice(i, end).filter((p) => x.games.has(p)).length, wv: !!wvTag(x) }, info(x)), put = (x) => rate(who.map((y, j) => (j >= i && j < end ? x : y))).win, skip = put(i ? who[i - 1] : hold);
+        const alt = fas.filter((f) => !who.includes(f) && f.games.has(ps[i])).map((f) => ({ f, win: put(f) })).filter((o) => o.win > skip + 0.004).sort((a, b) => b.win - a.win).slice(0, 5).map((o) => Object.assign(pick(o.f), { win: r3(o.win) }));
+        return Object.assign({ at: i }, pick(at.get(i)), { skip: r3(skip), alt }); });
       return { wk: now ? wk : wk + 1, opp: opp.id, lim, win: r3(b0.win), to: r3(cur.win), give: info(hold), days: ps.map((p) => ({ p, d: md(p), w: wd(p) })), steps, cats: cats(cur.rows.map((r, i) => r.pw + r.pt / 2 - b0.rows[i].pw - b0.rows[i].pt / 2)) };
     } finally { D.week = save; }
   })();
