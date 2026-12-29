@@ -1374,7 +1374,7 @@ function bestLineup(players, seats) {
 // 兩種估法並列，因為今年才打十幾場：每場預估（網頁共用的分數，看近況）、長期水準（看長期）
 // （以前還有 ESPN 整季預測，但它是季前預測、整季不更新，常常特別離譜，拿掉了）
 const SIM_MODELS = [["val", "每場預估"], ["talent", "長期水準"]];
-// waiver 還要多久處理（ESPN 的 waiverProcessDate，台北時間顯示在滑過／長按的提示裡）
+// waiver 還要多久處理（ESPN 的 waiverProcessDate，當地時間顯示在滑過／長按的提示裡）
 function wvLeft(f) {
   if (!f || f.status !== "WAIVERS") return "";
   if (!f.waiverAt) return "waiver";
@@ -1382,7 +1382,7 @@ function wvLeft(f) {
   const m = Math.round(ms / 60000), h = ms / 3600000;
   return h < 1 ? `waiver ${Math.max(1, m)} 分鐘` : h < 48 ? `waiver ${Math.round(h)} 小時` : `waiver ${Math.round(h / 24)} 天`;
 }
-const wvTip = (f) => (f && f.waiverAt ? new Date(f.waiverAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + "（台北）處理，要先下 claim" : "要先下 claim");
+const wvTip = (f) => (f && f.waiverAt ? new Date(f.waiverAt).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + "（你當地時間）處理，要先下 claim" : "要先下 claim");
 const wvTag = (f) => (f && f.status === "WAIVERS" ? `<span class="wv" title="${esc(wvTip(f))}">${esc(wvLeft(f))}</span>` : "");
 const SIMC = new Map(); // 模擬結果快取（陣容沒變就不重算）
 // 換日、傷兵資料或逐場數據（隊友缺陣判斷用）有變就清掉快取
@@ -2700,7 +2700,7 @@ function mvApply(sec) { // 聯盟動態：依篩選和「看更多」顯示/隱�
 }
 // ---------- 交易歷史：整季所有交易提案（成交、被拒絕、沒成交）。66 天一天一天讀，所以按了才讀 ----------
 let TH = { state: "idle", list: null, filter: "all", err: "" };
-const thStamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)), g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")} ${g("hour")}:${g("minute")}`; };
+const thStamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)), g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")} ${g("hour")}:${g("minute")}`; };
 async function thLoad() {
   const D = CUR; if (!D || TH.state === "loading") return;
   TH.state = "loading"; TH.err = ""; thRedraw();
@@ -2772,9 +2772,9 @@ function movesCard(D, A) {
   const nm = (id) => { const x = find(id); return x ? `<span class="pname" data-pid="${id}">${esc(x.name.length > 16 ? x.name.replace(/^(\S)\S*\s+/, "$1.") : x.name)}</span>（${zf(x.avg)}）` : "某位球員"; };
   const steal = [];
   const avgs = D.teams.flatMap((t) => D.rosters[t.id].map((x) => x.avg)).filter((v) => v > 0).sort((a, b) => a - b), goodBar = avgs.length ? avgs[Math.floor(avgs.length * 0.75)] : Infinity; // 全聯盟球員平均的前 25% 算「好球員」
-  const stamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")}<br>${g("hour")}:${g("minute")}`; };
-  const stampT = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("hour")}:${g("minute")}`; };
-  const dayOf = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")}（${g("weekday").replace("週", "")}）`; };
+  const stamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")}<br>${g("hour")}:${g("minute")}`; };
+  const stampT = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("hour")}:${g("minute")}`; };
+  const dayOf = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", weekday: "short" }).formatToParts(new Date(ms)); const g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")}（${g("weekday").replace("週", "")}）`; };
   const rows = D.moves.slice(0, 40).map((t) => {
     if (t.trade) {
       const side = (from) => t.items.filter((i) => i.fromTeamId === from).map((i) => { const x = find(i.playerId), n = x ? x.name : i.name || "某位球員"; // 一位球員一行：照片、名字、今年平均上下對齊
@@ -2822,7 +2822,7 @@ function movesCard(D, A) {
     return { at: t.proposedDate, k: kk, html: `<div class="mvx${mineA ? " mine" : ""}" data-k="${kk}" data-key="${esc(String(t.id || t.proposedDate))}"><span class="mvtm">${stampT(t.proposedDate)}</span><div class="mvb"><div class="mvhd"><span class="tn tlink nolinkx" data-tid="${t.teamId}">${esc(team(t.teamId))}</span>${mineA ? '<em class="mvme">你</em>' : ""}${an.vv ? `<em class="mvv ${an.vv[0]}">${an.vv[1]}</em>` : ""}${goodA ? '<em class="mvgd">撿到好球員</em>' : ""}${goodD ? '<em class="mvgd dr">丟了好球員</em>' : ""}</div>${line(adds, "＋", "up")}${line(drops, "－", "down")}${!adds.length && !drops.length ? "<div class=\"sub\">-</div>" : ""}${noteOf(t) ? `<div class="mvan" onclick="this.classList.toggle('open')">${esc(((n, tn) => (n.startsWith(tn) ? n.slice(tn.length).replace(/^[\s，、]+/, "") : n))(noteOf(t), team(t.teamId)))}</div>` : an.html}</div></div>` };
   });
   return `<section class="card" data-f="all">
-    <h2>聯盟動態 <small>最近 3 天・台北時間</small></h2>
+    <h2>聯盟動態 <small>最近 3 天・你當地時間</small></h2>
     ${steal.length ? `<p class="warnline">可以搶：${steal.map((x) => `<span class="pname" data-pid="${x.id}">${esc(x.name)}</span>（換掉你的 ${esc(x.pg.base.name)} 之後每週大約多拿 ${r0(x.pg.gain)} 分${x.status === "WAIVERS" ? "，在 waiver" : ""}）`).join("、")} 剛被丟掉。</p>` : ""}
     ${(() => { const cnt = (k) => rows.filter((r) => r.k.split(" ").includes(k)).length; return `<div class="mvf">${[["all", "全部", rows.length], ["opp", "本週對手", cnt("opp")], ["mine", "我的", cnt("mine")], ["trade", "交易", cnt("trade")]].filter(([k, , n]) => k === "all" || n > 0).map(([k, t, n]) => `<button type="button" data-f="${k}" class="${k === "all" ? "on" : ""}" onclick="const c=this.closest('section');c.dataset.f='${k}';mvApply(c)">${t}<b>${n}</b></button>`).join("")}</div>`; })()}
     <div class="mvlist mvtl${nw("mvalign")}">${(() => { let last = "", out = "", i = 0; for (const r of rows) { const d = dayOf(r.at); if (d !== last) { out += `<div class="mvday">${d}</div>`; last = d; } out += i++ >= 8 ? r.html.replace('<div class="mvx', '<div class="mvx more') : r.html; } return out; })()}<p class="mvempty sub" hidden>這個篩選下沒有動態。</p></div>
@@ -3372,13 +3372,13 @@ function linkTeams(root) {
   if (document.readyState !== "loading") ob.observe(document.body, { childList: true, subtree: true }); }
 function openHabit(id) {
   const D = CUR, h = D && D.habits && D.habits[id]; if (!h) return;
-  const d = (ms) => { const x = new Date(ms + 8 * 3600000); return `${x.getUTCMonth() + 1}/${x.getUTCDate()} ${String(x.getUTCHours()).padStart(2, "0")}:${String(x.getUTCMinutes()).padStart(2, "0")}`; };
+  const d = thStamp;
   const pn = (p) => (p ? `<span class="pname" data-pid="${p.id}">${esc(p.name)}</span>${p.v != null ? `（${f1(p.v)}）` : ""}` : "-");
   $("#modal").hidden = false; document.body.style.overflow = "hidden";
   $("#modal .box").innerHTML = `<h3>${esc(h.t.name)} <span class="sub">${h.style}</span></h3>
     <ul class="hl">${h.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
     <p class="sub">本週用了 ${h.used}${h.limit ? " / " + h.limit : ""} 次增補。</p>
-    <div class="scroll"><table class="vs"><tr><th>時間（台北）</th><th>撿</th><th>丟</th><th>方式</th></tr>
+    <div class="scroll"><table class="vs"><tr><th>時間（當地）</th><th>撿</th><th>丟</th><th>方式</th></tr>
     ${h.recent.map((x) => `<tr><td>${d(x.at)}</td><td>${pn(x.add)}</td><td>${pn(x.drop)}</td><td>${x.type === "WAIVER" ? "waiver" : "FA"}</td></tr>`).join("")}</table></div>
     <p class="note">括號是球員現在的每場預估。整季共 ${h.recent.length} 筆，新的在上面。</p>`;
 }
@@ -3870,8 +3870,8 @@ function poPlanCard(D) { // 佈局每天照 Podcast P 算；other 裡有算的�
     const tag = done ? "已完成" : bet ? `高風險${s.back ? `・約 ${s.back} 回` : ""}` : s.from ? `交易${s.offered ? "・等對方回覆" : ""}` : s.kind === "ir" ? "傷兵置放" : "撿人";
     const sub = s.from ? `${s.team || ""}・${s.them < 0 ? `對方每週少約 ${-s.them}` : "對方也不虧"}` : s.wait && (D.rosters[me].find((x) => x.id === s.wait) || {}).out ? `等 ${s.waitName} 傷好空出 IR` : bet && s.lose ? `沒回來每週少 ${s.lose}` : s.kind === "ir" ? "IR 有空位就能放" : "";
     // 什麼時候要做：交易看聯盟截止時間，傷兵等 IR 空出來，自由球員隨時會被別隊撿走
-    const tw = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
-    const when = done ? "" : s.from ? (end ? `最晚台灣 ${tw(end)}，越早越好` : "越早越好") : s.kind === "ir" ? "IR 一空就放，晚了可能被撿走" : "現在就能撿，晚了可能被撿走";
+    const tw = (ms) => new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+    const when = done ? "" : s.from ? (end ? `最晚當地時間 ${tw(end)}，越早越好` : "越早越好") : s.kind === "ir" ? "IR 一空就放，晚了可能被撿走" : "現在就能撿，晚了可能被撿走";
     const T = poTitle(), t0 = T && T[me] ? T[me][2] : null, cup = !done && t0 != null && s.title != null ? `<div class="pocup">奪冠機率 ${poPct(t0)} → <b class="${s.title - t0 >= 0.01 ? "up" : s.title - t0 <= -0.01 ? "down" : ""}">${poPct(s.title)}</b>${bet ? "（賭中的話）" : ""}</div>` : ""; // 差不到 1% 就不上色
     const sw = give.length > 0, tg = `<small class="${bet ? "warn" : "ok"}">${esc(tag)}</small>`;
     return `<div class="popl${sw ? " sw" : ""}">${sw ? tg + poSwap(D, { give, get: [s.id], names: { [s.id]: s.name }, lab: s.from ? ["送出", "換到"] : ["丟掉", "撿來"] }) : poImg(s.id)}<div>${sw ? "" : `${tg}<b>${esc(act)}</b>`}${sub ? `<small>${esc(sub)}</small>` : ""}${when ? `<small class="when">${esc(when)}</small>` : ""}</div><div class="popg"><span>季後<b class="${sgnCls(s.gain)}">${sgn0(s.gain)}</b></span><span>例行<b class="${sgnCls(s.reg || 0)}">${sgn0(s.reg || 0)}</b></span></div>${cup}</div>`;
