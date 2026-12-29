@@ -140,6 +140,11 @@ async function yBuild() {
   const tk = Object.fromEntries(teams.map((t) => [t.y.team_key, t.id]));
   const catWins = (w, a, b) => { const s = MS[w] || MS[String(w)] || {}, x = s[a], y = s[b]; if (!x || !y) return [0, 0];
     let wa = 0, wb = 0; for (const c of cats) { const u = Number(x[c.id]), v = Number(y[c.id]); if (!(isFinite(u) && isFinite(v)) || u === v) continue; ((u > v) === c.hi) ? wa++ : wb++; } return [wa, wb]; };
+  // 戰績：把已經打完的每一週比數加起來（類別勝-敗-和）；Yahoo 頁面讀到的比較完整就用 Yahoo 的
+  const past = {}; for (const wkx of raw.schedule || []) if (Number(wkx.week) < wk) for (const m of wkx.matchups || []) {
+    const [ka, kb] = (Array.isArray(m) ? m : m.team_keys || m.teams || []).map((x) => typeof x === "object" ? x.team_key : x), s = MS[wkx.week] || MS[String(wkx.week)] || {}; if (!s[ka] || !s[kb]) continue;
+    const [a, b] = catWins(wkx.week, ka, kb), n = cats.length - a - b; for (const [k, w, l] of [[ka, a, b], [kb, b, a]]) { const r = past[k] = past[k] || { w: 0, l: 0, t: 0 }; r.w += w; r.l += l; r.t += n; } }
+  const recOf = (y) => { const q = { w: Number(y.wins) || 0, l: Number(y.losses) || 0, t: Number(y.ties) || 0 }, r = past[y.team_key]; return r && r.w + r.l + r.t > q.w + q.l + q.t ? r : q; };
   const schedule = [];
   for (const wkx of raw.schedule || []) for (const m of wkx.matchups || []) {
     const keys = (Array.isArray(m) ? m : m.team_keys || m.teams || []).map((x) => typeof x === "object" ? x.team_key : x); if (keys.length < 2) continue;
@@ -149,7 +154,7 @@ async function yBuild() {
   const counts = {}; for (const r of L.roster_positions || []) { const s = Y_SLOT[String(r.position).toUpperCase()]; if (s != null) counts[s] = (counts[s] || 0) + (Number(r.count) || 0); }
   const lgTeams = teams.map(({ y, id }) => ({
     id, name: y.name, abbrev: String(y.name || "").slice(0, 4),
-    record: { overall: { wins: Number(y.wins) || 0, losses: Number(y.losses) || 0, ties: Number(y.ties) || 0, pointsFor: Number(y.wins) || 0, pointsAgainst: Number(y.losses) || 0 } },
+    record: ((r) => ({ overall: { wins: r.w, losses: r.l, ties: r.t, pointsFor: r.w, pointsAgainst: r.l } }))(recOf(y)),
     waiverRank: y.waiver_priority != null ? Number(y.waiver_priority) : null,
     transactionCounter: { matchupAcquisitionTotals: { [wk]: Number(y.roster_adds_week ?? (y.roster_adds && y.roster_adds.value)) || 0 } },
     roster: { entries: rosterOf({ y }).map((p) => { const o = pOf(p, id); if (!o) return null; return { playerId: o.id, lineupSlotId: Y_SLOT[String(p.selected_position || "BN").toUpperCase()] ?? 12, playerPoolEntry: { onTeamId: id, player: o } }; }).filter(Boolean) },

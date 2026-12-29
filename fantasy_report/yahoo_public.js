@@ -69,6 +69,7 @@ function parseTeam(h, id) {
   const t = txt(h), tt = txt((h.match(/<title>([^<]*)<\/title>/i) || [])[1] || "");
   const name = (tt.split(" - ")[1] || "").replace(/\s*\|.*$/, "").trim() || `Team ${id}`;
   const rec = (t.match(/(\d+)-(\d+)-(\d+)\s+Record/) || []).slice(1).map(Number);
+  if (String(id) === String(MY || 1)) console.log(`戰績文字：${((t.match(/.{0,60}\bRecord\b.{0,60}/) || [])[0] || "找不到 Record")}`); // 讀不到戰績時看這行；網頁會改用每週比數加總
   const ros = []; for (const r of rows(h)) { const p = parsePlayerRow(r, true); if (p && !ros.some((x) => x.player_key === p.player_key)) ros.push(p); }
   const mv = t.match(/(\d+)\s+Moves?\b/i), wp = t.match(/Waiver(?: Priority)?\s*#?\s*(\d+)/i);
   return { team: { team_key: tkey(id), team_id: id, name, is_owned_by_current_login: String(id) === String(MY), wins: rec[0] || 0, losses: rec[1] || 0, ties: rec[2] || 0, number_of_moves: mv ? Number(mv[1]) : null, waiver_priority: wp ? Number(wp[1]) : null }, roster: ros };
