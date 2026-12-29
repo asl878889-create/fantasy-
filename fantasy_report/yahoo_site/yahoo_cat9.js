@@ -118,7 +118,7 @@ function c9Avail(D, s, p) {
   const m = sure || !it ? null : /next (?:opportunity|chance)[^.]*?\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/.exec(it.story || "");
   if (m) { const w = new Date(it.when), g = ["Mon", "Tues", "Wednes", "Thurs", "Fri", "Satur", "Sun"].indexOf(m[1]), at = new Date(new Date(w - 5 * 3600000).toISOString().slice(0, 10)); // 新聞時間換成美東日期
     const d = Math.round((at - D.today) / 86400000) + ((g - weekdayIdx(at) + 6) % 7) + 1; if (d >= 0) { n = d; sure = true; } }
-  const t = addDays(D.today, n); return { k: D.period + n < p ? "late" : "out", d: sure && n <= 200 ? `${t.getUTCMonth() + 1}/${t.getUTCDate()}` : "" };
+  const t = addDays(D.today, n + 1); return { k: D.period + n < p ? "late" : "out", d: sure && n <= 200 ? `${t.getUTCMonth() + 1}/${t.getUTCDate()}` : "" };
 }
 // 輪流撿人每一步實際要撿誰：原本的人被撿走或缺陣，就換成勝率最高、現在還撿得到的備案；都沒有就那天不換（x 是 null）
 function c9Steps(D, S) {
@@ -131,26 +131,35 @@ function c9Steps(D, S) {
   return { list, to: Math.max(S.win, to) };
 }
 const c9Why = (D, o) => (o.st.k === "taken" ? `${c9Pn(D, o.s)}，但被別隊撿走了` : `${c9Pn(D, o.s)}，但缺陣${o.st.d ? `（最快 ${o.st.d} 回）` : ""}`);
+// 比賽日換成台灣日期（美東的比賽在台灣是隔天）；due = 最晚幾點前要換好：撿的人、丟的人那天誰先開打就看誰
+const c9Tw = (ms) => { const o = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return { w: "日一二三四五六"[["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(o.weekday)], d: `${o.month}/${o.day}`, t: `${o.hour}:${o.minute}` }; };
+const c9Day = (D, p) => { const d = addDays(D.today, p - D.period + 1); return { w: "日一二三四五六"[d.getUTCDay()], d: `${d.getUTCMonth() + 1}/${d.getUTCDate()}` }; };
+function c9Due(D, p, ids) {
+  const all = Object.values(D.rosters).flat().concat(D.fas, Y.fas.map((o) => o.player));
+  const ts = ids.map((id) => { const x = all.find((y) => y.id === id), g = x && (TEAM_GAME[x.proTeamId] || {})[p]; return g && g.date; }).filter(Boolean);
+  const m = Math.min(...ts); return ts.length ? Object.assign(c9Tw(m), { over: Date.now() >= m }) : null;
+}
 function c9StreamCard(D, A) {
   const P = c9Plan(D), S = P && P.stream, opp = S && D.teams.find((t) => t.id === S.opp); if (!opp || S.wk < D.week || S.wk > D.week + 1) return "";
   if (!D.myRoster.some((x) => x.id === S.give.id || S.steps.some((s) => [s, ...(s.alt || [])].some((y) => y.id === x.id)))) return ""; // 那一格的人已經不在了，等下次重算
   const { list, to } = c9Steps(D, S), does = list.filter((o) => o.x), alt = list.filter((o) => o.x !== o.s && !o.had && S.days[o.at].p >= D.period);
   let cur = null; const cells = S.days.map((o, i) => { const s = (does.find((x) => x.at === i) || {}).x, past = o.p < D.period ? " past" : ""; if (s) cur = s;
-    const x = cur || S.give; return `<div class="${s ? "" : "k"}${past}"><small>${o.w}</small><small>${o.d}</small>${c9Face(x)}${s ? c9Pn(D, s) : `<span>${cur ? "續留" : "先不動"}</span>`}</div>`; }).join("");
+    const x = cur || S.give; return `<div class="${s ? "" : "k"}${past}"><small>${c9Day(D, o.p).w}</small><small>${c9Day(D, o.p).d}</small>${c9Face(x)}${s ? c9Pn(D, s) : `<span>${cur ? "續留" : "先不動"}</span>`}</div>`; }).join("");
   return `<section class="card"><h2>輪流撿人 <small>${S.wk > D.week ? "下週" : "本週"}對 ${esc(shortTeam(opp.name))}</small></h2>
     <div class="c9wr"><b>${catPct(S.win)}</b><span>→</span><b class="up">${catPct(to)}</b><span>預估勝率</span></div>
     <div class="c9wk" style="--n:${S.days.length}">${cells}</div>
     <p class="sub">先丟 ${c9Pn(D, S.give)}，之後每次丟前一個撿來的，共撿 ${does.length} 次${S.lim ? `（每週上限 ${S.lim}）` : ""}。${c9Cats(S.cats || [])}。</p>
-    ${alt.map((o) => `<p class="sub">週${S.days[o.at].w}原本撿 ${c9Why(D, o)}，${o.x ? `改撿備案 ${c9Pn(D, o.x)}` : "沒有值得撿的備案，那天先不換"}。</p>`).join("")}
-    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。日期是美東比賽日，當天開打前要換好；如果聯盟設定撿人隔天才生效，要提早一天。勝率是照最佳先發和傷兵預計回歸日估的，對手也可能撿人，實際會有出入。撿之前先確認那個人還沒被撿走、有沒有受傷。</p></section>`;
+    ${alt.map((o) => `<p class="sub">週${c9Day(D, S.days[o.at].p).w}原本撿 ${c9Why(D, o)}，${o.x ? `改撿備案 ${c9Pn(D, o.x)}` : "沒有值得撿的備案，那天先不換"}。</p>`).join("")}
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。日期是台灣時間，那天開打前要換好；如果聯盟設定撿人隔天才生效，要提早一天。勝率是照最佳先發和傷兵預計回歸日估的，對手也可能撿人，實際會有出入。撿之前先確認那個人還沒被撿走、有沒有受傷。</p></section>`;
 }
 function c9Swaps(D) { // 輪流撿人寫成一天一行：丟誰、撿誰（圖和勝率在「本週」的輪流撿人）
   const P = c9Plan(D), S = P && P.stream; if (!S || !c9StreamCard(D)) return "";
   const { list, to } = c9Steps(D, S), rows = list.map((q) => { const o = S.days[q.at], sw = q.x !== q.s && !q.had; if (o.p < D.period) return "";
-    const day = `<small>週${o.w} ${o.d}</small>`, tag = q.had ? " <small>已撿</small>" : sw ? ` <small class="warn-t">備案${q.x && q.x.wv ? "・waiver" : ""}</small>` : q.x.wv ? ' <small class="warn-t">waiver</small>' : "";
+    const due = q.x && !q.had ? c9Due(D, o.p, [q.x.id, q.out.id]) : null, dd = due || c9Day(D, o.p), day = `<small class="c9dd">週${dd.w} ${dd.d}${due ? `<b>${due.over ? "已開打" : `${due.t} 前`}</b>` : ""}</small>`, tag = q.had ? " <small>已撿</small>" : sw ? ` <small class="warn-t">備案${q.x && q.x.wv ? "・waiver" : ""}</small>` : q.x.wv ? ' <small class="warn-t">waiver</small>' : "";
     const why = sw ? `<small class="y">原本撿 ${c9Why(D, q)}</small>` : q.st.k === "late" ? `<small class="y">${c9Pn(D, q.s)} 現在缺陣${q.st.d ? `，最快 ${q.st.d} 回` : ""}</small>` : "";
     return `<div>${day}${q.x ? `<span><i class="down">丟</i>${c9Pn(D, q.out)}</span><span><i class="up">撿</i>${c9Pn(D, q.x)}${tag}</span>` : '<span class="y">先不換，沒有值得撿的備案</span>'}${why}</div>`; }).join("");
-  return rows ? `<div class="tmsec">${S.wk > D.week ? "下週" : "本週"}丟誰、撿誰 <small>勝率 <b class="up">+${Math.round((to - S.win) * 100)}%</b>・${c9Upd(P).split(" ")[0]} 算的</small></div><div class="c9sw">${rows}</div>` : "";
+  return rows ? `<div class="tmsec">${S.wk > D.week ? "下週" : "本週"}丟誰、撿誰 <small>勝率 <b class="up">+${Math.round((to - S.win) * 100)}%</b>・${c9Upd(P).split(" ")[0]} 算的</small></div><p class="sub c9tw">台灣時間，在這之前換好。撿來的人先等他打完再丟。</p><div class="c9sw">${rows}</div>` : "";
 }
 function c9TradeCard(D, A) {
   const P = c9Plan(D); if (!P) return "";
@@ -163,7 +172,7 @@ function c9TradeCard(D, A) {
       : '<p class="sub">今天沒有你變強、對方又可能收的交易。</p>'}
     ${c9Swaps(D)}
     <p class="sub">整季長期留的：${pk.length ? pk.map((o) => `丟 ${c9Pn(D, o.give)}、撿 ${c9Pn(D, o.get)}（${c9Cats(o.cats)}）`).join("；") : "今天沒有值得換的。"}</p>
-    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。對方肯不肯收是估的：兩邊 9 類值、Yahoo 持有率和選秀順位要接近，對方也不能明顯變弱。多贏、少贏是季後賽那幾週對全聯盟平均，機率變動比較大的類別。丟誰、撿誰的日期是美東比賽日，當天開打前要換好；聯盟設定隔天才生效的話要提早一天。</p></section>`;
+    <p class="note">台灣 ${c9Upd(P)} 算的，每天重算。對方肯不肯收是估的：兩邊 9 類值、Yahoo 持有率和選秀順位要接近，對方也不能明顯變弱。多贏、少贏是季後賽那幾週對全聯盟平均，機率變動比較大的類別。丟誰、撿誰的時間是台灣時間，照那天先開打的那個人算；聯盟設定隔天才生效的話要提早一天。</p></section>`;
 }
 
 // ---------- 長期換人（取代補強建議；看自己的隊時由上面的每日建議取代）----------
