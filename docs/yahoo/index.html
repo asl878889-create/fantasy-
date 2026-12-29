@@ -1011,6 +1011,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 @media (max-width: 640px) { .mup2 { padding-left: 34px; } } @media (max-width: 350px) { .mup1 > .sub { display: none; } }
 /* 撿人清單：撿來的人幾點上場 */ .ac2-sum .pktz { font-size: 12.5px; margin: 2px 0 0; } .pkp { display: block; flex: 0 0 100%; font-size: 12.5px; color: var(--muted); font-weight: 400; }
 /* 比賽日下面的當地開打時間 */ .dloc { display: block; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.5; }
+/* 本週對決裡的勝率走勢 */ .wtr { margin: 10px 0 12px; } @media (min-width: 900px) { .vsg:has(.wtr) { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; } } .wtr small { color: var(--muted); font-size: 12px; }
 .c9t{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.c9t th,.c9t td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}.c9t th{font-weight:600;color:var(--muted)}.c9t td i{display:block;font-style:normal;font-size:10px;opacity:.6}
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
@@ -3433,22 +3434,18 @@ function winSeriesGen(D, wp, myBy, oppBy, nowProb, endP, rosA, rosB) {
   return out;
 }
 function winSeries(D, A) { return winSeriesGen(D, D.weekPeriods, D.myByDay, D.oppByDay, A ? A.winProb : null, D.period); }
-function marginCard(D, A) {
+function winTrend(D, A) { // 本週對決卡裡的勝率走勢
   const S = winSeries(D, A); if (S.length < 3) return "";
-  const W = 340, H = 180, L = 34, R = 50, T = 14, B = 26;
+  const W = 340, H = 128, L = 34, R = 50, T = 10, B = 24;
   const X = (i) => L + (i * (W - L - R)) / Math.max(S.length - 1, 1), Y = (v) => T + (H - T - B) * (1 - v);
   const wd = (p) => WEEKDAYS[weekdayIdx(addDays(D.base, p))].replace("週", "");
   const path = S.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x.w).toFixed(1)}`).join(" "), last = S[S.length - 1];
   const grid = [0, .5, 1].map((k) => `<line x1="${L}" x2="${W - R}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)" ${k === .5 ? 'stroke-dasharray="4 4"' : ""}/><text x="${L - 6}" y="${Y(k) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${r0(k * 100)}%</text>`).join("");
   const area = `${path} L${X(S.length - 1).toFixed(1)},${Y(0)} L${X(0).toFixed(1)},${Y(0)} Z`;
-  return `<section class="card">
-    <h2>勝率走勢 <small>本週每天結束時的預估勝率</small></h2>
-    <svg viewBox="0 0 ${W} ${H}" class="mgchart" role="img" aria-label="本週勝率走勢">${grid}
+  return `<div class="wtr"><small>每天打完時的勝率</small><svg viewBox="0 0 ${W} ${H}" class="mgchart" role="img" aria-label="本週勝率走勢">${grid}
       <defs><linearGradient id="mgFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c1)" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#mgFill)"/><path d="${path}" fill="none" stroke="var(--c1)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
       ${S.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.w)}" r="3.4" fill="var(--c1)"/><text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${x.start ? "開週" : wd(x.p)}</text>`).join("")}
-      <circle cx="${X(S.length - 1)}" cy="${Y(last.w)}" r="7" fill="var(--c1)" opacity=".22"/><text x="${X(S.length - 1) + 9}" y="${Y(last.w) + 4}" font-size="12" font-weight="700" fill="${last.w >= .5 ? "var(--ok)" : "var(--bad)"}">${r0(last.w * 100)}%</text></svg>
-    <p class="note">每個點是那天打完時，你這週贏的機率。算法跟「本週勝率」一樣：當天結束時的實際累計得分，加上用現在的陣容估算剩下幾天的得分。因為剩下幾天是用現在的陣容回推，不是當時真的看到的預估，所以早期的點只是大概；虛線是 50%，最後一個點是現在的勝率。</p>
-  </section>`;
+      <circle cx="${X(S.length - 1)}" cy="${Y(last.w)}" r="7" fill="var(--c1)" opacity=".22"/><text x="${X(S.length - 1) + 9}" y="${Y(last.w) + 4}" font-size="12" font-weight="700" fill="${last.w >= .5 ? "var(--ok)" : "var(--bad)"}">${r0(last.w * 100)}%</text></svg></div>`;
 }
 // ---------- 戰報圖：把本週戰況畫成一張圖，可以存下來或分享 ----------
 function drawReportData(cv, R) {
@@ -5819,7 +5816,6 @@ function render(D, A) {
 
   <div class="pane" id="p1">${c9StreamCard(D, A)}${strategyCard(D, A)}${todayCard(D, A)}${weekBattle(D, A)}
   ${catCard(D, A)}
-    ${marginCard(D, A)}
 
   </div>
 
@@ -6721,7 +6717,6 @@ function strategyCard(D, A) { // 類別盟的應對策略：哪幾類在拉鋸�
 // 這幾張是 ESPN 的 fpts 或 ESPN 的交易紀錄才算得出來，類別盟版先不顯示
 function todayCard() { return ""; }
 function weekBattle() { return ""; }
-function marginCard() { return ""; }
 function contribCard() { return ""; }
 function habitCard() { return ""; }
 function movesCard() { return ""; }

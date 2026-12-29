@@ -368,7 +368,6 @@ function strategyCard(D, A) { // 類別盟的應對策略：哪幾類在拉鋸�
 // 這幾張是 ESPN 的 fpts 或 ESPN 的交易紀錄才算得出來，類別盟版先不顯示
 function todayCard() { return ""; }
 function weekBattle() { return ""; }
-function marginCard() { return ""; }
 function contribCard() { return ""; }
 function habitCard() { return ""; }
 function movesCard() { return ""; }

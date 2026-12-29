@@ -15,7 +15,7 @@ R("await (p < today - 1 ? getPast : get)(", "await get(") # getPast 直接讀 ES
 R("function playoffOdds(D, league, each) {", "function playoffOddsBase(D, league, each) {")
 R("teams.find((t) => t.name === DEFAULT_TEAM) || teams[0];", "teams.find((t) => t._mine) || teams[0];")
 # 本週對決卡換成類別版
-i = s.index('  <section class="card">\n      <h2>本週對決</h2>'); j = s.index("    ${marginCard(D, A)}", i)
+i = s.index('  <section class="card">\n      <h2>本週對決</h2>'); j = s.index("    ${contribCard(D)}", i)
 s = s[:i] + "  ${catCard(D, A)}\n" + s[j:]
 R("${r0(Math.abs(diff))} fpts</b>", "${r0(Math.abs(diff))} 類</b>")
 R("${r0(Math.abs(A.next.my - A.next.their))} <small>fpts</small>", "${f1(Math.abs(A.next.my - A.next.their))} <small>類</small>")
