@@ -1010,6 +1010,7 @@ ul.simsum.ss { gap: 8px; } .simsum.ss .ss-n .pname { border-bottom: 0 !important
 .mup2 { color: var(--muted); font-size: 13px; line-height: 1.6; padding-left: 38px; } .mupt .atag { background: none; padding: 0; } .mupt .atag + .atag::before { content: "·"; color: var(--muted); margin: 0 6px; font-weight: 400; }
 @media (max-width: 640px) { .mup2 { padding-left: 34px; } } @media (max-width: 350px) { .mup1 > .sub { display: none; } }
 /* 撿人清單：撿來的人幾點上場 */ .ac2-sum .pktz { font-size: 12.5px; margin: 2px 0 0; } .pkp { display: block; flex: 0 0 100%; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+/* 比賽日下面的當地開打時間 */ .dloc { display: block; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.5; }
 .c9t{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.c9t th,.c9t td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}.c9t th{font-weight:600;color:var(--muted)}.c9t td i{display:block;font-style:normal;font-size:10px;opacity:.6}
 .c9g2{color:#3ddc84;font-weight:700}.c9g1{color:#7fd8a4}.c9r1{color:#f2a08a}.c9r2{color:#ff6b57;font-weight:700}.c9nm small{display:block;font-size:11px;color:var(--muted)}.c9ir td{opacity:.55}.c9rk td{font-weight:600}.c9me td{background:color-mix(in srgb,var(--accent,#4da3ff) 14%,transparent)}.c9op td{background:color-mix(in srgb,#ff9f43 12%,transparent)}
 .c9seg{display:flex;gap:6px;margin:4px 0 8px}.c9seg button{font:inherit;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted)}.c9seg button.on{color:var(--ink);border-color:var(--ink)}
@@ -2599,7 +2600,7 @@ function todayCard(D, A) {
   const risky = !isToday ? [] : mine.filter(({ x, s }) => s && s.st === "pre" && starter(x) && (["DAY_TO_DAY", "QUESTIONABLE", "DOUBTFUL"].includes(x.injury) || (() => { const oi = nbaInj(x); return oi && ["Questionable", "Doubtful", "Out"].includes(oi.st) && CUR.today && oi.gd === CUR.today.toISOString().slice(0, 10); })())); // ESPN 還沒標、官方報告已經列成疑的也提醒
   const sum = (rs, team) => past ? ((team === D.me.id ? D.myByDay : D.oppByDay)[p] || 0) : D.todayTeam[team] != null ? D.todayTeam[team] : rs.reduce((t, r) => t + (r.pts || 0), 0);
   const upcoming = !isToday && !past, idx = wp.indexOf(p);
-  const nav = `<div class="mu-nav${nw("matchup")}"><button type="button" data-mu="${idx > 0 ? wp[idx - 1] : ""}" ${idx > 0 ? "" : "disabled"} aria-label="前一天">‹</button><b>${A.label(p)}${isToday ? "（今天）" : past ? "" : "（還沒到）"}</b><button type="button" data-mu="${idx < wp.length - 1 ? wp[idx + 1] : ""}" ${idx < wp.length - 1 ? "" : "disabled"} aria-label="後一天">›</button></div>`;
+  const nav = `<div class="mu-nav${nw("matchup")}"><button type="button" data-mu="${idx > 0 ? wp[idx - 1] : ""}" ${idx > 0 ? "" : "disabled"} aria-label="前一天">‹</button><b>${A.label(p)}${isToday ? "（今天）" : past ? "" : "（還沒到）"}${dayLocal(p, D.myRoster.concat(D.oppRoster))}</b><button type="button" data-mu="${idx < wp.length - 1 ? wp[idx + 1] : ""}" ${idx < wp.length - 1 ? "" : "disabled"} aria-label="後一天">›</button></div>`;
   const res = (r) => [BENCH, IR].includes(slotOf(r.x)); // 替補和 IR 前面畫一條分隔線
   const cells = (row) => { if (!row) return '<td></td><td></td>'; const { x, s, pts } = row; return `<td class="who2${s ? "" : " nogame"}"><div class="nl"><span class="pname" data-pid="${x.id}">${esc(x.name)}</span></div><div class="sub">${!s ? "&nbsp;" : `${esc(s.opp)} ${s.st === "pre" ? s.time : `<span class="st ${s.st}">${lab[s.st]}</span>`}`}</div></td><td class="n big${s ? "" : " nogame"}">${!s || s.st === "pre" ? "-" : f1(pts || 0)}${x.injury !== "ACTIVE" && x.injury !== "NORMAL" ? `<div class="inj">${esc(INJURY[x.injury] || x.injury)}</div>` : ""}</td>`; }; // 傷況放在得分下面，名字和賽程才不會被擠掉
   // 手機上左右兩隊對齊：同一個位置（PG、SG…UTIL、BN、IR）放在同一列
@@ -5346,6 +5347,12 @@ function wlPlan(D, p) {
   const change = rows.filter((r) => !r.started && r.seat != null && !r.espn).length; // 要換上先發的人數（ESPN 先發格裡沒比賽、缺陣的人會被他們換下）
   return { rows, change: slots ? change : null, total: lu.reduce((t, w) => t + w.real, 0), n: rows.filter((r) => !r.x.out).length };
 }
+// 比賽日旁邊的小字：那天（美國日期）這些人最早的一場，在看的人當地是週幾幾點
+function dayLocal(p, xs) {
+  const ts = xs.map((x) => ((TEAM_GAME[x.proTeamId] || {})[p] || {}).date).filter(Boolean); if (!ts.length) return "";
+  const o = Object.fromEntries(new Intl.DateTimeFormat("zh-TW", { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(Math.min(...ts))).map((z) => [z.type, z.value]));
+  return `<small class="dloc">你那邊${o.weekday} ${o.hour}:${o.minute} 開打</small>`;
+}
 function weekLineupCard(D) {
   if (!AUTHED || AUTHED.role !== "admin" || D.me.id !== WL_TEAM) return "";
   wlLoad();
@@ -5363,7 +5370,7 @@ function weekLineupCard(D) {
       const note = r.x.out ? (INJURY[r.x.injury] || "OUT") : r.started ? "已開打" : P.change == null ? "" : r.seat != null && !r.espn ? "ESPN 在板凳" : r.seat == null && r.espn ? "ESPN 在先發" : "";
       return `<div class="wlrow${r.seat == null ? " bn" : ""}"><i>${r.seat != null ? SLOT_LABEL[r.seat] : r.x.out ? "" : "板凳"}</i><span class="pname" data-pid="${r.x.id}">${esc(nm(r.x.name))}</span>${note ? `<small class="${r.started || r.x.out ? "sub" : "wlbad"}">${note}</small>` : ""}<b>${r.x.out ? "" : f1(r.proj)}</b>${!WL_EDIT ? "" : r.x.out || r.started ? '<span class="wllk none"></span>' : `<button type="button" class="wllk${r.lock ? " on" : ""}" data-wlp="${p}" data-wlid="${r.x.id}" aria-label="鎖定">${r.lock ? "🔒 " + LK[r.lock] : "自動"}</button>`}</div>`;
     }).join("")}</div>`;
-    return `<div class="wlday${open ? " open" : ""}"><button type="button" class="wlhead" data-wlday="${p}"><b>${lab(p)}</b><span class="sub">${P.n} 人有比賽</span>${locks ? `<span class="wllock">🔒${locks}</span>` : ""}${st}<span class="wlchev">›</span></button>${body}</div>`;
+    return `<div class="wlday${open ? " open" : ""}"><button type="button" class="wlhead" data-wlday="${p}"><b>${lab(p)}${dayLocal(p, P.rows.filter((r) => !r.x.out).map((r) => r.x))}</b><span class="sub">${P.n} 人有比賽</span>${locks ? `<span class="wllock">🔒${locks}</span>` : ""}${st}<span class="wlchev">›</span></button>${body}</div>`;
   }).join("");
   const tok = !store("ghToken") && WL.tok ? `<div class="wltok"><input id="wltok" type="password" autocomplete="off" placeholder="貼上 GitHub 權杖（只存在這支手機）" aria-label="GitHub 權杖"><button type="button" data-wltok>存</button></div>` : "";
   return `<section class="card" id="wlcard">
