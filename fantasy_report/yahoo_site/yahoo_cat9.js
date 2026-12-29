@@ -311,3 +311,12 @@ function teamReport(v, D, views) {
   return r;
 }
 function trendCard() { return ""; }
+// ---------- 目前比數：聯盟分頁每一隊這週跟誰打、幾比幾；最上面寫比數是幾點抓的 ----------
+function c9Score(D, tid) {
+  const m = Y.lg.schedule.find((x) => x.matchupPeriodId === D.week && (x.home.teamId === tid || x.away.teamId === tid)); if (!m) return "";
+  const [a, b] = m.home.teamId === tid ? [m.home, m.away] : [m.away, m.home], o = D.teams.find((t) => t.id === b.teamId);
+  return `<div class="lgw"><small>本週</small><span><b class="${a.totalPoints > b.totalPoints ? "up" : a.totalPoints < b.totalPoints ? "down" : ""}">${a.totalPoints}：${b.totalPoints}</b> <em>對 ${esc(shortTeam(o ? o.name : ""))}</em></span></div>`;
+}
+const c9At = () => { const d = Y.raw && Y.raw.fetched_at ? new Date(Y.raw.fetched_at) : null; if (!d) return "";
+  const today = d.toDateString() === new Date().toDateString(), t = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+  return `<span class="hrchip">比數 ${new Intl.DateTimeFormat("zh-TW", today ? t : { month: "numeric", day: "numeric", ...t }).format(d)} 抓的</span>`; };
