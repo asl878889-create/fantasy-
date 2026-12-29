@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-29T11:13:11.923Z",
- "file": "Injury-Report_2026-12-29_06_00AM.pdf",
- "report": "12/29/26 06:00 AM",
+ "updated": "2026-12-29T19:13:11.840Z",
+ "file": "Injury-Report_2026-12-29_02_00PM.pdf",
+ "report": "12/29/26 02:00 PM",
  "items": {
   "tobe awaka": [
    {
@@ -16,8 +16,18 @@
   "nic claxton": [
    {
     "n": "Nic Claxton",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Left Midfoot Sprain",
+    "gd": "2026-12-29",
+    "mu": "CHI@ATL",
+    "tm": "Chicago Bulls"
+   }
+  ],
+  "zach collins": [
+   {
+    "n": "Zach Collins",
+    "st": "Questionable",
+    "why": "Illness",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
     "tm": "Chicago Bulls"
@@ -43,10 +53,20 @@
     "tm": "Chicago Bulls"
    }
   ],
+  "dailyn swain": [
+   {
+    "n": "Dailyn Swain",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-12-29",
+    "mu": "CHI@ATL",
+    "tm": "Chicago Bulls"
+   }
+  ],
   "rafael castro": [
    {
     "n": "Rafael Castro",
-    "st": "Questionable",
+    "st": "Doubtful",
     "why": "G League - Two-Way",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
@@ -86,7 +106,7 @@
   "cj mccollum": [
    {
     "n": "CJ McCollum",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Left Calf Strain",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
@@ -136,7 +156,7 @@
   "darius garland": [
    {
     "n": "Darius Garland",
-    "st": "Questionable",
+    "st": "Doubtful",
     "why": "Left Ankle Sprain",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -146,7 +166,7 @@
   "isaiah jackson": [
    {
     "n": "Isaiah Jackson",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Illness",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -166,7 +186,7 @@
   "baba miller": [
    {
     "n": "Baba Miller",
-    "st": "Questionable",
+    "st": "Probable",
     "why": "Right Foot Inflammation / Soreness",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -286,7 +306,7 @@
   "jase richardson": [
    {
     "n": "Jase Richardson",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Concussion Protocol",
     "gd": "2026-12-29",
     "mu": "ORL@CHA",
@@ -448,6 +468,16 @@
     "n": "Kyle Kuzma",
     "st": "Out",
     "why": "Right External Oblique Muscle Strain",
+    "gd": "2026-12-29",
+    "mu": "MIL@OKC",
+    "tm": "Milwaukee Bucks"
+   }
+  ],
+  "ryan rollins": [
+   {
+    "n": "Ryan Rollins",
+    "st": "Out",
+    "why": "Lumbar Spine Spasm",
     "gd": "2026-12-29",
     "mu": "MIL@OKC",
     "tm": "Milwaukee Bucks"
@@ -743,6 +773,16 @@
     "tm": "Portland Trail Blazers"
    }
   ],
+  "jaylen brown": [
+   {
+    "n": "Jaylen Brown",
+    "st": "Questionable",
+    "why": "Left Hamstring Injury Management",
+    "gd": "2026-12-29",
+    "mu": "PHI@SAC",
+    "tm": "Philadelphia 76ers"
+   }
+  ],
   "joel embiid": [
    {
     "n": "Joel Embiid",
@@ -767,7 +807,7 @@
    {
     "n": "LeBron James",
     "st": "Questionable",
-    "why": "Low Back/Sciatica Management",
+    "why": "Low Back/Sciatica",
     "gd": "2026-12-29",
     "mu": "PHI@SAC",
     "tm": "Philadelphia 76ers"
@@ -797,7 +837,7 @@
    {
     "n": "Keegan Murray",
     "st": "Out",
-    "why": "Left Ankle Injury",
+    "why": "Left Ankle Injury Management",
     "gd": "2026-12-29",
     "mu": "PHI@SAC",
     "tm": "Sacramento Kings"
