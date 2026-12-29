@@ -2475,13 +2475,13 @@ function advBox(x) {
 const advN = (k) => (x) => { const a = advOf(x); return a && a[k] != null ? a[k] : null; };
 const advFmt = (k, u) => (x) => { const a = advOf(x); return a && a[k] != null ? f1(a[k]) + u : "-"; };
 // ---------- 新功能：今天的比賽、聯盟動態、季後賽賽程 ----------
-const tpe = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+const gmT = (ms) => new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 function gameState(x, D, per) {
   const g = (TEAM_GAME[x.proTeamId] || {})[per == null ? D.period : per];
   if (!g) return null;
   const home = g.homeProTeamId === x.proTeamId, o = home ? g.awayProTeamId : g.homeProTeamId;
   const st = g.statsOfficial ? "done" : Date.now() >= g.date ? "live" : "pre";
-  return { g, st, opp: `${home ? "vs" : "@"} ${ABBR[o] || ""}`, time: tpe(g.date) };
+  return { g, st, opp: `${home ? "vs" : "@"} ${ABBR[o] || ""}`, time: gmT(g.date) };
 }
 // 這些卡片可以收合（點標題）；FOLD_OPEN 裡的預設展開
 const FOLD_KEYS = ["自由球員", "新秀觀察", "球員比較", "傷兵快報", "聯盟動態", "對手撿人丟人習慣"];
@@ -2615,7 +2615,7 @@ function todayCard(D, A) {
     return `<div class="ms ${cls}${win}${s ? "" : " nogame"}${res ? " res" : ""}"><span class="pname${shortP(x.name).length > 15 ? " lg" : ""}" data-pid="${x.id}">${esc(shortP(x.name))}</span><div class="mb"><span class="sub">${stx}${inj}</span>${pt}</div></div>`; };
   const mrows = pairs.map((p, i) => `<div class="mr${i > 0 && p.res && !pairs[i - 1].res ? " sep" : ""}">${side(p.l, "L", p.r, p.res)}<span class="mslot">${esc(SLOT_LABEL[p.sl] || "")}</span>${side(p.r, "R", p.l, p.res)}</div>`).join("");
   return `<section class="card foldable${nw("todayslot")}" id="todayCard">
-    <h2>Matchup ${isToday ? "<small>時間是台北時間</small>" : '<button type="button" class="mu-back" data-mu="today">回到今天</button>'}</h2>
+    <h2>Matchup ${isToday ? "<small>日期美國・時間你當地</small>" : '<button type="button" class="mu-back" data-mu="today">回到今天</button>'}</h2>
     ${nav}
     <p class="today"><b class="${!upcoming && sum(mine, D.me.id) >= sum(theirs, D.opp.id) ? "up" : ""}">${upcoming ? "-" : r0(sum(mine, D.me.id))}</b><span>vs</span><b>${upcoming ? "-" : r0(sum(theirs, D.opp.id))}</b></p>
     ${risky.length ? `<p class="warnline">開打前留意：${risky.map(({ x, s }) => { const oi = nbaInj(x); return `${esc(x.name)}（${esc(INJURY[x.injury] || "ESPN 還沒標")}${oi ? "，" + esc(nbaInjTxt(oi).replace(/（.*）/, "")) : ""}，${s.time} 開打）`; }).join("、")}。如果開打前確定不能打，記得換人。</p>` : ""}

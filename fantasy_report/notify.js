@@ -23,7 +23,7 @@ const SNAP = (() => { try {
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const page = await browser.newPage({ timezoneId: "Asia/Taipei" }); // 網頁的時間照瀏覽器時區顯示，通知一律用台灣時間
   await page.addInitScript((adv) => { window.__NOAUTH = true; if (adv) window.__ADV = adv; }, (() => { try { return JSON.parse(require("fs").readFileSync(path.resolve(__dirname, "../docs/adv.json"), "utf8")); } catch (e) { return null; } })()); // 網頁有密碼，這支程式在雲端自己打開，直接略過
   await page.goto("file://" + path.resolve(__dirname, "../docs/index.html") + (TEAM ? `?team=${TEAM}` : ""));
   await page.waitForFunction(() => typeof CUR !== "undefined" && CUR && document.querySelector(".tabs"), null, { timeout: 120000 });
@@ -40,7 +40,7 @@ const SNAP = (() => { try {
 
     // 要動手的事：有比賽卻在替補、先發有傷兵
     const must = A.todos.filter((t) => t[1] === "要做");
-    if (must.length) { L.push("", "🚨 **要做**"); must.forEach((t) => L.push(`• ${t[2]}`)); }
+    if (must.length) { L.push("", "🚨 **要做**（日期是美國比賽日）"); must.forEach((t) => L.push(`• ${t[2]}`)); }
 
     // 今天的比賽：開打時間、DTD/Q 先發
     const tpe = (ms) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
@@ -61,8 +61,8 @@ const SNAP = (() => { try {
 
     // 撿人
     if (A.plan.steps.length) {
-      L.push("", `➕ **撿人排程**（本週還可以加 ${A.plan.left} 人，預估多 ${f0(A.plan.total)} 分）`);
-      A.plan.steps.forEach((s) => L.push(`• ${A.label(s.p)}：撿 ${s.f.name}（${s.f.avg.toFixed(1)}）、丟 ${s.d.name}（${s.d.avg.toFixed(1)}）`));
+      L.push("", `➕ **撿人排程**（本週還可以加 ${A.plan.left} 人，預估多 ${f0(A.plan.total)} 分，台灣時間）`);
+      A.plan.steps.forEach((s, i) => { const w = pkWhen(D, s, i); L.push(`• **${w.act}**：撿 ${s.f.name}（${s.f.avg.toFixed(1)}）、丟 ${s.d.name}（${s.d.avg.toFixed(1)}）${w.play ? `，${s.f.name} ${w.play}` : ""}`); });
     }
 
     // 可以搶：最近 2 天被丟掉、比你陣容最弱的人好的球員
