@@ -726,7 +726,7 @@ b, strong, td, th, .cbv, .cbst, .vstile span, .tmtile b, .mp { font-variant-nume
 /* 今天要做的事：收進日報卡，一件一行，點開看說明 */
 .hrT > .hrsec { margin-bottom: 2px; } .tl { border-bottom: 1px solid rgba(255,255,255,.1); } .tl:last-child { border-bottom: 0; }
 .tl > summary { display: grid; grid-template-columns: auto 28px auto minmax(0, 1fr) 7px; gap: 8px; align-items: center; min-height: 46px; cursor: pointer; list-style: none; } .tl > summary::-webkit-details-marker { display: none; }
-.tl > summary em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ok); } .tl.bad > summary em { color: #ff7070; } .tl.warn > summary em { color: var(--warn); }
+.tl > summary:focus-visible { outline: none; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); } .tl > summary em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ok); } .tl.bad > summary em { color: #ff7070; } .tl.warn > summary em { color: var(--warn); }
 .tl > summary .ph { width: 28px; height: 28px; margin: 0; } .tl > summary b { font-size: 15px; white-space: nowrap; } .tl > summary b small { font-size: 12px; font-weight: 500; margin-left: 4px; color: var(--hero-muted); }
 .tl > summary > span { text-align: right; font-size: 14px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; opacity: .88; } @media (max-width: 380px) { .tl > summary { gap: 6px; } .tl > summary > span { font-size: 13px; } }
 .tl > summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--hero-muted); border-bottom: 1.5px solid var(--hero-muted); transform: rotate(-45deg); transition: transform .15s; } .tl[open] > summary::after { transform: rotate(45deg) translate(-2px, -2px); }
@@ -1844,17 +1844,23 @@ function analyseBase(D) {
   {
     const cnt = D.lg.settings.rosterSettings.lineupSlotCounts, cap = Object.entries(cnt).reduce((t, [k, n]) => t + (Number(k) === IR ? 0 : n), 0), used = D.myRoster.filter((x) => x.lineupSlot !== IR).length;
     const retDate = (x) => { const f = INJF && INJF[x.id], d = x.injuryInfo && x.injuryInfo.expectedReturnDate; return f && f.ret ? new Date(f.ret) : d ? new Date(Date.UTC(d[0], d[1] - 1, d[2])) : null; };
+    // 要丟誰：跟陣容評估、交易模擬同一套，挑少了他每週損失最少的健康球員；同時有兩個人要回來，就依回歸日各挑一個，不重複
+    const DROP = new Map(); { let r = D.myRoster, room = cap - used;
+      for (const [x] of D.myRoster.filter((x) => x.out && x.lineupSlot === IR).map((x) => [x, retDate(x)]).filter(([, d]) => d && Math.round((d - D.today) / 86400000) >= 0 && Math.round((d - D.today) / 86400000) <= 5).sort((a, b) => a[1] - b[1])) {
+        if (room-- > 0) continue; const w = simWeakest(D, r); if (!w) break;
+        const a = simValueOf(D, r, w), b = simPoValueOf(D, r, w), v = a != null && b != null ? (a + b) / 2 : a; DROP.set(x.id, { w, v }); r = r.filter((y) => y.id !== w.id); } }
+    const lastN = (n) => n.split(" ").slice(1).join(" ") || n;
     for (const x of D.myRoster) {
       if (!x.out) continue; const dt = retDate(x); if (!dt) continue;
       const left = Math.round((dt - D.today) / 86400000); if (left < 0 || left > 5) continue;
       const when = left === 0 ? "今天" : left === 1 ? "明天" : `${left} 天後`, md = `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`;
       if (x.lineupSlot === IR) {
-        const full = used >= cap;
+        const dr = DROP.get(x.id), full = !!dr || used >= cap, who = dr ? `丟 ${dr.w.name}` : "先丟一人";
         // 最新新聞（36 小時內）說今天大概不打（列 doubtful、確定缺陣）：ESPN 的預計回歸日不能當真，改成「留意」，不急著今天丟人
         const nws = INJN && INJN.items && INJN.items[x.id], likelyOut = left <= 1 && nws && nws.when && Date.now() - new Date(nws.when) < 36 * 3600000 && /doubtful|(?:is|are|been) (?:ruled )?out|will not play|won't play|not play/i.test(nws.head || "");
-        if (likelyOut) { todos.push(["warn", "留意", `${x.name} 預計 ${md} 回歸，但新聞說大概不打`, `${nws.zh || nws.head}。` + (full ? `你的陣容 ${used}/${cap} 人，他真的回來要移出 IR 時，就得先丟一人。` : ""), null, { xs: [x], d: [when], s: "大概不打" }]); continue; }
-        todos.push([full && left <= 2 ? "bad" : "warn", full && left <= 2 ? "要做" : "留意", `${x.name} ${when}回歸：${full ? "要先丟一人" : "可直接移出 IR"}`,
-          `預計 ${md} 回歸，他在 IR。` + (full ? `你的陣容 ${used}/${cap} 人，他回來要移出 IR 就得先丟一人，看陣容評估誰可以換掉。` : `你的陣容 ${used}/${cap} 人，還有空位，他回來可以直接移出 IR，不用丟人。`), null, { xs: [x], d: [when], s: full ? "回歸，先丟一人" : "回歸，可移出 IR" }]);
+        if (likelyOut) { todos.push(["warn", "留意", `${x.name} 預計 ${md} 回歸，但新聞說大概不打`, `${nws.zh || nws.head}。` + (full ? `你的陣容 ${used}/${cap} 人，他真的回來要移出 IR 時，再${who}。` : ""), null, { xs: [x], d: [when], s: "大概不打" }]); continue; }
+        todos.push([full && left <= 2 ? "bad" : "warn", full && left <= 2 ? "要做" : "留意", `${x.name} ${when}回歸：${full ? who : "可直接移出 IR"}`,
+          `預計 ${md} 回歸，他在 IR。` + (full ? `${dr ? `他回來那天丟 ${dr.w.name}，再把他移出 IR。` : ""}你的陣容 ${used}/${cap} 人，沒有空位${dr ? `。${lastN(dr.w.name)} 是隊上少了影響最小的${dr.v != null && dr.v >= 0.5 ? `，每週約少 ${r0(dr.v)} 分` : "，每週幾乎沒差"}` : "，要先丟一人"}。` : `你的陣容 ${used}/${cap} 人，還有空位，他回來可以直接移出 IR，不用丟人。`), null, { xs: [x], d: [when], s: full ? (dr ? `回歸，丟 ${lastN(dr.w.name)}` : "回歸，先丟一人") : "回歸，可移出 IR" }]);
       } else if (x.lineupSlot === BENCH) {
         todos.push([left <= 1 ? "bad" : "warn", left <= 1 ? "要做" : "留意", `${x.name} ${when}回歸：回來後換上先發`, `預計 ${md} 回歸。他現在排在替補，復出後要自己換上先發，Yahoo 不會自動換。`, null, { xs: [x], d: [when], s: "回歸，換上先發" }]);
       }
