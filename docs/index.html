@@ -4825,7 +4825,7 @@ const NEW = {}; // 即時版不顯示更新標記 // 空字串 = 不在分頁上
       if (!m) return;
       const latest = JSON.parse('"' + m[1] + '"');
       if (latest === CHANGES[0][0]) { if (tag) store("etag-" + location.pathname, tag + "|" + latest); return; }
-      const key = "upd:" + latest.slice(0, 40);
+      const key = "upd:" + latest; // 要比整段：同一條紀錄補字時開頭一樣，只比前 40 字會漏掉更新
       if (sessionStorage.getItem(key)) return; // 同一個新版只試一次，避免一直重新整理
       sessionStorage.setItem(key, "1");
       location.replace(location.pathname + "?v=" + Date.now() + location.hash);
