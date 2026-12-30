@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-29T10:44:25.197Z",
+ "updated": "2026-12-30T10:44:51.209Z",
  "base": {
-  "po": 0.887,
-  "win": 0.643
+  "po": 0.823,
+  "win": 0.63
  },
  "trades": [
   {
@@ -20,133 +20,63 @@
    ],
    "get": [
     {
-     "id": 4433192,
-     "name": "Tari Eason"
+     "id": 4684742,
+     "name": "Ausar Thompson"
     },
     {
-     "id": 5037871,
-     "name": "Dylan Harper"
+     "id": 4592479,
+     "name": "Julian Champagnie"
     }
    ],
-   "me": 0.12,
-   "them": 0.02,
-   "po": 0.951,
-   "poThem": -0.049,
-   "win": 0.673,
-   "cats": [
-    [
-     "命中率",
-     7
-    ],
-    [
-     "得分",
-     7
-    ],
-    [
-     "籃板",
-     7
-    ],
-    [
-     "罰球命中率",
-     -4
-    ],
-    [
-     "三分",
-     -4
-    ],
-    [
-     "抄截",
-     -5
-    ]
-   ],
-   "face": [
-    [
-     37.62,
-     26.45
-    ],
-    [
-     37.36,
-     27.29
-    ]
-   ]
-  },
-  {
-   "from": 5,
-   "team": "中村一葉唯一信仰",
-   "give": [
-    {
-     "id": 5093267,
-     "name": "Collin Murray-Boyles"
-    },
-    {
-     "id": 2991139,
-     "name": "Kris Dunn"
-    }
-   ],
-   "get": [
-    {
-     "id": 4397424,
-     "name": "Neemias Queta"
-    },
-    {
-     "id": 4397189,
-     "name": "Jalen Smith",
-     "back": 6
-    }
-   ],
-   "me": 0.12,
+   "me": 0.13,
    "them": 0,
-   "po": 0.945,
-   "poThem": -0.032,
-   "win": 0.674,
+   "po": 0.897,
+   "poThem": -0.03,
+   "win": 0.663,
    "cats": [
     [
      "籃板",
      15
     ],
     [
-     "命中率",
-     9
-    ],
-    [
-     "得分",
-     7
-    ],
-    [
-     "三分",
+     "助攻",
      5
     ],
     [
-     "罰球命中率",
-     -5
+     "阻攻",
+     5
     ],
     [
-     "助攻",
-     -5
+     "三分",
+     -4
     ],
     [
      "抄截",
-     -15
+     -4
+    ],
+    [
+     "罰球命中率",
+     -7
     ]
    ],
    "face": [
     [
-     39.19,
-     26.45
+     36.86,
+     26.42
     ],
     [
-     30.4,
-     28.52
+     37.65,
+     25.34
     ]
    ]
   },
   {
-   "from": 16,
-   "team": "alex's Sensational Team",
+   "from": 15,
+   "team": "Lebronbron's Rad Team",
    "give": [
     {
-     "id": 4251,
-     "name": "Paul George"
+     "id": 4397688,
+     "name": "Trey Murphy III"
     },
     {
      "id": 2991139,
@@ -155,49 +85,110 @@
    ],
    "get": [
     {
-     "id": 4566434,
-     "name": "Franz Wagner",
-     "back": 2
+     "id": 4066383,
+     "name": "Miles Bridges"
+    },
+    {
+     "id": 4066372,
+     "name": "Kevin Huerter"
     }
    ],
-   "me": 0.11,
-   "them": 0.1,
-   "po": 0.94,
-   "poThem": 0.039,
-   "win": 0.671,
+   "me": 0.12,
+   "them": 0.02,
+   "po": 0.865,
+   "poThem": 0.04,
+   "win": 0.662,
    "cats": [
     [
      "得分",
-     9
+     7
     ],
     [
      "籃板",
-     8
-    ],
-    [
-     "助攻",
-     8
-    ],
-    [
-     "命中率",
      5
     ],
     [
-     "三分",
-     -6
+     "命中率",
+     4
     ],
     [
      "抄截",
-     -10
+     -6
     ]
    ],
    "face": [
     [
-     37.82,
-     26.45
+     36.86,
+     26.42
     ],
     [
-     38.7
+     32.61,
+     24.1
+    ]
+   ]
+  },
+  {
+   "from": 13,
+   "team": "勇士總冠軍's Awesome Team",
+   "give": [
+    {
+     "id": 4251,
+     "name": "Paul George"
+    },
+    {
+     "id": 4712849,
+     "name": "Anthony Black"
+    }
+   ],
+   "get": [
+    {
+     "id": 4222252,
+     "name": "Isaiah Hartenstein"
+    },
+    {
+     "id": 4431736,
+     "name": "Toumani Camara"
+    }
+   ],
+   "me": 0.11,
+   "them": 0,
+   "po": 0.871,
+   "poThem": 0.009,
+   "win": 0.656,
+   "cats": [
+    [
+     "籃板",
+     16
+    ],
+    [
+     "命中率",
+     11
+    ],
+    [
+     "失誤",
+     10
+    ],
+    [
+     "抄截",
+     -6
+    ],
+    [
+     "得分",
+     -7
+    ],
+    [
+     "助攻",
+     -9
+    ]
+   ],
+   "face": [
+    [
+     39.07,
+     26.59
+    ],
+    [
+     34.75,
+     28.71
     ]
    ]
   }
@@ -205,35 +196,31 @@
  "picks": [
   {
    "get": {
-    "id": 5203685,
-    "name": "Khaman Maluach"
+    "id": 4870562,
+    "name": "Dominick Barlow"
    },
    "give": {
-    "id": 4433137,
-    "name": "Ziaire Williams"
+    "id": 3146557,
+    "name": "Jock Landale"
    },
-   "wv": false,
-   "me": 0.1,
+   "wv": true,
+   "me": 0.11,
    "cats": [
     [
-     "籃板",
-     12
+     "命中率",
+     7
     ],
     [
      "阻攻",
-     8
+     7
     ],
     [
-     "命中率",
+     "籃板",
      4
     ],
     [
-     "失誤",
-     -4
-    ],
-    [
      "三分",
-     -6
+     -5
     ]
    ]
   }
@@ -242,18 +229,13 @@
   "wk": 10,
   "opp": 5,
   "lim": 6,
-  "win": 0.677,
-  "to": 0.76,
+  "win": 0.344,
+  "to": 0.456,
   "give": {
    "id": 3146557,
    "name": "Jock Landale"
   },
   "days": [
-   {
-    "p": 72,
-    "d": "12/30",
-    "w": "三"
-   },
    {
     "p": 73,
     "d": "12/31",
@@ -277,64 +259,71 @@
   ],
   "steps": [
    {
-    "at": 0,
-    "games": 3,
+    "at": 1,
+    "games": 2,
     "wv": false,
     "id": 4277919,
     "name": "Mo Bamba",
-    "skip": 0.677,
+    "skip": 0.344,
     "alt": [
      {
-      "games": 3,
+      "games": 1,
+      "wv": true,
+      "id": 4870562,
+      "name": "Dominick Barlow",
+      "win": 0.353
+     },
+     {
+      "games": 1,
       "wv": false,
-      "id": 5203685,
-      "name": "Khaman Maluach",
-      "win": 0.745
+      "id": 4432170,
+      "name": "Isaiah Jackson",
+      "win": 0.349
      }
     ]
    },
    {
-    "at": 4,
+    "at": 3,
     "games": 1,
     "wv": false,
-    "id": 5214640,
-    "name": "Kasparas Jakucionis",
-    "skip": 0.717,
+    "id": 4701233,
+    "name": "Craig Porter Jr",
+    "skip": 0.396,
     "alt": [
-     {
-      "games": 1,
-      "wv": false,
-      "id": 4701233,
-      "name": "Craig Porter Jr",
-      "win": 0.76
-     },
-     {
-      "games": 1,
-      "wv": false,
-      "id": 5211176,
-      "name": "Tidjane Salaun",
-      "win": 0.76
-     },
      {
       "games": 1,
       "wv": true,
       "id": 4277848,
       "name": "Marvin Bagley III",
-      "win": 0.76
-     },
-     {
-      "games": 1,
-      "wv": false,
-      "id": 4781746,
-      "name": "Javon Small",
-      "win": 0.76
+      "win": 0.456
      },
      {
       "games": 1,
       "wv": false,
       "id": 5060701,
       "name": "Christian Anderson",
-      "win": 0.76
+      "win": 0.456
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4781746,
+      "name": "Javon Small",
+      "win": 0.456
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 5211176,
+      "name": "Tidjane Salaun",
+      "win": 0.456
+     },
+     {
+      "games": 1,
+      "wv": false,
+      "id": 4684806,
+      "name": "Taylor Hendricks",
+      "win": 0.456
      }
     ]
    }
@@ -342,23 +331,19 @@
   "cats": [
    [
     "阻攻",
-    15
+    16
    ],
    [
     "籃板",
-    12
+    14
    ],
    [
     "命中率",
-    7
-   ],
-   [
-    "三分",
-    -5
+    5
    ]
   ]
  },
- "data": "2026-12-29T10:43:34.615Z",
+ "data": "2026-12-30T10:43:55.990Z",
  "why": [
   {
    "d": "2026-12-23",
@@ -958,6 +943,106 @@
     {
      "k": "rest",
      "v": 0.159
+    }
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "po": 0.816,
+   "from": "2026-12-29",
+   "d0": 0.882,
+   "items": [
+    {
+     "v": -0.057,
+     "k": "week",
+     "t": 7,
+     "x": [
+      5.1,
+      4.1
+     ]
+    },
+    {
+     "v": -0.028,
+     "k": "lvl",
+     "t": 7,
+     "id": 4712849,
+     "n": "Anthony Black",
+     "x": 8
+    },
+    {
+     "v": 0.026,
+     "k": "lvl",
+     "t": 7,
+     "id": 4278073,
+     "n": "Shai Gilgeous-Alexander",
+     "x": 7
+    },
+    {
+     "v": 0.012,
+     "k": "lvl",
+     "t": 7,
+     "id": 6606,
+     "n": "Damian Lillard",
+     "x": 1
+    },
+    {
+     "v": -0.011,
+     "k": "lvl",
+     "t": 7,
+     "id": 4397688,
+     "n": "Trey Murphy III",
+     "x": 7
+    },
+    {
+     "v": 0.011,
+     "k": "lvl",
+     "t": 7,
+     "id": 4251,
+     "n": "Paul George",
+     "x": 5
+    },
+    {
+     "v": -0.009,
+     "k": "lvl",
+     "t": 7,
+     "id": 4600663,
+     "n": "Zach Edey",
+     "x": 8
+    },
+    {
+     "v": 0.008,
+     "k": "lvlT",
+     "t": 12
+    },
+    {
+     "v": -0.005,
+     "k": "lvlT",
+     "t": 17
+    },
+    {
+     "v": -0.005,
+     "k": "lvl",
+     "t": 7,
+     "id": 4433137,
+     "n": "Ziaire Williams",
+     "x": 8
+    },
+    {
+     "v": 0.004,
+     "k": "lvlT",
+     "t": 14
+    },
+    {
+     "v": -0.004,
+     "k": "lvl",
+     "t": 7,
+     "id": 3912848,
+     "n": "Dean Wade",
+     "x": 6
+    },
+    {
+     "k": "rest",
+     "v": -0.007
     }
    ]
   }
