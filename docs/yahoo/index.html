@@ -1611,6 +1611,7 @@ async function load(teamPick) {
     get(`${LEAGUE}?${qs({ view: ["mSettings", "mTeam", "mRoster", "mMatchupScore"] })}`),
     get(`${BASE}?view=proTeamSchedules_wl`),
   ]);
+  thSaveMine(lg.teams || []);
 
   const abbrev = {}, teamGames = {};
   for (const t of sched.settings.proTeams) {
@@ -2702,6 +2703,19 @@ function mvApply(sec) { // 聯盟動態：依篩選和「看更多」顯示/隱�
 }
 // ---------- 交易歷史：整季所有交易提案（成交、被拒絕、沒成交）。66 天一天一天讀，所以按了才讀 ----------
 let TH = { state: "idle", list: null, filter: "all", err: "" };
+// 自己提出或收到的提案：ESPN 在對方拒絕後就不再公開內容，所以等待回覆時先記在這台裝置（只記自己這隊的，別隊之間的不記），之後用提案編號對回來
+function thSaveMine(teams) {
+  try {
+    const me = AUTHED && AUTHED.role === "team" ? Number(AUTHED.id) : 1, tx = {}; // 管理員是 Podcast P
+    for (const t of teams) for (const e of (t.roster && t.roster.entries) || []) for (const id of e.pendingTransactionIds || []) (tx[id] = tx[id] || []).push({ playerId: e.playerId, fromTeamId: t.id });
+    const all = JSON.parse(store("myOffers") || "{}"); let n = 0;
+    for (const [id, l] of Object.entries(tx)) {
+      const tm = [...new Set(l.map((i) => i.fromTeamId))]; if (all[id] || tm.length !== 2 || !tm.includes(me)) continue;
+      all[id] = l.map((i) => ({ ...i, toTeamId: tm.find((x) => x !== i.fromTeamId) })); n++;
+    }
+    if (n) store("myOffers", JSON.stringify(all));
+  } catch (e) { /* 記不了不影響網站 */ }
+}
 const thStamp = (ms) => { const f = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(ms)), g = (t) => f.find((x) => x.type === t).value; return `${g("month")}/${g("day")} ${g("hour")}:${g("minute")}`; };
 async function thLoad() {
   const D = CUR; if (!D || TH.state === "loading") return;
@@ -2715,15 +2729,19 @@ async function thLoad() {
     const all = [...seen.values()], props = all.filter((t) => t.type === "TRADE_PROPOSAL" && (t.items || []).length).sort((a, b) => a.proposedDate - b.proposedDate), used = new Set();
     // 成交的交易：ESPN 的「接受」紀錄沒有球員明細，用各隊現在陣容裡「用交易取得」的時間對（差 2 分鐘內）；對不到才找前面最近的提案
     let acq = []; try { const rs = await get(`${LEAGUE}?${qs({ view: "mRoster", scoringPeriodId: D.period })}`); acq = (rs.teams || []).flatMap((tm) => tm.roster.entries.filter((e) => e.acquisitionType === "TRADE").map((e) => ({ teamId: tm.id, playerId: e.playerId, at: e.acquisitionDate }))); } catch (e) { acq = []; }
-    const out = [], near = (t, hrs, who) => props.filter((q) => !used.has(q.id) && q.teamId !== who && q.proposedDate <= t.proposedDate && t.proposedDate - q.proposedDate <= hrs * 3600000 && q.items.some((i) => i.toTeamId === who || i.fromTeamId === who)).sort((a, b) => b.proposedDate - a.proposedDate)[0];
+    const out = [];
+    // 只認提案編號完全一樣的：以前用「前幾天最近的提案」猜，抓到的其實是別筆已撤回的，內容會張冠李戴
+    let mineTx = {}; try { mineTx = JSON.parse(store("myOffers") || "{}"); } catch (e) { mineTx = {}; }
+    const same = (t) => { const k = t.relatedTransactionId; if (!k) return null; const q = props.find((x) => x.id === k || x.relatedTransactionId === k); if (q) return q;
+      const l = mineTx[k]; return l ? { id: k, teamId: l.map((i) => i.fromTeamId).find((x) => x !== t.teamId), items: l } : null; };
     for (const t of all.filter((x) => x.type === "TRADE_ACCEPT" && x.status === "EXECUTED")) {
       const got = acq.filter((a) => Math.abs(a.at - t.proposedDate) <= 120000), teams = [...new Set(got.map((a) => a.teamId))];
       if (got.length && teams.length <= 2) { const other = teams.find((x) => x !== t.teamId) ?? teams[0], pair = [t.teamId, other];
         out.push({ at: t.proposedDate, st: "ok", from: other, to: t.teamId, items: got.map((a) => ({ fromTeamId: pair.find((x) => x !== a.teamId), toTeamId: a.teamId, playerId: a.playerId })) }); continue; }
-      const q = near(t, 48, t.teamId); if (q) used.add(q.id);
+      const q = same(t); if (q) used.add(q.id);
       out.push({ at: t.proposedDate, st: "ok", from: q ? q.teamId : null, to: t.teamId, items: q ? q.items : [] });
     }
-    for (const t of all.filter((x) => x.type === "TRADE_DECLINE")) { const q = near(t, 72, t.teamId); if (q) used.add(q.id); out.push({ at: t.proposedDate, st: "no", from: q ? q.teamId : null, to: t.teamId, items: q ? q.items : [] }); }
+    for (const t of all.filter((x) => x.type === "TRADE_DECLINE")) { const q = same(t); if (q) used.add(q.id); out.push({ at: t.proposedDate, st: "no", from: q ? q.teamId : null, to: t.teamId, items: q ? q.items : [] }); }
     for (const q of props) if (!used.has(q.id)) out.push({ at: q.proposedDate, st: "x", from: q.teamId, to: null, items: q.items });
     // 球員名字：現在有名單的直接用，其他的向 ESPN 補
     const ids = [...new Set(out.flatMap((e) => e.items.map((i) => i.playerId)))], nm = {};
@@ -2752,7 +2770,7 @@ function tradeHistCard(D) {
         const st = thStamp(e.at).split(" "), badge = e.st === "ok" ? '<em class="mvgd">成交</em>' : e.st === "no" ? '<em class="mvgd dr">被拒絕</em>' : '<em class="mvv">沒成交</em>';
         const why = e.st === "no" && e.to != null ? `${esc(team(e.to))} 拒絕` : e.st === "x" ? "撤回或被取代" : "";
         return `<div class="mvx trade${mineOf(e) ? " mine" : ""}"><span class="mvtm">${st[1] || ""}</span><div class="mvb"><div class="mvhd"><b class="tn">${st[0]}</b>${badge}${mineOf(e) ? '<em class="mvme">你</em>' : ""}${why ? `<span class="sub">${why}</span>` : ""}</div>`
-          + (e.items.length ? `<div class="thsides">${teams.map((id) => `<div><b class="thtn">${esc(team(id))}</b>${side(id)}</div>`).join("")}</div>` : `<div class="sub">${esc(team(e.from) || "？")} ⇄ ${esc(team(e.to) || "？")}（球員內容讀不到）</div>`) + `</div></div>`;
+          + (e.items.length ? `<div class="thsides">${teams.map((id) => `<div><b class="thtn">${esc(team(id))}</b>${side(id)}</div>`).join("")}</div>` : `<div class="sub">${e.st === "no" ? "換誰只有當事人看得到，ESPN 不公開" : "ESPN 沒有留下這筆的球員內容"}</div>`) + `</div></div>`;
       }).join("") || `<p class="sub">沒有符合的交易。</p>`);
   }
   return `<section class="card foldable" id="thCard"><h2>交易歷史 <small>整季所有提案・列各隊給出的人</small></h2>${body}</section>`;
