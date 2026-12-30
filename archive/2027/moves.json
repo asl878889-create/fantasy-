@@ -1,4 +1,4 @@
-{"through":71,"items":[
+{"through":72,"items":[
 {"id":"aa8b3273-a721-4891-8ddb-2180f58af641","p":1,"type":"WAIVER","st":"CANCELED","t":6,"at":1792434523156,"rel":"a3866017-e6ca-436b-ab21-b501bf8ffc3c","items":[["ADD",3138196,0,6],["DROP",4278049,6,0]]},
 {"id":"69bd3f64-c96c-4095-accd-bbab9c591035","p":1,"type":"WAIVER","st":"CANCELED","t":6,"at":1792441714583,"rel":"fa76fb84-ddef-4ff0-8cba-64c95cfe36c7","items":[["ADD",3138196,0,6]]},
 {"id":"5340a0a4-d0ed-43bd-9889-384f20f624f3","p":1,"type":"WAIVER","st":"EXECUTED","t":11,"at":1792481458563,"rel":"18452c28-71f2-4bc4-8e68-a4882864082f","items":[["ADD",4432165,0,11]]},
@@ -624,5 +624,10 @@
 {"id":"3447646e-3352-4651-98bf-6116173643eb","p":71,"type":"WAIVER","st":"EXECUTED","t":9,"at":1798535398681,"rel":"aa6b26ff-1f2f-412b-a20a-4e94d197ca1f","items":[["ADD",2530530,0,9],["DROP",4431767,9,0]]},
 {"id":"2f0cb74b-6a00-4825-af60-417424134b0f","p":71,"type":"WAIVER","st":"EXECUTED","t":9,"at":1798535398682,"rel":"2b0485ec-120d-4a7d-9666-762b017fa6dd","items":[["ADD",4397136,0,9],["DROP",4397077,9,0]]},
 {"id":"edbae0db-213d-4b97-90a2-db35946f30a1","p":71,"type":"WAIVER","st":"EXECUTED","t":8,"at":1798535398682,"rel":"421eb6ab-e736-4f9e-ad87-83fb25befb3a","items":[["ADD",4278562,0,8],["DROP",4591725,8,0]]},
-{"id":"f8eeaaae-2152-4a85-9d46-b307ca28ba57","p":71,"type":"WAIVER","st":"FAILED_INVALIDPLAYERSOURCE","t":9,"at":1798535398683,"rel":"0b318ee0-8a09-4e9f-a6c6-a219b2d9ed67","items":[["ADD",4278562,0,9],["DROP",4397077,9,0]]}
+{"id":"f8eeaaae-2152-4a85-9d46-b307ca28ba57","p":71,"type":"WAIVER","st":"FAILED_INVALIDPLAYERSOURCE","t":9,"at":1798535398683,"rel":"0b318ee0-8a09-4e9f-a6c6-a219b2d9ed67","items":[["ADD",4278562,0,9],["DROP",4397077,9,0]]},
+{"id":"dd1a8518-2041-4736-938c-b6ff561c6e4c","p":71,"type":"FREEAGENT","st":"EXECUTED","t":2,"at":1798556788198,"items":[["ADD",4711294,0,2],["DROP",3908845,2,0]]},
+{"id":"487ff8aa-9c5e-4800-9f64-8bb2cb656ea2","p":71,"type":"FREEAGENT","st":"EXECUTED","t":4,"at":1798569501523,"items":[["ADD",4397014,0,4],["DROP",3936099,4,0]]},
+{"id":"e6db3f64-2f22-4514-9db4-b09380bbc52d","p":72,"type":"WAIVER","st":"EXECUTED","t":9,"at":1798620881344,"rel":"8586e300-378c-408c-b4e6-aa0d5e013672","items":[["ADD",4431767,0,9],["DROP",2530530,9,0]]},
+{"id":"89e19208-e1c3-4308-a2c9-5336f245e108","p":72,"type":"WAIVER","st":"FAILED_PLAYERALREADYDROPPED","t":9,"at":1798620881346,"rel":"b0e19273-7245-4a8e-8d70-ac8da35380ec","items":[["ADD",4397077,0,9],["DROP",2530530,9,0]]},
+{"id":"44861898-a654-4312-98b5-30ff37089781","p":72,"type":"WAIVER","st":"EXECUTED","t":9,"at":1798620881347,"rel":"96a2fb6e-f0c5-4e29-a551-fea34a9186fc","items":[["ADD",4397077,0,9],["DROP",3135045,9,0]]}
 ]}
