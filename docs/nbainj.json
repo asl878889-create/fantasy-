@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-29T19:13:11.840Z",
- "file": "Injury-Report_2026-12-29_02_00PM.pdf",
- "report": "12/29/26 02:00 PM",
+ "updated": "2026-12-30T03:13:30.723Z",
+ "file": "Injury-Report_2026-12-29_10_00PM.pdf",
+ "report": "12/29/26 10:00 PM",
  "items": {
   "tobe awaka": [
    {
@@ -16,8 +16,8 @@
   "nic claxton": [
    {
     "n": "Nic Claxton",
-    "st": "Probable",
-    "why": "Left Midfoot Sprain",
+    "st": "Available",
+    "why": "-",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
     "tm": "Chicago Bulls"
@@ -26,8 +26,8 @@
   "zach collins": [
    {
     "n": "Zach Collins",
-    "st": "Questionable",
-    "why": "Illness",
+    "st": "Available",
+    "why": "-",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
     "tm": "Chicago Bulls"
@@ -66,7 +66,7 @@
   "rafael castro": [
    {
     "n": "Rafael Castro",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
@@ -96,7 +96,7 @@
   "corey kispert": [
    {
     "n": "Corey Kispert",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Personal Reasons",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
@@ -106,7 +106,7 @@
   "cj mccollum": [
    {
     "n": "CJ McCollum",
-    "st": "Probable",
+    "st": "Available",
     "why": "Left Calf Strain",
     "gd": "2026-12-29",
     "mu": "CHI@ATL",
@@ -156,7 +156,7 @@
   "darius garland": [
    {
     "n": "Darius Garland",
-    "st": "Doubtful",
+    "st": "Out",
     "why": "Left Ankle Sprain",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -166,7 +166,7 @@
   "isaiah jackson": [
    {
     "n": "Isaiah Jackson",
-    "st": "Probable",
+    "st": "Available",
     "why": "Illness",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -186,7 +186,7 @@
   "baba miller": [
    {
     "n": "Baba Miller",
-    "st": "Probable",
+    "st": "Available",
     "why": "Right Foot Inflammation / Soreness",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -236,7 +236,7 @@
   "pascal siakam": [
    {
     "n": "Pascal Siakam",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Personal Reasons",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -246,7 +246,7 @@
   "jarace walker": [
    {
     "n": "Jarace Walker",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Illness",
     "gd": "2026-12-29",
     "mu": "LAC@IND",
@@ -326,7 +326,7 @@
   "moussa diabate": [
    {
     "n": "Moussa Diabate",
-    "st": "Probable",
+    "st": "Available",
     "why": "Concussion-like symptoms",
     "gd": "2026-12-29",
     "mu": "ORL@CHA",
@@ -346,7 +346,7 @@
   "naz reid": [
    {
     "n": "Naz Reid",
-    "st": "Probable",
+    "st": "Available",
     "why": "Right Patellar Tendinopathy",
     "gd": "2026-12-29",
     "mu": "ORL@CHA",
@@ -553,6 +553,16 @@
     "tm": "Oklahoma City Thunder"
    }
   ],
+  "maliq brown": [
+   {
+    "n": "Maliq Brown",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-29",
+    "mu": "SAS@MEM",
+    "tm": "San Antonio Spurs"
+   }
+  ],
   "de aaron fox": [
    {
     "n": "De'Aaron Fox",
@@ -573,11 +583,21 @@
     "tm": "San Antonio Spurs"
    }
   ],
+  "david jones garcia": [
+   {
+    "n": "David Jones Garcia",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-29",
+    "mu": "SAS@MEM",
+    "tm": "San Antonio Spurs"
+   }
+  ],
   "jordan mclaughlin": [
    {
     "n": "Jordan McLaughlin",
-    "st": "Questionable",
-    "why": "Illness",
+    "st": "Available",
+    "why": "-",
     "gd": "2026-12-29",
     "mu": "SAS@MEM",
     "tm": "San Antonio Spurs"
@@ -596,8 +616,8 @@
   "victor wembanyama": [
    {
     "n": "Victor Wembanyama",
-    "st": "Questionable",
-    "why": "Left Ankle Sprain",
+    "st": "Available",
+    "why": "-",
     "gd": "2026-12-29",
     "mu": "SAS@MEM",
     "tm": "San Antonio Spurs"
@@ -633,10 +653,20 @@
     "tm": "Memphis Grizzlies"
    }
   ],
+  "jahmai mashack": [
+   {
+    "n": "Jahmai Mashack",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-29",
+    "mu": "SAS@MEM",
+    "tm": "Memphis Grizzlies"
+   }
+  ],
   "kris murray": [
    {
     "n": "Kris Murray",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Low Back Soreness",
     "gd": "2026-12-29",
     "mu": "SAS@MEM",
@@ -703,11 +733,31 @@
     "tm": "Brooklyn Nets"
    }
   ],
+  "branden carlson": [
+   {
+    "n": "Branden Carlson",
+    "st": "Available",
+    "why": "G League - On Assignment",
+    "gd": "2026-12-29",
+    "mu": "BKN@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
   "donovan clingan": [
    {
     "n": "Donovan Clingan",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Ankle Sprain",
+    "gd": "2026-12-29",
+    "mu": "BKN@POR",
+    "tm": "Portland Trail Blazers"
+   }
+  ],
+  "jayson kent": [
+   {
+    "n": "Jayson Kent",
+    "st": "Out",
+    "why": "G League - Two-Way",
     "gd": "2026-12-29",
     "mu": "BKN@POR",
     "tm": "Portland Trail Blazers"
@@ -726,7 +776,7 @@
   "damian lillard": [
    {
     "n": "Damian Lillard",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Calf Injury Management",
     "gd": "2026-12-29",
     "mu": "BKN@POR",
@@ -746,7 +796,7 @@
   "john tonje": [
    {
     "n": "John Tonje",
-    "st": "Questionable",
+    "st": "Out",
     "why": "G League - Two-Way",
     "gd": "2026-12-29",
     "mu": "BKN@POR",
@@ -756,7 +806,7 @@
   "hansen yang": [
    {
     "n": "Hansen Yang",
-    "st": "Questionable",
+    "st": "Available",
     "why": "G League - On Assignment",
     "gd": "2026-12-29",
     "mu": "BKN@POR",
@@ -776,7 +826,7 @@
   "jaylen brown": [
    {
     "n": "Jaylen Brown",
-    "st": "Questionable",
+    "st": "Out",
     "why": "Left Hamstring Injury Management",
     "gd": "2026-12-29",
     "mu": "PHI@SAC",
@@ -786,7 +836,7 @@
   "joel embiid": [
    {
     "n": "Joel Embiid",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Sprain/Bone Bruise Injury Management",
     "gd": "2026-12-29",
     "mu": "PHI@SAC",
@@ -806,8 +856,8 @@
   "lebron james": [
    {
     "n": "LeBron James",
-    "st": "Questionable",
-    "why": "Low Back/Sciatica",
+    "st": "Available",
+    "why": "Low Back/Sciatica Management",
     "gd": "2026-12-29",
     "mu": "PHI@SAC",
     "tm": "Philadelphia 76ers"
@@ -873,6 +923,16 @@
     "tm": "Houston Rockets"
    }
   ],
+  "tari eason": [
+   {
+    "n": "Tari Eason",
+    "st": "Out",
+    "why": "Left IT Band Tightness",
+    "gd": "2026-12-29",
+    "mu": "HOU@LAL",
+    "tm": "Houston Rockets"
+   }
+  ],
   "julian phillips": [
    {
     "n": "Julian Phillips",
@@ -906,7 +966,7 @@
   "luka doncic": [
    {
     "n": "Luka Doncic",
-    "st": "Questionable",
+    "st": "Available",
     "why": "Right Quadriceps Contusion",
     "gd": "2026-12-29",
     "mu": "HOU@LAL",
@@ -931,6 +991,426 @@
     "gd": "2026-12-29",
     "mu": "HOU@LAL",
     "tm": "Los Angeles Lakers"
+   }
+  ],
+  "saddiq bey": [
+   {
+    "n": "Saddiq Bey",
+    "st": "Questionable",
+    "why": "Illness",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "New Orleans Pelicans"
+   }
+  ],
+  "malik dia": [
+   {
+    "n": "Malik Dia",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "New Orleans Pelicans"
+   }
+  ],
+  "aj johnson": [
+   {
+    "n": "AJ Johnson",
+    "st": "Out",
+    "why": "G League - On Assignment",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "New Orleans Pelicans"
+   }
+  ],
+  "jaron pierre": [
+   {
+    "n": "Jaron Pierre Jr.",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "New Orleans Pelicans"
+   }
+  ],
+  "julian reese": [
+   {
+    "n": "Julian Reese",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "New Orleans Pelicans"
+   }
+  ],
+  "john collins": [
+   {
+    "n": "John Collins",
+    "st": "Out",
+    "why": "Left Ankle Sprain",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "cade cunningham": [
+   {
+    "n": "Cade Cunningham",
+    "st": "Out",
+    "why": "Right Knee Tendinopathy",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "jalen duren": [
+   {
+    "n": "Jalen Duren",
+    "st": "Questionable",
+    "why": "Right Hamstring Injury Management",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "ugonna onyenso": [
+   {
+    "n": "Ugonna Onyenso",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "taurean prince": [
+   {
+    "n": "Taurean Prince",
+    "st": "Out",
+    "why": "Right Knee Arthroscopy",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "tolu smith": [
+   {
+    "n": "Tolu Smith",
+    "st": "Questionable",
+    "why": "Right Knee Sprain",
+    "gd": "2026-12-30",
+    "mu": "NOP@DET",
+    "tm": "Detroit Pistons"
+   }
+  ],
+  "justin champagnie": [
+   {
+    "n": "Justin Champagnie",
+    "st": "Out",
+    "why": "Right Foot Surgery",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "anthony davis": [
+   {
+    "n": "Anthony Davis",
+    "st": "Out",
+    "why": "Not With Team",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "kyshawn george": [
+   {
+    "n": "Kyshawn George",
+    "st": "Questionable",
+    "why": "Right Groin Soreness",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "will riley": [
+   {
+    "n": "Will Riley",
+    "st": "Questionable",
+    "why": "Migraine",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "tristan vukcevic": [
+   {
+    "n": "Tristan Vukcevic",
+    "st": "Out",
+    "why": "Left Hip Impingement",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "jamir watkins": [
+   {
+    "n": "Jamir Watkins",
+    "st": "Out",
+    "why": "Left ACL Repair /",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Washington Wizards"
+   }
+  ],
+  "scottie barnes": [
+   {
+    "n": "Scottie Barnes",
+    "st": "Out",
+    "why": "Right Knee Strain",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
+  "nate bittle": [
+   {
+    "n": "Nate Bittle",
+    "st": "Questionable",
+    "why": "Right Shin / Tibia Inflammation",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
+  "trayce jackson davis": [
+   {
+    "n": "Trayce Jackson-Davis",
+    "st": "Out",
+    "why": "Left Ankle Sprain",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
+  "kawhi leonard": [
+   {
+    "n": "Kawhi Leonard",
+    "st": "Out",
+    "why": "Left Knee Surgery",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
+  "immanuel quickley": [
+   {
+    "n": "Immanuel Quickley",
+    "st": "Questionable",
+    "why": "Right Finger Sprain",
+    "gd": "2026-12-30",
+    "mu": "WAS@TOR",
+    "tm": "Toronto Raptors"
+   }
+  ],
+  "devin carter": [
+   {
+    "n": "Devin Carter",
+    "st": "Questionable",
+    "why": "Right Wrist Sprain",
+    "gd": "2026-12-30",
+    "mu": "BOS@CHI",
+    "tm": "Boston Celtics"
+   }
+  ],
+  "mohamed diawara": [
+   {
+    "n": "Mohamed Diawara",
+    "st": "Out",
+    "why": "Left Calf Strain",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "New York Knicks"
+   }
+  ],
+  "miles mcbride": [
+   {
+    "n": "Miles McBride",
+    "st": "Out",
+    "why": "Left Athletic Pubalgia",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "New York Knicks"
+   }
+  ],
+  "landry shamet": [
+   {
+    "n": "Landry Shamet",
+    "st": "Probable",
+    "why": "Right Calf Strain",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "New York Knicks"
+   }
+  ],
+  "jonas aidoo": [
+   {
+    "n": "Jonas Aidoo",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "josh green": [
+   {
+    "n": "Josh Green",
+    "st": "Out",
+    "why": "Right Ankle Sprain",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "chucky hepburn": [
+   {
+    "n": "Chucky Hepburn",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "harrison ingram": [
+   {
+    "n": "Harrison Ingram",
+    "st": "Out",
+    "why": "G League - Two-Way",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "jusuf nurkic": [
+   {
+    "n": "Jusuf Nurkic",
+    "st": "Out",
+    "why": "Right Foot / Heel Injury Management",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "darryn peterson": [
+   {
+    "n": "Darryn Peterson",
+    "st": "Out",
+    "why": "Right Adductor Strain",
+    "gd": "2026-12-30",
+    "mu": "NYK@UTA",
+    "tm": "Utah Jazz"
+   }
+  ],
+  "dillon brooks": [
+   {
+    "n": "Dillon Brooks",
+    "st": "Out",
+    "why": "Left Knee Tendon Strain",
+    "gd": "2026-12-30",
+    "mu": "PHI@PHX",
+    "tm": "Phoenix Suns"
+   }
+  ],
+  "koa peat": [
+   {
+    "n": "Koa Peat",
+    "st": "Out",
+    "why": "Left Ankle Boney Edema",
+    "gd": "2026-12-30",
+    "mu": "PHI@PHX",
+    "tm": "Phoenix Suns"
+   }
+  ],
+  "mark williams": [
+   {
+    "n": "Mark Williams",
+    "st": "Out",
+    "why": "Left Shoulder Surgery",
+    "gd": "2026-12-30",
+    "mu": "PHI@PHX",
+    "tm": "Phoenix Suns"
+   }
+  ],
+  "jimmy butler": [
+   {
+    "n": "Jimmy Butler III",
+    "st": "Out",
+    "why": "Right ACL Repair / Surgery",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "stephen curry": [
+   {
+    "n": "Stephen Curry",
+    "st": "Out",
+    "why": "Right Knee Contusion / Bone Bruise",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "draymond green": [
+   {
+    "n": "Draymond Green",
+    "st": "Out",
+    "why": "Not With Team",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "de anthony melton": [
+   {
+    "n": "De'Anthony Melton",
+    "st": "Out",
+    "why": "Left Knee Injury Management",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "moses moody": [
+   {
+    "n": "Moses Moody",
+    "st": "Out",
+    "why": "Not With Team",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "kristaps porzingis": [
+   {
+    "n": "Kristaps Porzingis",
+    "st": "Out",
+    "why": "Not With Team",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
+   }
+  ],
+  "will richard": [
+   {
+    "n": "Will Richard",
+    "st": "Questionable",
+    "why": "Left Low Back Soreness",
+    "gd": "2026-12-30",
+    "mu": "HOU@GSW",
+    "tm": "Golden State Warriors"
    }
   ]
  }
