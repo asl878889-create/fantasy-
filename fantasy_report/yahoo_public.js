@@ -109,6 +109,7 @@ function dumpMatch(h) {
 }
 
 (async () => {
+  await require("./fetch_offers").main().catch((e) => console.log("交易提案沒記到：" + e.message)); // 借這個排程記等待中的 ESPN 交易提案，失敗不影響 Yahoo
   const L = parseSettings(await page(`/nba/${LID}/settings`));
   const home = await page(`/nba/${LID}`);
   const wk = Number((txt(home).match(/Week\s+(\d+)\s+Matchups/) || txt(home).match(/Week\s+(\d+)/) || [])[1]); if (!wk) fail("聯盟首頁找不到現在第幾週");
