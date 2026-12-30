@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T13:11:07.562Z",
+ "updated": "2026-12-30T01:10:59.857Z",
  "items": {
   "1966": {
    "n": "LeBron James",
@@ -8,19 +8,12 @@
    "story": "James sat out Sunday's win over the Clippers due to his lingering back injury management. He's now questionable to suit up Tuesday, which is the first leg of a back-to-back set on the road for the 76ers. If he's ultimately ruled out again, Dean Wade and Jabari Walker could earn additional minutes.",
    "zh": "背部傷勢管理，週二對國王出賽成疑（週日已缺陣，週二是背靠背第一場）"
   },
-  "3213": {
-   "n": "Al Horford",
-   "when": "2026-12-28T04:38Z",
-   "head": "Horford will not play in Monday's game against the Suns for rest purposes, Nick Friedell of The Athletic reports.",
-   "story": "Horford, unsurprisingly, will not play in the second half of the team's back-to-back set Monday. Charles Bassey figures to see an expanded role with Horford out.",
-   "zh": "輪休（背靠背第二戰），週一對太陽確定缺陣"
-  },
   "3975": {
    "n": "Stephen Curry",
-   "when": "2026-12-29T00:40Z",
-   "head": "The Warriors announced Monday that Curry has been diagnosed with a right knee bone bruise and is considered day-to-day.",
-   "story": "Curry sustained the injury during Sunday's win against Minnesota, and the positive news is that there's no structural damage. His next chance to suit up will come against the Rockets on Wednesday. Brandon Williams and Will Richard are the top candidates to earn additional opportunities with Curry on the shelf.",
-   "zh": "右膝骨挫傷，沒有結構性損傷，列為每日觀察，最快週三對火箭回來"
+   "when": "2026-12-30T00:36Z",
+   "head": "Curry (knee) has been ruled out for Wednesday's game against Houston.",
+   "story": "Curry will miss a second consecutive contest due to a right knee bone bruise but is still considered day-to-day moving forward. With De'Anthony Melton (knee) also sidelined, Brandon Williams and LJ Cryer are candidates for increased burn, especially if Will Richard (back) is downgraded from questionable to out.",
+   "zh": "右膝骨挫傷，週三對火箭確定缺陣（連續第2場），列為每日觀察"
   },
   "6430": {
    "n": "Jimmy Butler III",
@@ -50,26 +43,19 @@
    "story": "Beal is dealing with knee inflammation that will keep him sidelined for Opening Night. While it's unclear how long the Clippers will be without the veteran guard, Darius Garland, Keaton Wagler and Kris Dunn should dominate the backcourt minutes in his absence. Beal's 2025-26 campaign was cut short by a hip injury after he averaged 8.2 points and 1.7 assists in 20.6 minutes across just six regular-season appearances.",
    "zh": "膝蓋發炎，無法趕上開季，何時回來未定。"
   },
+  "6583": {
+   "n": "Anthony Davis",
+   "when": "2026-12-29T23:25Z",
+   "head": "Davis (trade pending) will not play in Wednesday's game against the Rockets, Anthony Slater of ESPN.com reports.",
+   "story": "Slater also notes that the earliest Davis will make his Warriors' debut would be Saturday at home versus Brooklyn, as Washington and Golden State are still working on finalizing the blockbuster deal that was reported Tuesday.",
+   "zh": "交易到勇士的手續還沒完成，週三對火箭確定不打；最快週六對籃網首度為勇士出賽"
+  },
   "6589": {
    "n": "Draymond Green",
-   "when": "2026-12-28T04:58Z",
-   "head": "Green will not play in Monday's game against the Suns, Danny Emerman of SFStandard.com reports.",
-   "story": "Green, unsurprisingly, will not play in the second half of the team's back-to-back set Monday. Charles Bassey figures to see a sizable role, especially with Al Horford (rest) also out.",
-   "zh": "背靠背第二戰，週一對太陽確定缺陣"
-  },
-  "6606": {
-   "n": "Damian Lillard",
-   "when": "2026-12-29T01:24Z",
-   "head": "Lillard (calf) is questionable to play in Tuesday's game against the Nets.",
-   "story": "Lillard hasn't played since Nov. 25 due to right calf soreness and injury management. However, an upgrade to questionable for the first time in his recovery process is a positive development for the 36-year-old guard. If he is unable to play, his next chance to do so will come against the Celtics on Saturday. Scoot Henderson and Gary Trent should continue to earn additional minutes in Lillard's stead.",
-   "zh": "右小腿痠痛，11/25 後未出賽，週二對籃網出賽成疑；若缺陣，最快週六對塞爾提克回歸"
-  },
-  "2490149": {
-   "n": "CJ McCollum",
-   "when": "2026-12-28T22:17Z",
-   "head": "McCollum (calf) is listed as questionable for Tuesday's game against the Bulls.",
-   "story": "McCollum hasn't played since Nov. 15 due to a left calf strain, but an upgrade to questionable from a doubtful designation is a positive sign for the 35-year-old veteran. If he's unable to play, however, his next chance to return will come Thursday against the Bucks.",
-   "zh": "左小腿拉傷，週二對公牛出賽成疑；若沒打，最快週四對公鹿回來"
+   "when": "2026-12-29T18:30Z",
+   "head": "Green was traded to the Wizards on Tuesday as part of a deal that sends Anthony Davis to the Warriors, per Shams Charania of ESPN.",
+   "story": "The move seemingly ends Green's 15-year career with Golden State, but Bobby Krivitsky of Forbes.com notes the veteran forward could end up back with the Warriors perhaps via buyout. If Green sticks around with the rebuilding Wizards, however, he's likely to slot in as the team's starting power forward.",
+   "zh": "週二被交易到巫師（勇士換來 Anthony Davis），不是受傷；之後可能被買斷，留下的話可望先發大前鋒"
   },
   "2990962": {
    "n": "Taurean Prince",
@@ -87,17 +73,17 @@
   },
   "3102530": {
    "n": "Jusuf Nurkic",
-   "when": "2026-12-28T15:24Z",
-   "head": "Nurkic (foot) has been ruled out for Sunday's game against the Kings.",
-   "story": "Nurkic will miss a second straight outing due to a right foot injury, and the veteran center's next opportunity to play will come Wednesday against New York. With Nurkic on the inactive list, Jaxson Hayes figures to see a bump in minutes behind Jaren Jackson.",
-   "zh": "右腳傷勢，週日對國王確定缺陣（連續第2場），最快週三對尼克回歸"
+   "when": "2026-12-30T00:05Z",
+   "head": "Nurkic (foot) has been ruled out for Wednesday's game against the Knicks.",
+   "story": "Nurkic will miss a third straight game due to a right foot injury, and his next opportunity to play will come Friday against Boston. Jaxson Hayes will likely see increased playing time for as long as Nurkic is sidelined.",
+   "zh": "右腳傷勢，週三對尼克確定缺陣（連續第3場），最快週五對塞爾提克復出"
   },
   "3102531": {
    "n": "Kristaps Porzingis",
-   "when": "2026-11-06T21:26Z",
-   "head": "Porzingis announced on his social media that he's stepping away from basketball.",
-   "story": "Porzingis said he was looking forward to joining the Warriors, but his body didn't respond the way he wanted it too during his ramp-up process before the season. Additionally, he said he will work with the Warriors on a solution that \"makes sense.\" Porzingis is making this decision to prioritize his health and will hopefully turn a corner soon on that front.",
-   "zh": "在社群媒體宣布暫時離開籃球，賽季前的恢復過程身體反應不如預期，將和勇士討論解決方案。"
+   "when": "2026-12-29T18:50Z",
+   "head": "Porzingis (illness) was traded to the Wizards as part of Washington's deal with the Warriors centered around Anthony Davis, per Josh Robbins of The Athletic.",
+   "story": "It would be Porzingis' second stint with Washington, but he's highly unlikely to factor into the rebuilding team's future plans. Porzingis stepped away from basketball earlier this year to prioritize his health while treating an illness, and the veteran big man isn't expected to return to the game anytime soon.",
+   "zh": "因病暫離球場，週二被交易到巫師；短期內預計不會復出"
   },
   "3133628": {
    "n": "Myles Turner",
@@ -112,20 +98,6 @@
    "head": "Kuzma (right external oblique muscle strain) is out for Tuesday's game against the Thunder.",
    "story": "Kuzma is out for the third time in Milwaukee's past four contests. His next chance to play comes Thursday in Atlanta. The likes of Pete Nance, Ousmane Dieng and AJ Green should soak up more playing time for the Bucks on Tuesday.",
    "zh": "右腹外斜肌拉傷，週二對雷霆確定缺陣，最快週四對老鷹回來"
-  },
-  "3134916": {
-   "n": "Jordan McLaughlin",
-   "when": "2026-12-28T23:05Z",
-   "head": "McLaughlin (illness) is questionable for Tuesday's game against the Grizzlies.",
-   "story": "McLaughlin has missed two consecutive games due to an illness, and he's in jeopardy of extending that streak to three Tuesday. Ja'Kobi Gillespie could earn limited playing time off the bench if McLaughlin is ultimately ruled out again.",
-   "zh": "生病，已缺席兩場，週二對灰熊出賽成疑"
-  },
-  "3149673": {
-   "n": "Pascal Siakam",
-   "when": "2026-12-28T22:19Z",
-   "head": "Siakam (personal reasons) is questionable for Tuesday's game against the Clippers.",
-   "story": "The star forward has a chance to rejoin the Pacers in time for Tuesday's matchup. Siakam's return would significantly decrease Obi Toppin's streaming value in fantasy leagues.",
-   "zh": "個人因素，週二對快艇出賽成疑，有機會歸隊"
   },
   "3155526": {
    "n": "Dillon Brooks",
@@ -143,17 +115,31 @@
   },
   "3908845": {
    "n": "John Collins",
-   "when": "2026-12-28T15:26Z",
-   "head": "Collins (ankle) has been ruled out for Sunday's game against the Trail Blazers.",
-   "story": "Collins logged just one minute before leaving Saturday's win over Chicago with a sprained left ankle, and he's now set to miss his first game of the season. With Jalen Duren (hamstring) out and Tolu Smith (knee) listed as questionable, Detroit could be very thin in the frontcourt Sunday. Paul Reed figures to take on an expanded role for the shorthanded Pistons.",
-   "zh": "左腳踝扭傷，週六對公牛只打1分鐘就退場，週日對拓荒者確定缺陣，復出時間未定"
+   "when": "2026-12-29T18:12Z",
+   "head": "Pistons head coach J.B. Bickerstaff indicated Tuesday that Collins (ankle) will need more time before returning, Hunter Patterson of The Athletic reports.",
+   "story": "Collins appears unlikely to play Wednesday against New Orleans after suffering a left ankle sprain Saturday against Chicago. Paul Reed should continue seeing extended minutes, particularly if Jalen Duren (hamstring) remains sidelined.",
+   "zh": "左腳踝扭傷，教練說還需要更多時間，週三對鵜鶘可能不會打，復出時間未定"
+  },
+  "3914044": {
+   "n": "Landry Shamet",
+   "when": "2026-12-29T22:38Z",
+   "head": "Shamet (calf) is listed as probable for Wednesday's game against the Jazz.",
+   "story": "Shamet played 23 minutes during Sunday's win over Brooklyn, which marked his first game back since Dec. 16 due to the same right calf strain. If he's able to suit up, which wouldn't be surprising considering the probable designation, Shamet will siphon minutes away from Jordan Clarkson and Tyler Kolek off the bench.",
+   "zh": "右小腿拉傷，週日已復出打23分鐘，週三對爵士大概可以出賽"
+  },
+  "3917376": {
+   "n": "Jaylen Brown",
+   "when": "2026-12-29T21:04Z",
+   "head": "Brown (left hamstring) is out for Tuesday's game against Sacramento, per Kris Rhim of ESPN.com.",
+   "story": "With Brown sidelined again due to left hamstring injury management, Philadelphia will be without one of its key forwards Tuesday. His absence should keep more wing and forward minutes available for Dominick Barlow and Dean Wade.",
+   "zh": "左大腿後肌傷勢管理，週二對國王確定缺陣"
   },
   "3936099": {
    "n": "Derrick Jones Jr.",
-   "when": "2026-12-29T04:42Z",
-   "head": "Jones is questionable to return to Monday's game against the Timberwolves due to a right adductor strain, Brendan Vogt of TheDNVR.com reports.",
-   "story": "Jones exited Monday's game after just six minutes. If he isn't able to get back out there, more minutes will fall to Julian Strawther, Bryce Hopkins and Marvin Bagley.",
-   "zh": "右內收肌拉傷，週一對灰狼只打 6 分鐘就退場，能否回到場上成疑"
+   "when": "2026-12-29T15:42Z",
+   "head": "Jones (groin) exited Monday's 113-101 loss to Minnesota and did not return, finishing with three points (1-1 FG, 1-2 FT) and three rebounds in six minutes.",
+   "story": "Jones was deemed questionable to return due to a right adductor strain but never checked back in. If the veteran forward misses additional time, Julian Strawther and Bryce Hopkins would likely see increased minutes, especially if Rui Hachimura (illness) remains sidelined.",
+   "zh": "右內收肌（鼠蹊部）拉傷，週一對灰狼只打6分鐘就退場，之後能否出賽未定"
   },
   "3945274": {
    "n": "Luka Doncic",
@@ -168,13 +154,6 @@
    "head": "Isaac (knee) is out for Tuesday's game against Charlotte.",
    "story": "Orlando continues to hold out Isaac due to left knee injury management. The Magic have provided little reason to believe the oft-injured forward's season debut is at all imminent.",
    "zh": "左膝傷勢管理，週二對黃蜂確定缺陣，本季還沒出賽，復出時間未定"
-  },
-  "4065663": {
-   "n": "Josh Okogie",
-   "when": "2026-12-28T00:34Z",
-   "head": "Okogie will not return to Sunday's game against the Kings due to a back injury.",
-   "story": "Okogie has been ruled out for the remainder of Sunday's home tilt against Sacramento. He'll finish with five points, four rebounds and one assist across 10 minutes of action. Cam Thomas and Isaiah Collier could see an uptick in minutes off the bench in the meantime.",
-   "zh": "背部傷勢，週日對國王中途退場且不會回到場上，後續狀況待更新"
   },
   "4065733": {
    "n": "Ty Jerome",
@@ -192,10 +171,10 @@
   },
   "4066436": {
    "n": "De'Anthony Melton",
-   "when": "2026-12-28T04:40Z",
-   "head": "Head coach Steve Kerr stated postgame Sunday that Melton (knee) is out for Monday's game against the Suns, Nick Friedell of The Athletic reports.",
-   "story": "Melton will miss a seventh straight game due to left knee soreness. Will Richard and Brandon Williams figure to see expanded roles, especially with Stephen Curry (knee) also out.",
-   "zh": "左膝痠痛，週一對太陽確定缺陣（連續第7場），歸期未定"
+   "when": "2026-12-30T00:37Z",
+   "head": "Melton (knee) has been ruled out for Wednesday's game against the Rockets.",
+   "story": "Melton will miss his ninth consecutive game due to left knee injury management, and his next chance to suit up will arrive Saturday versus Brooklyn. Will Richard and Brandon Williams should continue earning extra minutes, especially with Stephen Curry (knee) already ruled out.",
+   "zh": "左膝傷勢管理，週三對火箭確定缺陣（連續第9場），最快週六對籃網復出"
   },
   "4066648": {
    "n": "Rui Hachimura",
@@ -204,26 +183,12 @@
    "story": "This will be Hachimura's third straight game on the sidelines due to an illness, which should result in another start for Derrick Jones. Hachimura's next chance to play will come in a rematch with the Timberwolves on Thursday.",
    "zh": "生病，週一對灰狼確定缺陣（連續第三場），最快週四再戰灰狼時回歸"
   },
-  "4278067": {
-   "n": "Nic Claxton",
-   "when": "2026-12-28T20:13Z",
-   "head": "Claxton (left midfoot sprain) is questionable for Tuesday's game against the Hawks.",
-   "story": "With Jalen Smith (calf) already on the shelf, the Bulls could be especially thin at center Tuesday. If Claxton joins Smith in street clothes, Chicago could summon Zach Collins for a spot start.",
-   "zh": "左腳中足扭傷，週二對老鷹出賽成疑"
-  },
   "4278078": {
    "n": "P.J. Washington",
    "when": "2026-12-28T22:51Z",
    "head": "Washington (finger) will remain on the inactive list for Tuesday's game against the Heat.",
    "story": "This will be Washington's seventh straight game on the sidelines, and it's not a great sign that he continues to get ruled out a full day ahead of tipoff. Until the Mavs provide an update on Washington, he should be viewed as week-to-week.",
    "zh": "手指傷勢，週二對熱火確定缺陣，連續第七場，復出時間未定"
-  },
-  "4280151": {
-   "n": "Corey Kispert",
-   "when": "2026-12-28T22:20Z",
-   "head": "Kispert (personal) is listed as questionable for Tuesday's game against Chicago.",
-   "story": "Kispert missed Sunday's loss to the Spurs for personal reasons, and he may need another night off before he's ready to return. If he's ruled out again Tuesday, Kispert's next chance to play will come Thursday against the Bucks.",
-   "zh": "個人因素，週二對公牛出賽成疑；若沒打，最快週四對公鹿回來"
   },
   "4348700": {
    "n": "Goga Bitadze",
@@ -241,10 +206,10 @@
   },
   "4395651": {
    "n": "Coby White",
-   "when": "2026-12-28T22:18Z",
-   "head": "White (groin) won't play Tuesday against the Magic.",
-   "story": "This will be White's third consecutive game on the inactive list, and it's not a great sign that he continues to get ruled out 24 hours in advance of tipoff. For now, White should be considered questionable at best for Thursday's meeting with the Spurs. Dennis Schroder should continue to start in his absence, and there will be more minutes available for Christian Anderson.",
-   "zh": "鼠蹊部傷勢，週二對魔術確定缺陣，連續第三場；週四對馬刺也還不確定"
+   "when": "2026-12-29T19:29Z",
+   "head": "White (groin strain) will be re-evaluated in two weeks, per Nick Carboni of WCNC Charlotte.",
+   "story": "With White already sidelined by the groin issue, this update provides a firmer recovery checkpoint and suggests his absence will continue into January. His continued time away would keep Charlotte short a backcourt scorer and leave additional minutes available particularly for Dennis Schroder and Christian Anderson.",
+   "zh": "鼠蹊部拉傷，兩週後重新評估，預計缺陣到1月"
   },
   "4395723": {
    "n": "Keldon Johnson",
@@ -252,6 +217,13 @@
    "head": "Johnson will miss at least a few weeks due to a right hamstring strain, Shams Charania of ESPN reports.",
    "story": "Johnson sustained the hamstring injury in the final quarter of Tuesday's win over Memphis and is set to miss an extended period. The 2025-26 Sixth Man of the Year has averaged 8.3 points, 5.2 rebounds and 2.2 assists in 23.3 minutes per game this season, and his absence will leave more minutes for guys like Julian Champagnie, Jordan McLaughlin and Carter Bryant, especially if Dylan Harper (ankle) misses additional time.",
    "zh": "Johnson 右腿後肌拉傷，至少缺陣數週。"
+  },
+  "4395724": {
+   "n": "Immanuel Quickley",
+   "when": "2026-12-29T21:31Z",
+   "head": "Quickley (finger sprain) is questionable for Wednesday's game against the Wizards, per Blake Murphy of Sportsnet.ca.",
+   "story": "With the Raptors shorthanded already, an absence for Quickley would further test Toronto's backcourt depth and playmaking. He is coming off a 23-point, 10-assist performance Monday against the Pelicans, and Jamal Shead would likely draw the spot start at point guard Wednesday if Quickley cannot suit up.",
+   "zh": "手指扭傷，週三對巫師出賽成疑"
   },
   "4396818": {
    "n": "Jordan Miller",
@@ -262,17 +234,10 @@
   },
   "4396907": {
    "n": "Darius Garland",
-   "when": "2026-12-28T22:06Z",
-   "head": "Garland (ankle) is questionable for Tuesday's game against Indiana, per Tomer Azarly of ClutchPoints.com.",
-   "story": "With Garland having already missed multiple games due to his ankle issue, his status remains in the dark ahead of Tuesday's matchup. If the Clippers are without their starting point guard again, they would likely need to lean more heavily on rookie first-rounder Keaton Wagler.",
-   "zh": "腳踝傷勢，已缺席多場，週二對溜馬出賽成疑"
-  },
-  "4396971": {
-   "n": "Naz Reid",
-   "when": "2026-12-28T22:15Z",
-   "head": "Reid (right patellar tendinopathy) is probable for Tuesday's game against Orlando.",
-   "story": "After sitting out Sunday's loss to Miami, Reid appears on track to return to Charlotte's starting frontcourt Tuesday. A return would restore a key scoring and rebounding presence for the Hornets, who would almost certainly shift Grant Williams back to the bench if Reid is indeed given the green light to suit up.",
-   "zh": "右膝髕腱病變，週二對魔術大概可以出賽"
+   "when": "2026-12-29T22:50Z",
+   "head": "Garland (ankle) has been ruled out for Tuesday's game at Indiana.",
+   "story": "Garland will remain on the inactive list for a third consecutive contest due to a left ankle sprain, and his next opportunity to play will come Thursday at Cleveland. With the veteran floor general sidelined, Keaton Wagler and Jalen Pickett will likely see increased playing time.",
+   "zh": "左腳踝扭傷，週二對溜馬確定缺陣（連續第3場），最快週四對騎士復出"
   },
   "4396993": {
    "n": "Tyrese Haliburton",
@@ -280,6 +245,13 @@
    "head": "Haliburton (hamstring) will be re-evaluated in approximately three weeks, Tony East of Forbes.com reports.",
    "story": "Haliburton aggravated his left hamstring strain in Wednesday's win over the Warriors and is facing another extended absence after missing 19 of Indiana's past 23 games due to the injury. With the star floor general on the shelf, Andrew Nembhard should see increased playmaking duties, while Braden Smith and T.J. McConnell are candidates for increased playing time.",
    "zh": "左大腿後肌拉傷再度惡化（週三對勇士），約三週後再評估，將有一段長期缺陣。"
+  },
+  "4397136": {
+   "n": "Saddiq Bey",
+   "when": "2026-12-29T21:34Z",
+   "head": "Bey (illness) is questionable for Wednesday's game against the Pistons.",
+   "story": "Bey is at risk of sitting out Wednesday for the first time all year. Herbert Jones and Bryce McGowens would be needed to handle more playing time for the Pelicans if Bey is unable to suit up.",
+   "zh": "生病，週三對活塞出賽成疑（本季還沒缺陣過）"
   },
   "4397183": {
    "n": "Aaron Wiggins",
@@ -297,10 +269,10 @@
   },
   "4397882": {
    "n": "Tolu Smith",
-   "when": "2026-12-28T15:26Z",
-   "head": "Smith (knee) has been ruled out for Sunday's game against Portland.",
-   "story": "Smith will join Jalen Duren (hamstring) and John Collins (ankle) on the sidelines for Detroit, leaving Paul Reed and Ronald Holland to handle additional minutes in a decimated frontcourt. Smith's next chance to play will come Wednesday against the Pelicans.",
-   "zh": "左膝扭傷，週日對拓荒者確定缺陣，最快週三對鵜鶘回歸"
+   "when": "2026-12-29T20:50Z",
+   "head": "Smith (knee) is questionable for Wednesday's game against the Pelicans.",
+   "story": "Smith has a chance to return Wednesday from a right knee sprain. His streaming appeal in fantasy leagues is largely contingent upon the status of Jalen Duren (hamstring), who's also questionable to play.",
+   "zh": "右膝扭傷，週三對鵜鶘出賽成疑，有機會復出"
   },
   "4431684": {
    "n": "Trayce Jackson-Davis",
@@ -311,10 +283,10 @@
   },
   "4431823": {
    "n": "Miles McBride",
-   "when": "2026-12-26T21:36Z",
-   "head": "McBride (groin) has been ruled out for Sunday's game against Brooklyn.",
-   "story": "McBride's stretch of absences will reach eight games Sunday as he continues to battle a left groin injury. His next opportunity to return to action will come Wednesday against the Jazz, though he remains without a clear return timeline.",
-   "zh": "左鼠蹊部傷勢，週日對籃網確定缺陣（連續第8場），最快下週三對爵士回歸，但復出時間不明"
+   "when": "2026-12-29T22:34Z",
+   "head": "McBride (groin) is out for Wednesday's game against the Jazz.",
+   "story": "McBride can be deemed out indefinitely due to a lingering left groin injury. The guard hasn't appeared since Dec. 10 in Charlotte, and it's unknown if he's traveling with the Knicks on their West Coast road trip.",
+   "zh": "左鼠蹊部傷勢，週三對爵士確定缺陣；12/10後就沒出賽，復出時間未定"
   },
   "4432166": {
    "n": "Cade Cunningham",
@@ -323,23 +295,16 @@
    "story": "Cunningham hasn't played since Nov. 22 due to right knee tendinopathy. He'll miss at least the next couple of weeks while he continues the recovery process, and Detroit will provide another update in two weeks. Daniss Jenkins and Ausar Thompson will keep operating as the primary playmakers until Cunningham returns to game action.",
    "zh": "右膝肌腱病變，已恢復場上籃球訓練，兩週後再更新，至少還要缺陣兩週"
   },
-  "4432170": {
-   "n": "Isaiah Jackson",
-   "when": "2026-12-28T22:09Z",
-   "head": "Jackson (illness) is listed as questionable for Tuesday's game against the Pacers, per Tomer Azarly of ClutchPoints.com.",
-   "story": "Jackson has missed the Clippers' last four games due to an illness, though his questionable tag suggests he has a chance to return Tuesday. If he remains sidelined, Los Angeles would likely continue relying on Yanic Konan Niederhauser for frontcourt depth behind starter Brook Lopez.",
-   "zh": "生病，已缺席四場，週二對溜馬出賽成疑"
-  },
   "4432171": {
    "n": "Moses Moody",
-   "when": "2026-12-11T01:09Z",
-   "head": "Moody (knee) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks.",
-   "story": "Moody's practice participation Wednesday marked his first such outing since he suffered a torn left patellar tendon on Mar. 23, 2026. It's certainly a positive step in his recovery process, although the Warriors confirmed there is still no timetable for Moody's return to game action. The team will provide another update on his progress and status again in January.",
-   "zh": "左膝髕骨肌腱撕裂，週三參與部分練習，未來幾週逐步增加訓練量；勇士1月再更新，復出時間未定"
+   "when": "2026-12-29T18:35Z",
+   "head": "Moody was traded by the Warriors to Washington as part of the deal for Anthony Davis, per Brett Siegel of ClutchPoints.com.",
+   "story": "With Moody still working back from a torn left patellar tendon, his timeline for his season debut still remains uncertain. His fantasy outlook will depend on how quickly he is cleared for game action and where he fits once healthy, but Moody figures initially to compete with the likes of Will Riley, Bilal Coulibaly and Tre Johnson for playing time on the wing.",
+   "zh": "左膝髕骨肌腱撕裂復健中，本季還沒出賽，復出時間未定；週二被交易到巫師"
   },
   "4432247": {
    "n": "Jaylen Clark",
-   "when": "2026-12-28T20:11Z",
+   "when": "2026-12-29T15:28Z",
    "head": "Clark (hamstring) has been ruled out for Monday's game at Denver.",
    "story": "Clark will miss a second consecutive contest due to a right hamstring strain, and his next chance to play will come Thursday versus the Nuggets. The Timberwolves will be shorthanded on the wings Monday, so Cody Williams and Zyon Pullin could see increased burn.",
    "zh": "右腿後肌拉傷，週一對金塊確定缺陣，最快週四對金塊回來"
@@ -350,6 +315,13 @@
    "head": "Banchero (ankle) has been ruled out for Tuesday's game at Charlotte.",
    "story": "Banchero remains without a clear timetable to return and hasn't played since Oct. 23 due to a high-ankle sprain. The star forward can be considered week-to-week until the Magic provide an update on his progress.",
    "zh": "高位腳踝扭傷，週二對黃蜂確定缺陣，10/23 後就沒出賽，復出時間未定"
+  },
+  "4432586": {
+   "n": "Nate Bittle",
+   "when": "2026-12-29T22:06Z",
+   "head": "Bittle (shin) is listed as questionable for Wednesday's game against the Wizards.",
+   "story": "After being listed as probable due to right shin inflammation on Monday, Bittle ultimately suited up and played five minutes during the win. However, he's now questionable for Wednesday's home tilt because of the same injury. If Bittle is unable to play, his next chance to do so will arrive Friday against the Clippers.",
+   "zh": "右小腿脛骨發炎，週三對巫師出賽成疑；不能打的話，下一場是週五對快艇"
   },
   "4432811": {
    "n": "Josh Green",
@@ -400,19 +372,26 @@
    "story": "Barnes continues to work his way back from the right knee strain that has kept him out since Dec. 16. With the star forward set to miss a bit more time, Ja'Kobe Walter and Allen Graves remain viable streaming options for the short-handed Raptors.",
    "zh": "右膝拉傷，已恢復場上訓練，一週後重新評估"
   },
+  "4433188": {
+   "n": "Devin Carter",
+   "when": "2026-12-29T21:46Z",
+   "head": "Carter (right wrist sprain) is questionable for Wednesday's game against Chicago, per Taylor Snow of the Celtics' official site.",
+   "story": "Boston's backcourt depth could be affected if Carter isn't available. The two-way guard has spent much of the season between the NBA club and Maine, so this mainly matters for the Celtics' reserve depth rather than most fantasy formats.",
+   "zh": "右手腕扭傷，週三對公牛出賽成疑"
+  },
+  "4433192": {
+   "n": "Tari Eason",
+   "when": "2026-12-29T20:34Z",
+   "head": "Eason (thigh) is questionable for Tuesday's game against the Lakers.",
+   "story": "Eason is a late addition to the injury report for the first part of this back-to-back set. If he misses his first contest of the season, Marcus Smart and Reed Sheppard would both be asked to step up for the Rockets on Tuesday.",
+   "zh": "大腿傷勢，週二對湖人出賽成疑（臨時列入傷兵名單，週二是背靠背第一場）"
+  },
   "4433247": {
    "n": "Jonathan Kuminga",
    "when": "2026-12-28T21:23Z",
    "head": "Kuminga (right shoulder AC joint sprain) is expected to miss three to four weeks, per Shams Charania of ESPN.",
    "story": "Kuminga was already ruled out for Monday's game against Denver, but this report points to a multiweek absence for the Timberwolves' forward. He's averaging 14.3 points, 5.5 rebounds and 2.6 assists per game this season, and Minnesota will need Trey Lyles to help account for Kuminga's minutes in the short term while he recovers. Once cleared of restrictions, Donte DiVincenzo will be a candidate for a larger role as well.",
    "zh": "右肩 AC 關節扭傷，預計缺陣三到四週"
-  },
-  "4433249": {
-   "n": "Moussa Diabate",
-   "when": "2026-12-28T22:34Z",
-   "head": "Diabate (concussion-like symptoms) is listed as probable for Tuesday's game against Orlando.",
-   "story": "Diabate seems poised to return from a three-game absence due to concussion-like symptoms after being upgraded to probable. Naz Reid (knee) is also listed as probable, so Ryan Kalkbrenner and Hannes Steinbach are likely to see their minutes heavily reduced if both Diabate and Reid return to action.",
-   "zh": "疑似腦震盪症狀，已缺席三場，週二對魔術大概可以出賽"
   },
   "4433255": {
    "n": "Chet Holmgren",
@@ -423,10 +402,10 @@
   },
   "4433621": {
    "n": "Jalen Duren",
-   "when": "2026-12-27T18:33Z",
-   "head": "Duren (hamstring) has been ruled out for Sunday's game against Portland.",
-   "story": "Duren will miss a sixth consecutive contest due to right hamstring injury management. With John Collins (ankle) joining Duren on the inactive list, more minutes will be available for Paul Reed and Tolu Smith, who is listed as questionable due to a left knee sprain.",
-   "zh": "右腿後肌傷勢管理，週日對拓荒者確定缺陣（連續第6場），復出時間未定"
+   "when": "2026-12-29T20:49Z",
+   "head": "Duren (hamstring) is questionable for Wednesday's game against the Pelicans.",
+   "story": "The star big man is looking to move past his balky right hamstring once and for all. Duren's return would likely push Tolu Smith (knee), who's also questionable, into a much lesser role at center.",
+   "zh": "右大腿後肌傷勢，週三對鵜鶘出賽成疑"
   },
   "4566434": {
    "n": "Franz Wagner",
@@ -441,6 +420,13 @@
    "head": "Krejci underwent surgery on his fractured left ankle Wednesday and will be re-evaluated in eight weeks, Brett Siegel of ClutchPoints.com reports.",
    "story": "Krejci suffered the ankle injury in last Wednesday's win over the Suns and is set to miss an extended period after undergoing surgery. With the 26-year-old and Ja Morant (hamstring) both on the shelf, Jrue Holiday and Sidy Cissoko should continue seeing increased minutes.",
    "zh": "左腳踝骨折已開刀，8 週後再評估"
+  },
+  "4591725": {
+   "n": "Ryan Rollins",
+   "when": "2026-12-29T18:08Z",
+   "head": "Rollins (lumbar spine spasm) is out for Tuesday's game against the Thunder.",
+   "story": "Rollins' next chance to play comes Thursday in Atlanta. Kasparas Jakucionis should play a much larger role in the Bucks' backcourt Tuesday.",
+   "zh": "下背（腰椎）痙攣，週二對雷霆確定缺陣，最快週四對老鷹復出"
   },
   "4592427": {
    "n": "Spencer Jones",
@@ -486,10 +472,10 @@
   },
   "4594326": {
    "n": "Kris Murray",
-   "when": "2026-12-28T23:21Z",
-   "head": "Murray (back) is questionable for Tuesday's game versus the Spurs.",
-   "story": "Murray missed Sunday's 110-98 loss to the Lakers due to a back issue, but it looks like there's a chance he could get back out there for Tuesday's game. If he's cleared to return, Taylor Hendricks and Jerami Grant's minutes might dip.",
-   "zh": "背部傷勢，週二對馬刺出賽成疑"
+   "when": "2026-12-30T00:14Z",
+   "head": "Murray (back) has been ruled out for Tuesday's game against the Spurs.",
+   "story": "Murray will miss his second consecutive game due to lower-back soreness, and his next chance to suit up will come against the Magic on Sunday, Jan. 3. Jerami Grant and Taylor Hendricks should continue to earn additional minutes in Murray's stead.",
+   "zh": "下背痠痛，週二對馬刺確定缺陣（連續第2場），最快週日（1/3）對魔術復出"
   },
   "4594327": {
    "n": "Keegan Murray",
@@ -584,10 +570,10 @@
   },
   "4897262": {
    "n": "Will Richard",
-   "when": "2026-12-29T03:54Z",
-   "head": "Richard won't return to Monday's game against the Suns due to lower back soreness.",
-   "story": "Richard got tangled up with another player diving for a loose ball and hurt his lower back. He'll end his evening with four points (1-3 FG, 0-1 3Pt, 2-2 FT), two rebounds, one assist, one steal, one block and two turnovers across 15 minutes, and for now, he should be considered questionable for Wednesday's game against the Rockets. Georges Niang, Brandon Williams and Gary Payton will help pick up the slack if Richard needs to miss additional time.",
-   "zh": "下背痠痛，週一對太陽中途退場確定不再上場，週三對火箭出賽成疑"
+   "when": "2026-12-30T00:48Z",
+   "head": "Richard (back) is listed as questionable for Wednesday's game against the Rockets.",
+   "story": "Richard exited Monday's loss to Phoenix due to left lower-back soreness, and he's now iffy to suit up at home versus Houston. If he is ultimately ruled out, Brandon Williams, Georges Niang and Gary Payton would all be candidates to see an uptick in minutes, especially with Stephen Curry (knee) sidelined.",
+   "zh": "左下背痠痛，週一對太陽提前退場，週三對火箭出賽成疑"
   },
   "4900671": {
    "n": "Ajay Mitchell",
@@ -626,10 +612,10 @@
   },
   "5061575": {
    "n": "Kon Knueppel",
-   "when": "2026-12-20T22:08Z",
-   "head": "Knueppel (hamstring) is listed as out for Monday's game against the 76ers.",
-   "story": "Knueppel has appeared in only one game this season, logging six minutes in the 114-104 loss to Brooklyn on Nov. 4. The 21-year-old hasn't been on the floor since then, so until there is another update regarding his condition, he should be considered week-to-week.",
-   "zh": "腿後側拉傷，週一對七六人確定缺陣，這季只打過一場，視為至少數週"
+   "when": "2026-12-29T19:33Z",
+   "head": "Knueppel (hamstring) is now practicing with the Hornets after progressing from individual activities, per Nick Carboni of WCNC Charlotte.",
+   "story": "Knueppel was previously limited to individual work while recovering from a left hamstring strain, so this marks another step forward in his recovery. The sharpshooter is moving closer to game action, though no timeline for his return is being provided by Charlotte. Until Knueppel is finally cleared to play, Grayson Allen should be rostered in most fantasy leagues.",
+   "zh": "左大腿後肌拉傷，已恢復跟隊練球，離復出更近，但球隊沒給復出時間"
   },
   "5061603": {
    "n": "Thomas Sorber",
@@ -638,26 +624,12 @@
    "story": "Once Sorber begins on-court work, there will be a ramp-up period before he's cleared for game-time action, so his absence will likely extend well beyond this initial 6-8-week window. Sorber was selected by the Thunder with the No. 15 pick in the 2025 NBA Draft, but he missed his entire rookie season after tearing the ACL in his right knee and has yet to play this season due to right knee issues.",
    "zh": "右膝髕股關節發炎，週二已動關節鏡手術，預計6至8週後恢復場上訓練，缺陣會更久"
   },
-  "5075626": {
-   "n": "Baba Miller",
-   "when": "2026-12-28T22:07Z",
-   "head": "Miller (foot) is questionable for Tuesday's game against Indiana, per Tomer Azarly of ClutchPoints.com.",
-   "story": "After missing Sunday's game with the same foot issue, Miller could remain sidelined for at least one more contest. His absence would remove a frontcourt depth option for the Clippers and keep Max Strus on the fantasy radar until he returns.",
-   "zh": "腳傷，週日已缺席，週二對溜馬出賽成疑"
-  },
   "5101845": {
    "n": "Jayden Quaintance",
    "when": "2026-12-14T22:27Z",
    "head": "Quaintance (knee) has been ruled out for Tuesday's game against the Cavaliers, Matt Guzman of SI.com reports.",
    "story": "Quaintance remains without a timetable to return after undergoing right knee surgery in mid-July. The rookie big man can be considered week-to-week until the Spurs offer an update on his progress.",
    "zh": "右膝手術後復健，週二對騎士確定缺陣，復出時間不明，視為以週為單位"
-  },
-  "5104157": {
-   "n": "Victor Wembanyama",
-   "when": "2026-12-28T23:03Z",
-   "head": "Wembanyama (left ankle sprain) is questionable for Tuesday's game against the Grizzlies.",
-   "story": "The MVP frontrunner sprained his ankle in New York on Christmas Day, but Wembanyama has a chance to return to the court Tuesday. If he is unable to play again, the Spurs would be without their starting center for a second straight contest and likely be forced to deploy Luke Kornet in the first unit once again.",
-   "zh": "左腳踝扭傷，週二對灰熊出賽成疑，有機會回來"
   },
   "5105337": {
    "n": "Maliq Brown",
@@ -708,13 +680,6 @@
    "story": "Lawal will miss his third consecutive contest due to a right ankle impingement, and his next chance to suit up will arrive Jan. 1 against the Rockets. His absence won't have an impact on the Mavericks' rotation.",
    "zh": "右腳踝夾擠，週二對熱火確定缺陣，連續第三場，最快 1/1 對火箭回來"
   },
-  "5106060": {
-   "n": "Jarace Walker",
-   "when": "2026-12-28T22:38Z",
-   "head": "Walker (illness) is listed as questionable for Tuesday's game against the Clippers.",
-   "story": "Walker has been in and out of the rotation for the majority of the season, so if he's forced to miss Tuesday's home tilt, it's not likely to have much of an impact overall. In fact, Aaron Nesmith and Johnny Furphy are both returning from short absences, so even if Walker plays, there's no guarantee he'll receive any playing time.",
-   "zh": "生病，週二對快艇出賽成疑"
-  },
   "5106268": {
    "n": "Nae'Qwan Tomlin",
    "when": "2026-12-14T22:05Z",
@@ -738,17 +703,17 @@
   },
   "5144126": {
    "n": "Will Riley",
-   "when": "2026-12-28T01:02Z",
-   "head": "Riley will not return to Sunday's game against the Cavaliers due to a migraine, Josh Robbins of The Athletic reports.",
-   "story": "Riley carried a questionable tag into Sunday's game due to migraines, but was ultimately available before being shut down after logging 22 minutes. John Ukomadu could pick up some extra minutes with Riley out.",
-   "zh": "偏頭痛，週日對騎士中途退場未再回來，後續狀態待更新"
+   "when": "2026-12-29T22:06Z",
+   "head": "Riley (migraine) is listed as questionable for Wednesday's game at Toronto.",
+   "story": "Riley exited Sunday's loss to Cleveland with a migraine and is now in danger of hitting the inactive list Wednesday. With Anthony Davis no longer in the mix, Riley's absence would open up additional minutes for the likes of Khris Middleton, John Ukomadu and Bilal Coulibaly.",
+   "zh": "偏頭痛，週日對騎士提前退場，週三對暴龍出賽成疑"
   },
   "5174563": {
    "n": "Kyshawn George",
-   "when": "2026-12-28T15:18Z",
-   "head": "George (groin) has been ruled out for Sunday's game at Cleveland.",
-   "story": "George will miss a second consecutive contest due to right groin soreness, and his next opportunity to play will come Wednesday at Toronto. Tre Johnson, Bilal Coulibaly and Bub Carrington are all candidates for increased playing time in George's absence.",
-   "zh": "右鼠蹊部痠痛，週日對騎士確定缺陣（連續第2場），最快週三對暴龍回歸"
+   "when": "2026-12-29T22:08Z",
+   "head": "George (groin) is questionable for Wednesday's game against Toronto.",
+   "story": "More usage is on tap for George, once healthy, in the aftermath of Tuesday's Anthony Davis, but the swingman could be facing a third consecutive absence. Tre Johnson and Bilal Coulibaly are candidates for increased run if George cannot play Wednesday.",
+   "zh": "鼠蹊部傷勢，週三對暴龍出賽成疑，可能連續第3場缺陣"
   },
   "5214637": {
    "n": "Noah Penda",
@@ -763,13 +728,6 @@
    "head": "Lopez (hamstring) has been ruled out for Monday's game at New Orleans.",
    "story": "Lopez will miss a sixth consecutive contest due to a right hamstring strain. The rookie forward's absence shouldn't impact the rotation, and he can be considered week-to-week until Memphis offers an update on his progress.",
    "zh": "右腿後肌拉傷，週一作客鵜鶘確定缺陣（連六場），以週計觀察"
-  },
-  "5239561": {
-   "n": "Jase Richardson",
-   "when": "2026-12-28T19:19Z",
-   "head": "Richardson (concussion) is questionable for Tuesday's game against the Hornets.",
-   "story": "Richardson is trying to pass the league's concussion protocol. His status should have little effect on the Orlando rotation.",
-   "zh": "腦震盪，還在走聯盟復出程序，週二對黃蜂出賽成疑"
   },
   "5279130": {
    "n": "Nolan Traore",
