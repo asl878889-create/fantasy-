@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T01:11:01.285Z",
+ "updated": "2027-01-01T13:10:57.180Z",
  "items": {
   "3975": {
    "n": "Stephen Curry",
@@ -52,10 +52,17 @@
   },
   "2528210": {
    "n": "Tim Hardaway Jr.",
-   "when": "2026-12-31T23:37Z",
+   "when": "2027-01-01T05:24Z",
    "head": "Hardaway (illness) is listed as out for Thursday's game versus the Thunder.",
    "story": "Hardaway logged 18 minutes in Tuesday's 115-99 loss to Dallas, though he will miss Thursday's meeting with Oklahoma City due to an illness, marking his second absence in the last three games. Without him, Ryan Conwell and Myron Gardner are the favorites to see increased action.",
    "zh": "生病，週四對雷霆確定缺陣"
+  },
+  "2528426": {
+   "n": "Jordan Clarkson",
+   "when": "2027-01-01T05:24Z",
+   "head": "Clarkson (foot) won't return to Thursday's game against Phoenix. He finished with three points (1-4 FG, 1-2 FT), one rebound and one assist over 12 minutes.",
+   "story": "The exact nature of the injury is unclear, but it's worth noting that Clarkson recently missed time due to plantar fasciitis in his right foot. With the 34-year-old veteran sidelined for the remainder of Thursday's meeting with the Suns, Jose Alvarado and Tyler Kolek could each receive more minutes.",
+   "zh": "腳傷，週四對太陽中途退場未再回來，傷勢細節不明（近期曾因右腳足底筋膜炎缺陣），回歸時間未定"
   },
   "2581018": {
    "n": "Kentavious Caldwell-Pope",
@@ -141,13 +148,6 @@
    "story": "The Suns have not provided an update on where Brooks is in rehab, which suggests he's still not close. He should continue to be viewed on a week-to-week basis.",
    "zh": "膝蓋傷勢，週三對七六人確定缺陣，復健進度未公布，以週為單位觀察"
   },
-  "3155942": {
-   "n": "Domantas Sabonis",
-   "when": "2027-01-01T00:53Z",
-   "head": "Sabonis racked up five points (2-10 FG, 1-2 FT), 11 rebounds and two assists over 20 minutes during Tuesday's 128-85 loss to the 76ers.",
-   "story": "After shooting a perfect 10-for-10 from the field Sunday against Utah, Sabonis struggled offensively in limited action during Tuesday's blowout. The veteran center has been held to single-digit scoring in two of his last four appearances.",
-   "zh": "無新傷情：週二對 76 人上場 20 分鐘，拿 5 分 11 籃板"
-  },
   "3907387": {
    "n": "Ben Simmons",
    "when": "2026-10-21T04:22Z",
@@ -157,10 +157,10 @@
   },
   "3907497": {
    "n": "Dejounte Murray",
-   "when": "2027-01-01T00:26Z",
-   "head": "Murray (illness) is listed as questionable for Thursday's game versus the Knicks.",
-   "story": "Murray is a late addition to the injury report due to an illness. If he can't get on the floor Thursday versus the Knicks, Collin Gillespie is the favorite to replace him in the starting lineup.",
-   "zh": "生病，週四對尼克出賽成疑"
+   "when": "2027-01-01T05:25Z",
+   "head": "Murray (illness) is listed as out for Thursday's game versus New York, Duane Rankin of The Arizona Republic reports.",
+   "story": "Murray was a late addition to the injury report due to an illness. He has since been downgraded to out after carrying a questionable tag, and his next opportunity to get back on the court will come Saturday versus the Kings. In the meantime, Collin Gillespie is the favorite to handle things at the one Thursday against the Knicks.",
+   "zh": "身體不適，週四對尼克確定缺陣，最快週六對國王回來"
   },
   "3908845": {
    "n": "John Collins",
@@ -171,21 +171,21 @@
   },
   "3914044": {
    "n": "Landry Shamet",
-   "when": "2026-12-31T20:07Z",
+   "when": "2027-01-01T05:24Z",
    "head": "Shamet (calf) has been ruled out for Thursday's game at Phoenix.",
    "story": "Shamet will miss the second leg of this back-to-back set, and his next opportunity to play will come Saturday at Denver. With OG Anunoby (toe), Miles McBride (groin), Mohamed Diawara (calf) and Shamet all sidelined, there will be more minutes available for guys like Pacome Dadiet, Jordan Clarkson and Tyler Kolek.",
    "zh": "小腿傷，週四對太陽確定缺陣，最快週六對金塊回來"
   },
   "3934719": {
    "n": "OG Anunoby",
-   "when": "2026-12-31T20:04Z",
+   "when": "2027-01-01T05:25Z",
    "head": "Anunoby (left toe sprain) is out for Thursday's game against the Suns.",
    "story": "It's a new injury for Anunoby, who's sitting out for the first time since Dec. 10 in Charlotte. It could be a maintenance-related absence on the second night of a back-to-back set, so Jose Alvarado could be in line for an expanded role for the Knicks on Thursday.",
    "zh": "左腳趾扭傷，週四對太陽確定缺陣，可能是背靠背順便休息"
   },
   "3936099": {
    "n": "Derrick Jones Jr.",
-   "when": "2026-12-30T19:45Z",
+   "when": "2027-01-01T05:22Z",
    "head": "Jones (right adductor strain) is out for Thursday's game against Minnesota, per Brendan Vogt of TheDNVR.com.",
    "story": "Jones exited Monday's loss to Minnesota and failed to return, and Denver will now be without a forward who had recently stepped into added minutes. His absence could again leave the Nuggets thinner on the wing, especially with Rui Hachimura still not practicing due to illness, so Kris Dunn and Cameron Johnson appear to be strong streaming options for Thursday.",
    "zh": "右內收肌拉傷，週四對灰狼確定缺陣，復出時間未定"
@@ -206,7 +206,7 @@
   },
   "4065732": {
    "n": "De'Andre Hunter",
-   "when": "2026-12-31T18:19Z",
+   "when": "2027-01-01T05:23Z",
    "head": "Hunter (right hip soreness) is out for Thursday's game against the Nets.",
    "story": "The Kings are getting Keegan Murray (ankle) back in the mix, softening the blow caused by Hunter's absence. Malik Monk and Emanuel Sharp are on hand to help fortify Sacramento's backcourt Thursday.",
    "zh": "右髖痠痛，週四對籃網確定缺陣"
@@ -248,7 +248,7 @@
   },
   "4277813": {
    "n": "Herbert Jones",
-   "when": "2027-01-01T00:23Z",
+   "when": "2027-01-01T05:24Z",
    "head": "Jones (ankle) has been ruled out for Thursday's game against the Lakers.",
    "story": "Jones was listed as questionable earlier Thursday due to right ankle soreness, but he'll be in street clothes for the home matchup versus LA. His next chance to suit up will arrive Saturday against Miami. With Michael Porter (illness) also ruled out, Bryce McGowens and Trendon Watford should continue to absorb most of the vacated minutes.",
    "zh": "右腳踝痠痛，週四對湖人確定缺陣，最快週六對熱火回來"
@@ -269,7 +269,7 @@
   },
   "4278104": {
    "n": "Michael Porter Jr.",
-   "when": "2027-01-01T00:19Z",
+   "when": "2027-01-01T05:24Z",
    "head": "Porter (illness) has been ruled out for Thursday's game against the Lakers.",
    "story": "Porter will miss a second consecutive game due to an illness, and his next chance to take the court will come Saturday versus Miami. With Herbert Jones (ankle) also sidelined, Bryce McGowens is the top candidate to earn another start for the shorthanded Pelicans.",
    "zh": "生病，週四對湖人確定缺陣（連續第 2 場），最快週六對熱火回來"
@@ -290,7 +290,7 @@
   },
   "4395628": {
    "n": "Zion Williamson",
-   "when": "2026-12-31T19:09Z",
+   "when": "2027-01-01T05:24Z",
    "head": "Williamson (lower back pain) is out for Thursday's game against the Lakers.",
    "story": "The star power forward is sitting out the second part of this back-to-back set. Jalen Green and Jeremiah Fears should handle the lion's share of the playmaking duties, while Bennedict Mathurin has  a chance to step up for the Pelicans on Thursday.",
    "zh": "下背疼痛，週四對湖人確定缺陣（背靠背第二場）"
