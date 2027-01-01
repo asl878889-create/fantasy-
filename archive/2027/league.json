@@ -1,7 +1,7 @@
 {
  "season": 2027,
  "day1": "2026-10-20",
- "period": 73,
+ "period": 74,
  "finalPeriod": 174,
  "settings": {
   "name": "TPBL",
@@ -316,8 +316,8 @@
     "gamesBack": 0,
     "losses": 2,
     "percentage": 0.9,
-    "pointsAgainst": 10791,
-    "pointsFor": 12858,
+    "pointsAgainst": 10930,
+    "pointsFor": 13041,
     "streakLength": 1,
     "streakType": "LOSS",
     "ties": 0,
@@ -325,8 +325,8 @@
    },
    "tx": {
     "acquisitionBudgetSpent": 0,
-    "acquisitions": 41,
-    "drops": 37,
+    "acquisitions": 42,
+    "drops": 38,
     "matchupAcquisitionTotals": {
      "1": 4,
      "2": 7,
@@ -338,10 +338,10 @@
      "8": 5,
      "9": 3,
      "10": 4,
-     "11": 2
+     "11": 3
     },
     "misc": 0,
-    "moveToActive": 208,
+    "moveToActive": 212,
     "moveToIR": 27,
     "paid": 0,
     "teamCharges": 0,
@@ -358,8 +358,8 @@
     "gamesBack": 5,
     "losses": 7,
     "percentage": 0.65,
-    "pointsAgainst": 11811,
-    "pointsFor": 11463,
+    "pointsAgainst": 12102,
+    "pointsFor": 11649,
     "streakLength": 1,
     "streakType": "WIN",
     "ties": 0,
@@ -367,8 +367,8 @@
    },
    "tx": {
     "acquisitionBudgetSpent": 0,
-    "acquisitions": 53,
-    "drops": 52,
+    "acquisitions": 54,
+    "drops": 53,
     "matchupAcquisitionTotals": {
      "1": 6,
      "2": 6,
@@ -380,10 +380,10 @@
      "8": 5,
      "9": 6,
      "10": 5,
-     "11": 3
+     "11": 4
     },
     "misc": 0,
-    "moveToActive": 226,
+    "moveToActive": 233,
     "moveToIR": 12,
     "paid": 0,
     "teamCharges": 0,
@@ -400,8 +400,8 @@
     "gamesBack": 9,
     "losses": 11,
     "percentage": 0.45,
-    "pointsAgainst": 11306,
-    "pointsFor": 11997,
+    "pointsAgainst": 11550,
+    "pointsFor": 12238,
     "streakLength": 1,
     "streakType": "LOSS",
     "ties": 0,
@@ -409,7 +409,7 @@
    },
    "tx": {
     "acquisitionBudgetSpent": 0,
-    "acquisitions": 52,
+    "acquisitions": 53,
     "drops": 51,
     "matchupAcquisitionTotals": {
      "1": 5,
@@ -422,11 +422,11 @@
      "8": 5,
      "9": 5,
      "10": 4,
-     "11": 4
+     "11": 5
     },
     "misc": 0,
-    "moveToActive": 235,
-    "moveToIR": 14,
+    "moveToActive": 238,
+    "moveToIR": 15,
     "paid": 0,
     "teamCharges": 0,
     "trades": 0
@@ -442,8 +442,8 @@
     "gamesBack": 9,
     "losses": 11,
     "percentage": 0.45,
-    "pointsAgainst": 11901,
-    "pointsFor": 11629,
+    "pointsAgainst": 12221,
+    "pointsFor": 11846,
     "streakLength": 1,
     "streakType": "LOSS",
     "ties": 0,
@@ -460,7 +460,7 @@
      "8": 2
     },
     "misc": 0,
-    "moveToActive": 167,
+    "moveToActive": 169,
     "moveToIR": 10,
     "paid": 0,
     "teamCharges": 0,
@@ -477,8 +477,8 @@
     "gamesBack": 6,
     "losses": 8,
     "percentage": 0.6,
-    "pointsAgainst": 11865,
-    "pointsFor": 11878,
+    "pointsAgainst": 12112,
+    "pointsFor": 12016,
     "streakLength": 5,
     "streakType": "WIN",
     "ties": 0,
@@ -486,8 +486,8 @@
    },
    "tx": {
     "acquisitionBudgetSpent": 0,
-    "acquisitions": 65,
-    "drops": 64,
+    "acquisitions": 66,
+    "drops": 65,
     "matchupAcquisitionTotals": {
      "1": 6,
      "2": 7,
@@ -499,10 +499,10 @@
      "8": 5,
      "9": 7,
      "10": 6,
-     "11": 1
+     "11": 2
     },
     "misc": 0,
-    "moveToActive": 277,
+    "moveToActive": 280,
     "moveToIR": 26,
     "paid": 0,
     "teamCharges": 0,
@@ -519,8 +519,8 @@
     "gamesBack": 17,
     "losses": 19,
     "percentage": 0.05,
-    "pointsAgainst": 12478,
-    "pointsFor": 9644,
+    "pointsAgainst": 12661,
+    "pointsFor": 9783,
     "streakLength": 2,
     "streakType": "LOSS",
     "ties": 0,
@@ -554,8 +554,8 @@
     "gamesBack": 14,
     "losses": 16,
     "percentage": 0.2,
-    "pointsAgainst": 11097,
-    "pointsFor": 10396,
+    "pointsAgainst": 11283,
+    "pointsFor": 10687,
     "streakLength": 5,
     "streakType": "LOSS",
     "ties": 0,
@@ -579,8 +579,8 @@
      "11": 3
     },
     "misc": 0,
-    "moveToActive": 267,
-    "moveToIR": 18,
+    "moveToActive": 270,
+    "moveToIR": 19,
     "paid": 0,
     "teamCharges": 0,
     "trades": 7
@@ -596,8 +596,8 @@
     "gamesBack": 9,
     "losses": 11,
     "percentage": 0.45,
-    "pointsAgainst": 10952,
-    "pointsFor": 10860,
+    "pointsAgainst": 11090,
+    "pointsFor": 11107,
     "streakLength": 1,
     "streakType": "WIN",
     "ties": 0,
@@ -621,7 +621,7 @@
      "11": 5
     },
     "misc": 0,
-    "moveToActive": 250,
+    "moveToActive": 252,
     "moveToIR": 19,
     "paid": 0,
     "teamCharges": 0,
@@ -638,8 +638,8 @@
     "gamesBack": 8,
     "losses": 10,
     "percentage": 0.5,
-    "pointsAgainst": 11078,
-    "pointsFor": 11702,
+    "pointsAgainst": 11295,
+    "pointsFor": 12022,
     "streakLength": 1,
     "streakType": "WIN",
     "ties": 0,
@@ -657,7 +657,7 @@
      "11": 2
     },
     "misc": 0,
-    "moveToActive": 163,
+    "moveToActive": 166,
     "moveToIR": 11,
     "paid": 0,
     "teamCharges": 0,
@@ -674,8 +674,8 @@
     "gamesBack": 3,
     "losses": 5,
     "percentage": 0.75,
-    "pointsAgainst": 11664,
-    "pointsFor": 12516,
+    "pointsAgainst": 11905,
+    "pointsFor": 12760,
     "streakLength": 3,
     "streakType": "WIN",
     "ties": 0,
@@ -698,7 +698,7 @@
      "10": 1
     },
     "misc": 0,
-    "moveToActive": 240,
+    "moveToActive": 243,
     "moveToIR": 9,
     "paid": 0,
     "teamCharges": 0,
@@ -3165,22 +3165,24 @@
    "winner": "UNDECIDED",
    "home": {
     "t": 8,
-    "pts": 273,
+    "pts": 564,
     "days": {
      "70": 88,
      "71": 119,
      "72": 66,
-     "73": 0
+     "73": 291,
+     "74": 0
     }
    },
    "away": {
     "t": 2,
-    "pts": 411,
+    "pts": 597,
     "days": {
      "70": 36,
      "71": 188,
-     "72": 187,
-     "73": 0
+     "72": 186,
+     "73": 187,
+     "74": 0
     }
    }
   },
@@ -3190,22 +3192,24 @@
    "winner": "UNDECIDED",
    "home": {
     "t": 7,
-    "pts": 269,
+    "pts": 408,
     "days": {
      "70": 58,
      "71": 118,
      "72": 93,
-     "73": 0
+     "73": 139,
+     "74": 0
     }
    },
    "away": {
     "t": 1,
-    "pts": 679,
+    "pts": 862,
     "days": {
      "70": 61,
      "71": 454,
      "72": 164,
-     "73": 0
+     "73": 183,
+     "74": 0
     }
    }
   },
@@ -3215,22 +3219,24 @@
    "winner": "UNDECIDED",
    "home": {
     "t": 9,
-    "pts": 395,
+    "pts": 642,
     "days": {
      "70": 139,
      "71": 157,
      "72": 99,
-     "73": 0
+     "73": 247,
+     "74": 0
     }
    },
    "away": {
     "t": 6,
-    "pts": 617,
+    "pts": 755,
     "days": {
      "70": 113,
      "71": 333,
-     "72": 171,
-     "73": 0
+     "72": 173,
+     "73": 136,
+     "74": 0
     }
    }
   },
@@ -3240,22 +3246,24 @@
    "winner": "UNDECIDED",
    "home": {
     "t": 5,
-    "pts": 445,
+    "pts": 662,
     "days": {
      "70": 45,
      "71": 261,
      "72": 139,
-     "73": 0
+     "73": 217,
+     "74": 0
     }
    },
    "away": {
     "t": 10,
-    "pts": 280,
+    "pts": 600,
     "days": {
      "70": 149,
      "71": 64,
      "72": 67,
-     "73": 0
+     "73": 320,
+     "74": 0
     }
    }
   },
@@ -3265,22 +3273,24 @@
    "winner": "UNDECIDED",
    "home": {
     "t": 4,
-    "pts": 612,
+    "pts": 853,
     "days": {
      "70": 124,
      "71": 304,
      "72": 184,
-     "73": 0
+     "73": 241,
+     "74": 0
     }
    },
    "away": {
     "t": 11,
-    "pts": 516,
+    "pts": 760,
     "days": {
      "70": 146,
      "71": 207,
      "72": 163,
-     "73": 0
+     "73": 244,
+     "74": 0
     }
    }
   },
